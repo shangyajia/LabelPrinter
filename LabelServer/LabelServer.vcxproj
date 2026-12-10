@@ -1,0 +1,267 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{E60F0CD1-B5EE-43C2-A566-5F41D609A539}</ProjectGuid>
+    <Keyword>QtVS_v304</Keyword>
+    <WindowsTargetPlatformVersion Condition="'$(Configuration)|$(Platform)' == 'Debug|Win32'">10.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformVersion Condition="'$(Configuration)|$(Platform)' == 'Release|Win32'">10.0</WindowsTargetPlatformVersion>
+    <QtMsBuild Condition="'$(QtMsBuild)'=='' OR !Exists('$(QtMsBuild)\qt.targets')">$(MSBuildProjectDirectory)\QtMsBuild</QtMsBuild>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Condition="Exists('$(QtMsBuild)\qt_defaults.props')">
+    <Import Project="$(QtMsBuild)\qt_defaults.props" />
+  </ImportGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|Win32'" Label="QtSettings">
+    <QtInstall>5.15.2_msvc2019_x86</QtInstall>
+    <QtModules>core;network</QtModules>
+    <QtBuildConfig>debug</QtBuildConfig>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|Win32'" Label="QtSettings">
+    <QtInstall>5.15.2_msvc2019_x86</QtInstall>
+    <QtModules>core;network</QtModules>
+    <QtBuildConfig>release</QtBuildConfig>
+  </PropertyGroup>
+  <Target Name="QtMsBuildNotFound" BeforeTargets="CustomBuild;ClCompile" Condition="!Exists('$(QtMsBuild)\qt.targets') or !Exists('$(QtMsBuild)\qt.props')">
+    <Message Importance="High" Text="QtMsBuild: could not locate qt.targets, qt.props; project may not build correctly." />
+  </Target>
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)' == 'Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(QtMsBuild)\Qt.props" />
+    <Import Project="..\VSCompileOutputPath.props" />
+    <Import Project="..\SQLPropertySheet.props" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)' == 'Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(QtMsBuild)\Qt.props" />
+    <Import Project="..\VSCompileOutputPath.props" />
+    <Import Project="..\SQLPropertySheet.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|Win32'">
+    <IncludePath>$(ProjectDir)src;$(SolutionDir)3rd\cinatra\include;$(SolutionDir)3rd\zlib\$(Platform)\$(Configuration);$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|Win32'">
+    <IncludePath>$(ProjectDir)src;$(SolutionDir)3rd\cinatra\include;$(SolutionDir)3rd\zlib\$(Platform)\$(Configuration);$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;CINATRA_ENABLE_METRIC_JSON;CINATRA_ENABLE_GZIP;NOMINMAX;ORMPP_ENABLE_LOG;LOG_INFO;LOG_ERR;_WIN32_WINNT=0x0A00;DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;CINATRA_ENABLE_METRIC_JSON;CINATRA_ENABLE_GZIP;NOMINMAX;LOG_INFO;LOG_ERR;_WIN32_WINNT=0x0A00;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|Win32'" Label="Configuration">
+    <ClCompile>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)' == 'Release|Win32'" Label="Configuration">
+    <ClCompile>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="src\42\CustomerProfile.cpp" />
+    <ClCompile Include="src\42\Cust42Base.cpp" />
+    <ClCompile Include="src\42\Cust42ItemGenBase.cpp" />
+    <ClCompile Include="src\42\Cust42PkgTypeParserBase.cpp" />
+    <ClCompile Include="src\ILabelGen.cpp" />
+    <ClCompile Include="src\Sequence\Base10\Base10Calc.cpp" />
+    <ClCompile Include="src\Sequence\Base36\Base36Calc.cpp" />
+    <ClCompile Include="src\Sequence\LotGen\LotGen.cpp" />
+    <ClCompile Include="src\Sequence\SnGen\SnGen.cpp" />
+    <ClCompile Include="src\Service\CustomerGroupService.cpp" />
+    <ClCompile Include="src\Service\GeneratedLabelService.cpp" />
+    <ClCompile Include="src\Service\LotBaseService.cpp" />
+    <ClCompile Include="src\Service\LotNoService.cpp" />
+    <ClCompile Include="src\Service\LotUpdateRuleService.cpp" />
+    <ClCompile Include="src\Service\OddLotRuleService.cpp" />
+    <ClCompile Include="src\Service\OddLotService.cpp" />
+    <ClCompile Include="src\Service\PkgRuleService.cpp" />
+    <ClCompile Include="src\Service\LabelGenService.cpp" />
+    <ClCompile Include="src\Service\LabelVarService.cpp" />
+    <ClCompile Include="src\Service\OpenWoListService.cpp" />
+    <ClCompile Include="src\Service\OpenWoPOService.cpp" />
+    <ClCompile Include="src\Service\PkgPnService.cpp" />
+    <ClCompile Include="src\Service\PrintedQtyRecService.cpp" />
+    <ClCompile Include="src\Service\SerialNoService.cpp" />
+    <ClCompile Include="src\Service\SerialNoUpdatePerBatchService.cpp" />
+    <ClCompile Include="src\Service\SnBaseService.cpp" />
+    <ClCompile Include="src\Service\SnUpdateRuleService.cpp" />
+    <ClCompile Include="src\Service\SupplierCodeService.cpp" />
+    <ClCompile Include="src\Service\WoDetailService.cpp" />
+    <ClCompile Include="src\Strategy\CustomerPn\MESCustomerPn.cpp" />
+    <ClCompile Include="src\Strategy\CustomerPo\MESCustomerPo.cpp" />
+    <ClCompile Include="src\Strategy\DateCode\MESDateCode.cpp" />
+    <ClCompile Include="src\Strategy\Lot\Lot36.cpp" />
+    <ClCompile Include="src\Strategy\Lot\LotYYMMDD.cpp" />
+    <ClCompile Include="src\Strategy\Lot\LotYYYYMMDD.cpp" />
+    <ClCompile Include="src\Strategy\Qty\MESQty.cpp" />
+    <ClCompile Include="src\Strategy\Sn\SupplierCodeYY.cpp" />
+    <ClCompile Include="src\Strategy\Sn\SupplierCodeYY3602.cpp" />
+    <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMM.cpp" />
+    <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMM36.cpp" />
+    <ClCompile Include="src\Strategy\Sn\SupplierCodeYY3601.cpp" />
+    <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMMDD.cpp" />
+    <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMMDD36.cpp" />
+    <ClCompile Include="src\Strategy\UdePn\MESUdePn.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\42\CustomerProfile.h" />
+    <ClInclude Include="src\42\Cust42Base.h" />
+    <ClInclude Include="src\42\Cust42ItemGenBase.h" />
+    <ClInclude Include="src\42\Cust42PkgTypeParserBase.h" />
+    <ClInclude Include="src\42\PkgTypeStrategy\Impl\BoxPkgStrategy.h" />
+    <ClInclude Include="src\42\PkgTypeStrategy\Impl\PEBagPkgStrategy.h" />
+    <ClInclude Include="src\42\PkgTypeStrategy\Impl\TrayPkgStrategy.h" />
+    <ClInclude Include="src\42\PkgTypeStrategy\Impl\ReelPkgStrategy.h" />
+    <ClInclude Include="src\42\PkgTypeStrategy\Impl\VacuumPkgStrategy.h" />
+    <ClInclude Include="src\42\PkgTypeStrategy\IPkgTypeStrategy.h" />
+    <ClInclude Include="src\AppData\AppData.h" />
+    <ClInclude Include="src\Config\Config.h" />
+    <ClInclude Include="src\Config\WSConfig.h" />
+    <ClInclude Include="src\Controller\Controller.hpp" />
+    <ClInclude Include="src\Controller\LabelGenController.hpp" />
+    <ClInclude Include="src\Controller\OpenWoListController.hpp" />
+    <ClInclude Include="src\Controller\OpenWoPOController.hpp" />
+    <ClInclude Include="src\Controller\WoDetailController.hpp" />
+    <ClInclude Include="src\Controller\ResponseTemplate.h" />
+    <ClInclude Include="src\Controller\RegisterRoutes.h" />
+    <ClCompile Include="src\Controller\RegisterRoutes.cpp" />
+    <ClInclude Include="src\IOC\IOC.hpp" />
+    <ClInclude Include="src\IPkgTypeParser.h" />
+    <ClInclude Include="src\Log.hpp" />
+    <ClInclude Include="src\IItemGen.h" />
+    <ClInclude Include="src\ILabelGen.h" />
+    <ClInclude Include="src\PkgType.h" />
+    <ClInclude Include="src\Registry.hpp" />
+    <ClInclude Include="src\Sequence\Base10\Base10Calc.h" />
+    <ClInclude Include="src\Sequence\Base36\Base36Calc.h" />
+    <ClInclude Include="src\Sequence\ISequence.h" />
+    <ClInclude Include="src\Sequence\IBaseCalc.h" />
+    <ClInclude Include="src\Sequence\SequenceBase.h" />
+    <ClInclude Include="src\Sequence\LotGen\LotGen.h" />
+    <ClInclude Include="src\Sequence\SnGen\SnGen.h" />
+    <ClInclude Include="src\Service\CustomerGroupService.h" />
+    <ClInclude Include="src\Service\GeneratedLabelService.h" />
+    <ClInclude Include="src\Service\LotBaseService.h" />
+    <ClInclude Include="src\Service\LotNoService.h" />
+    <ClInclude Include="src\Service\LotUpdateRuleService.h" />
+    <ClInclude Include="src\Service\OddLotRuleService.h" />
+    <ClInclude Include="src\Service\OddLotService.h" />
+    <ClInclude Include="src\Service\PkgRuleService.h" />
+    <ClInclude Include="src\Service\LabelGenService.h" />
+    <ClInclude Include="src\Service\LabelVarService.h" />
+    <ClInclude Include="src\Service\OpenWoListService.h" />
+    <ClInclude Include="src\Service\OpenWoPOService.h" />
+    <ClInclude Include="src\Service\PkgPnService.h" />
+    <ClInclude Include="src\Service\PrintedQtyRecService.h" />
+    <ClInclude Include="src\Service\SerialNoService.h" />
+    <ClInclude Include="src\Service\SqlUtil.h" />
+    <ClInclude Include="src\Service\SerialNoUpdatePerBatchService.h" />
+    <ClInclude Include="src\Service\SnBaseService.h" />
+    <ClInclude Include="src\Service\SnUpdateRuleService.h" />
+    <ClInclude Include="src\Service\SupplierCodeService.h" />
+    <ClInclude Include="src\Service\WoDetailService.h" />
+    <ClInclude Include="src\Strategy\CustomerPn\ICustomerPn.h" />
+    <ClInclude Include="src\Strategy\CustomerPn\MESCustomerPn.h" />
+    <ClInclude Include="src\Strategy\CustomerPo\ICustomerPo.h" />
+    <ClInclude Include="src\Strategy\CustomerPo\MESCustomerPo.h" />
+    <ClInclude Include="src\Strategy\DateCode\IDateCode.h" />
+    <ClInclude Include="src\Strategy\DateCode\MESDateCode.h" />
+    <ClInclude Include="src\Strategy\Lot\ILot.h" />
+    <ClInclude Include="src\Strategy\Lot\Lot36.h" />
+    <ClInclude Include="src\Strategy\Lot\LotYYMMDD.h" />
+    <ClInclude Include="src\Strategy\Lot\LotYYYYMMDD.h" />
+    <ClInclude Include="src\Strategy\Qty\IQty.h" />
+    <ClInclude Include="src\Strategy\Qty\MESQty.h" />
+    <ClInclude Include="src\Strategy\Sn\ISn.h" />
+    <ClInclude Include="src\Strategy\Sn\SupplierCodeYY.h" />
+    <ClInclude Include="src\Strategy\Sn\SupplierCodeYY3602.h" />
+    <ClInclude Include="src\Strategy\Sn\SupplierCodeYYMM.h" />
+    <ClInclude Include="src\Strategy\Sn\SupplierCodeYYMM36.h" />
+    <ClInclude Include="src\Strategy\Sn\SupplierCodeYY3601.h" />
+    <ClInclude Include="src\Strategy\Sn\SupplierCodeYYMMDD.h" />
+    <ClInclude Include="src\Strategy\Sn\SupplierCodeYYMMDD36.h" />
+    <ClInclude Include="src\Strategy\StrategyBundle.h" />
+    <ClInclude Include="src\Strategy\UdePn\IUdePn.h" />
+    <ClInclude Include="src\Strategy\UdePn\MESUdePn.h" />
+    <ClInclude Include="src\Struct\GeneratedLabel.h" />
+    <ClInclude Include="src\Struct\GenLabelData.h" />
+    <ClInclude Include="src\Struct\LabelVar.h" />
+    <ClInclude Include="src\Struct\LotBase.h" />
+    <ClInclude Include="src\Struct\LotNo.h" />
+    <ClInclude Include="src\Struct\MESWoInfo.h" />
+    <ClInclude Include="src\Struct\OddLot.h" />
+    <ClInclude Include="src\Struct\OddLotRule.h" />
+    <ClInclude Include="src\Struct\OpenWoInfo.h" />
+    <ClInclude Include="src\Struct\PkgPn.h" />
+    <ClInclude Include="src\Struct\PkgRule.h" />
+    <ClInclude Include="src\Struct\PrintedQtyRec.h" />
+    <ClInclude Include="src\Struct\ResponseData.h" />
+    <ClInclude Include="src\Struct\SerialNo.h" />
+    <ClInclude Include="src\Struct\SerialNoUpdatePerBatch.h" />
+    <ClInclude Include="src\Struct\SnBase.h" />
+    <ClInclude Include="src\Utils.hpp" />
+    <ClInclude Include="src\WebService\MesResponse.hpp" />
+    <QtMoc Include="src\WebService\WebService.hpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Condition="Exists('$(QtMsBuild)\qt.targets')">
+    <Import Project="$(QtMsBuild)\qt.targets" />
+  </ImportGroup>
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

@@ -1,0 +1,486 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>qml;cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;hm;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>qrc;rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="Form Files">
+      <UniqueIdentifier>{99349809-55BA-4b9d-BF79-8FDBB0286EB3}</UniqueIdentifier>
+      <Extensions>ui</Extensions>
+    </Filter>
+    <Filter Include="Translation Files">
+      <UniqueIdentifier>{639EADAA-A684-42e4-A9AD-28FC9BCB8F7C}</UniqueIdentifier>
+      <Extensions>ts</Extensions>
+    </Filter>
+    <Filter Include="Struct">
+      <UniqueIdentifier>{05393bc9-e94a-42e5-9dbf-8301d8dc5b8a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Service">
+      <UniqueIdentifier>{91d2df98-f48b-49df-9cf5-ab2fbc3e662e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Config">
+      <UniqueIdentifier>{fa6f2da0-b8d8-4f4f-8aa7-6923b45fb112}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="AppData">
+      <UniqueIdentifier>{2fa76aad-b783-4404-8e60-67a6a9d8a7f2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="AppEvent">
+      <UniqueIdentifier>{cf865c99-4458-4aa4-a3db-48175b534542}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Model">
+      <UniqueIdentifier>{043162e3-add4-44bb-873f-fe5fda793a5b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="View">
+      <UniqueIdentifier>{a9778cbf-900a-4e57-8d98-f9ee4c10d122}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="AppInit">
+      <UniqueIdentifier>{46939759-6dbf-486a-94ed-6f000c5f89d9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="HttpDownload">
+      <UniqueIdentifier>{0a1cc1cd-1487-46d7-90cf-564adb063437}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="undo">
+      <UniqueIdentifier>{f6fdb3e1-e1a2-42cf-9cde-dc0d4a1c78c0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Print">
+      <UniqueIdentifier>{7f384823-5d7b-408a-aa3a-a09e91a1b98e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Print\RemotePrint">
+      <UniqueIdentifier>{9e9904ac-d905-469f-95e8-0125553416c8}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <QtRcc Include="Printer.qrc">
+      <Filter>Resource Files</Filter>
+    </QtRcc>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\PrinterPrivate.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\MyPrintView.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\PrinterDevice.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\PrintItem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\PrintItemRegistry.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\PrintTextItem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\PrintImageItem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\PrintBarcodeItem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\PrintQRItem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\qzint.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\LabelFieldService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\LabelService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\PkgTypeService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Model\PrintLogModel.cpp">
+      <Filter>Model</Filter>
+    </ClCompile>
+    <ClCompile Include="src\View\FileDlg.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="src\View\PrintLogDlg.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="src\View\WoInputDlg.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="src\View\PropertySetDlg.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="src\View\PropertyBarCodeSetDlg.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="src\View\PropertyBarCodeWidget.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="src\View\PropertyQRSetDlg.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="src\View\PropertyQRWidget.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="src\View\Printer.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\MESTrxService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\PESCreateLabelService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\AppInit\AppInit.cpp">
+      <Filter>AppInit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\View\LineLabelDlg.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\LabelPwdService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\View\PwdDlg.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\LabelPrintRecordService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\PrintLineItem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\PrintPictureItem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\PrintRectItem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\PrintEllipseItem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\View\RectPropertySetDlg.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="src\View\PaperSizeDlg.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="src\View\AboutDlg.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="src\undo\AddCommand.cpp">
+      <Filter>undo</Filter>
+    </ClCompile>
+    <ClCompile Include="src\undo\RectCommand.cpp">
+      <Filter>undo</Filter>
+    </ClCompile>
+    <ClCompile Include="src\undo\RotateCommand.cpp">
+      <Filter>undo</Filter>
+    </ClCompile>
+    <ClCompile Include="src\undo\ContentCommand.cpp">
+      <Filter>undo</Filter>
+    </ClCompile>
+    <ClCompile Include="src\undo\PaperCommand.cpp">
+      <Filter>undo</Filter>
+    </ClCompile>
+    <ClCompile Include="src\DebouncerLineEdit.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\undo\RemoveCommand.cpp">
+      <Filter>undo</Filter>
+    </ClCompile>
+    <ClCompile Include="src\View\KeyMapDlg.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Print\RemotePrint\MESPrint.cpp">
+      <Filter>Print\RemotePrint</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Print\RemotePrint\IRemotePrint.cpp">
+      <Filter>Print\RemotePrint</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Print\RemotePrint\EdgecorePrint.cpp">
+      <Filter>Print\RemotePrint</Filter>
+    </ClCompile>
+    <ClCompile Include="src\View\ComDlg.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\HttpService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="resource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\PrinterDevice.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Header.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\PrintTextItem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\PrintImageItem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\PrintBarcodeItem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\PrintQRItem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\LabelField.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\LabelFmt.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\LabelFieldService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\LabelService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\ServiceHeader.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\PkgTypeService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\PkgType.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\WebservicePOJO.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Config\Config.h">
+      <Filter>Config</Filter>
+    </ClInclude>
+    <ClInclude Include="src\AppData\AppData.h">
+      <Filter>AppData</Filter>
+    </ClInclude>
+    <ClInclude Include="src\View\PropertyBarCodeSetDlg.h">
+      <Filter>View</Filter>
+    </ClInclude>
+    <ClInclude Include="src\View\PropertyQRSetDlg.h">
+      <Filter>View</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\MESTrx.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\MESTrxService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\PESCreateLabel.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\PESCreateLabelService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\AppInit\AppInit.h">
+      <Filter>AppInit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\LabelPwdService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\LabelPwd.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\LineLabel.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\LabelPrintRecord.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\LabelPrintRecordService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\PrintLineItem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\PrintPictureItem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\PrintRectItem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\PrintEllipseItem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\undo\AddCommand.h">
+      <Filter>undo</Filter>
+    </ClInclude>
+    <ClInclude Include="src\undo\RectCommand.h">
+      <Filter>undo</Filter>
+    </ClInclude>
+    <ClInclude Include="src\undo\RotateCommand.h">
+      <Filter>undo</Filter>
+    </ClInclude>
+    <ClInclude Include="src\undo\ContentCommand.h">
+      <Filter>undo</Filter>
+    </ClInclude>
+    <ClInclude Include="src\undo\PaperCommand.h">
+      <Filter>undo</Filter>
+    </ClInclude>
+    <ClInclude Include="src\undo\RemoveCommand.h">
+      <Filter>undo</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Print\RemotePrint\IRemotePrint.h">
+      <Filter>Print\RemotePrint</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Print\RemotePrint\MESPrint.h">
+      <Filter>Print\RemotePrint</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Print\RemotePrint\EdgecorePrint.h">
+      <Filter>Print\RemotePrint</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Printer.rc">
+      <Filter>Resource Files</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="src\res\img\printer.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <QtMoc Include="src\MyPrintView.h">
+      <Filter>Header Files</Filter>
+    </QtMoc>
+    <QtMoc Include="src\PrintItem.h">
+      <Filter>Header Files</Filter>
+    </QtMoc>
+    <ClInclude Include="src\PrintItemRegistry.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\PrintRelation.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <QtMoc Include="src\PrinterPrivate.h">
+      <Filter>Header Files</Filter>
+    </QtMoc>
+    <QtMoc Include="src\qzint.h">
+      <Filter>Header Files</Filter>
+    </QtMoc>
+    <QtMoc Include="src\AppEvent\AppEvent.hpp">
+      <Filter>AppEvent</Filter>
+    </QtMoc>
+    <QtMoc Include="src\Model\PrintLogModel.h">
+      <Filter>Model</Filter>
+    </QtMoc>
+    <QtMoc Include="src\View\FileDlg.h">
+      <Filter>View</Filter>
+    </QtMoc>
+    <QtMoc Include="src\View\PrintLogDlg.h">
+      <Filter>View</Filter>
+    </QtMoc>
+    <QtMoc Include="src\View\PropertySetDlg.h">
+      <Filter>View</Filter>
+    </QtMoc>
+    <QtMoc Include="src\View\PropertyBarCodeWidget.h">
+      <Filter>View</Filter>
+    </QtMoc>
+    <QtMoc Include="src\View\PropertyQRWidget.h">
+      <Filter>View</Filter>
+    </QtMoc>
+    <QtMoc Include="src\View\Printer.h">
+      <Filter>View</Filter>
+    </QtMoc>
+    <QtMoc Include="src\View\WoInputDlg.h">
+      <Filter>View</Filter>
+    </QtMoc>
+    <QtMoc Include="src\View\LineLabelDlg.h">
+      <Filter>View</Filter>
+    </QtMoc>
+    <QtMoc Include="src\View\PwdDlg.h">
+      <Filter>View</Filter>
+    </QtMoc>
+    <QtMoc Include="src\HttpDownload\AppUpdate.hpp">
+      <Filter>HttpDownload</Filter>
+    </QtMoc>
+    <QtMoc Include="src\HttpDownload\HttpDownload.hpp">
+      <Filter>HttpDownload</Filter>
+    </QtMoc>
+    <QtMoc Include="src\View\RectPropertySetDlg.h">
+      <Filter>View</Filter>
+    </QtMoc>
+    <QtMoc Include="src\View\PaperSizeDlg.h">
+      <Filter>View</Filter>
+    </QtMoc>
+    <QtMoc Include="src\View\AboutDlg.h">
+      <Filter>View</Filter>
+    </QtMoc>
+    <QtMoc Include="src\DebouncerLineEdit.h">
+      <Filter>Header Files</Filter>
+    </QtMoc>
+    <QtMoc Include="src\View\KeyMapDlg.h">
+      <Filter>View</Filter>
+    </QtMoc>
+    <QtMoc Include="src\View\ComDlg.h">
+      <Filter>View</Filter>
+    </QtMoc>
+    <QtMoc Include="src\Service\HttpService.h">
+      <Filter>Service</Filter>
+    </QtMoc>
+  </ItemGroup>
+  <ItemGroup>
+    <QtUic Include="src\View\FileDlg.ui">
+      <Filter>View</Filter>
+    </QtUic>
+    <QtUic Include="src\View\PrintLogDlg.ui">
+      <Filter>View</Filter>
+    </QtUic>
+    <QtUic Include="src\View\WoInputDlg.ui">
+      <Filter>View</Filter>
+    </QtUic>
+    <QtUic Include="src\View\PropertySetDlg.ui">
+      <Filter>View</Filter>
+    </QtUic>
+    <QtUic Include="src\View\PropertyBarCodeWidget.ui">
+      <Filter>View</Filter>
+    </QtUic>
+    <QtUic Include="src\View\PropertyQRWidget.ui">
+      <Filter>View</Filter>
+    </QtUic>
+    <QtUic Include="src\View\Printer.ui">
+      <Filter>View</Filter>
+    </QtUic>
+    <QtUic Include="src\View\LineLabelDlg.ui">
+      <Filter>View</Filter>
+    </QtUic>
+    <QtUic Include="src\View\PwdDlg.ui">
+      <Filter>View</Filter>
+    </QtUic>
+    <QtUic Include="src\View\RectPropertySetDlg.ui">
+      <Filter>View</Filter>
+    </QtUic>
+    <QtUic Include="src\View\PaperSizeDlg.ui">
+      <Filter>View</Filter>
+    </QtUic>
+    <QtUic Include="src\View\AboutDlg.ui">
+      <Filter>View</Filter>
+    </QtUic>
+    <QtUic Include="src\View\KeyMapDlg.ui">
+      <Filter>View</Filter>
+    </QtUic>
+    <QtUic Include="src\View\ComDlg.ui">
+      <Filter>View</Filter>
+    </QtUic>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,519 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>qml;cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;hm;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="AppData">
+      <UniqueIdentifier>{2dd959a6-de5e-49d6-99d4-3be15b0a782c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Config">
+      <UniqueIdentifier>{973428f1-fc93-4a8e-a008-f03f0663b888}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Controller">
+      <UniqueIdentifier>{3e549c77-60e3-437d-a271-ed7ff4b90baf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Struct">
+      <UniqueIdentifier>{0bd26892-cc2a-479a-ba4d-be3965f849e6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="IOC">
+      <UniqueIdentifier>{ffffc325-60b2-43ec-8aac-4db8358e0264}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="WebService">
+      <UniqueIdentifier>{f398835d-a9db-46ad-bf61-2d0921b71ec0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Service">
+      <UniqueIdentifier>{ae5563ee-d845-4325-9025-40514eb98f94}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="42">
+      <UniqueIdentifier>{271b51b0-d5c4-4777-87e6-8a1e5b610c21}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Strategy">
+      <UniqueIdentifier>{3dc36a76-634e-4ab4-94f9-25924beb59d7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Strategy\Sn">
+      <UniqueIdentifier>{ecd731f1-3a66-45cb-b53b-74794f4acd9a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Strategy\CustomerPn">
+      <UniqueIdentifier>{dc4a9e08-48c9-4574-9b8e-e7eeb551fd4a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Strategy\Qty">
+      <UniqueIdentifier>{a7b586b6-cc5b-4180-99bb-3f31f1dec2a8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Strategy\UdePn">
+      <UniqueIdentifier>{3e6a4ebd-4838-4a71-89dc-db7e6944831f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Strategy\DateCode">
+      <UniqueIdentifier>{6477f621-b2ff-4f15-83ff-d61f5c690be2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Strategy\Lot">
+      <UniqueIdentifier>{d5b751f9-5cc8-4790-b4df-702435140857}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Strategy\CustomerPo">
+      <UniqueIdentifier>{98cf23a2-77ad-442f-b76c-23e443f6d29d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sequence">
+      <UniqueIdentifier>{a1970e3e-2dc5-4aa6-a24f-ef74278a788e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sequence\Base10">
+      <UniqueIdentifier>{30197202-ccf5-46fd-95e2-29239773f2ac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sequence\Base36">
+      <UniqueIdentifier>{d7a91404-a7a9-4bce-9d93-772e60d17dd3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sequence\SnGen">
+      <UniqueIdentifier>{74e5fdcd-67b3-48b4-ac63-22f5a213de78}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sequence\LotGen">
+      <UniqueIdentifier>{4b02d860-e1cd-4d03-a815-a036bb3672a0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="42\PkgTypeStrategy">
+      <UniqueIdentifier>{3de4ac4b-9b62-44c1-89dc-ff4853cd0f1c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="42\PkgTypeStrategy\Impl">
+      <UniqueIdentifier>{4e096c50-9db3-4e2e-86e6-711d40cfb1ce}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ILabelGen.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Controller\RegisterRoutes.cpp">
+      <Filter>Controller</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\LabelGenService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\PkgRuleService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\GeneratedLabelService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\LabelVarService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\SerialNoService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\OpenWoListService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\OpenWoPOService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\PrintedQtyRecService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\WoDetailService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\PkgPnService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\42\Cust42ItemGenBase.cpp">
+      <Filter>42</Filter>
+    </ClCompile>
+    <ClCompile Include="src\42\CustomerProfile.cpp">
+      <Filter>42</Filter>
+    </ClCompile>
+    <ClCompile Include="src\42\Cust42Base.cpp">
+      <Filter>42</Filter>
+    </ClCompile>
+    <ClCompile Include="src\42\Cust42PkgTypeParserBase.cpp">
+      <Filter>42</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\SupplierCodeService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\SnUpdateRuleService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\SnBaseService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMM36.cpp">
+      <Filter>Strategy\Sn</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\CustomerPn\MESCustomerPn.cpp">
+      <Filter>Strategy\CustomerPn</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\Qty\MESQty.cpp">
+      <Filter>Strategy\Qty</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\UdePn\MESUdePn.cpp">
+      <Filter>Strategy\UdePn</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\DateCode\MESDateCode.cpp">
+      <Filter>Strategy\DateCode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\Lot\LotYYYYMMDD.cpp">
+      <Filter>Strategy\Lot</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\Lot\LotYYMMDD.cpp">
+      <Filter>Strategy\Lot</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\CustomerPo\MESCustomerPo.cpp">
+      <Filter>Strategy\CustomerPo</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMM.cpp">
+      <Filter>Strategy\Sn</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\Lot\Lot36.cpp">
+      <Filter>Strategy\Lot</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\Sn\SupplierCodeYY3601.cpp">
+      <Filter>Strategy\Sn</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\Sn\SupplierCodeYY3602.cpp">
+      <Filter>Strategy\Sn</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\SerialNoUpdatePerBatchService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMMDD36.cpp">
+      <Filter>Strategy\Sn</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\Sn\SupplierCodeYY.cpp">
+      <Filter>Strategy\Sn</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMMDD.cpp">
+      <Filter>Strategy\Sn</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\OddLotRuleService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\OddLotService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Sequence\Base10\Base10Calc.cpp">
+      <Filter>Sequence\Base10</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Sequence\Base36\Base36Calc.cpp">
+      <Filter>Sequence\Base36</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Sequence\SnGen\SnGen.cpp">
+      <Filter>Sequence\SnGen</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Sequence\LotGen\LotGen.cpp">
+      <Filter>Sequence\LotGen</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\LotBaseService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\LotUpdateRuleService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\LotNoService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\CustomerGroupService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\IItemGen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ILabelGen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Utils.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\AppData\AppData.h">
+      <Filter>AppData</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Config\Config.h">
+      <Filter>Config</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Controller\Controller.hpp">
+      <Filter>Controller</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Controller\LabelGenController.hpp">
+      <Filter>Controller</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Controller\OpenWoListController.hpp">
+      <Filter>Controller</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Controller\OpenWoPOController.hpp">
+      <Filter>Controller</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Controller\WoDetailController.hpp">
+      <Filter>Controller</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Controller\ResponseTemplate.h">
+      <Filter>Controller</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Controller\RegisterRoutes.h">
+      <Filter>Controller</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\ResponseData.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\IOC\IOC.hpp">
+      <Filter>IOC</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Config\WSConfig.h">
+      <Filter>Config</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\LabelGenService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\PkgRuleService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Log.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\GeneratedLabel.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\GeneratedLabelService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\LabelVarService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\LabelVar.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\SerialNo.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\SerialNoService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\OpenWoListService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\OpenWoPOService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\OpenWoInfo.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\PrintedQtyRec.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\PrintedQtyRecService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\WoDetailService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\IPkgTypeParser.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\MESWoInfo.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\PkgPn.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\PkgPnService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\PkgRule.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\42\Cust42ItemGenBase.h">
+      <Filter>42</Filter>
+    </ClInclude>
+    <ClInclude Include="src\42\CustomerProfile.h">
+      <Filter>42</Filter>
+    </ClInclude>
+    <ClInclude Include="src\42\Cust42Base.h">
+      <Filter>42</Filter>
+    </ClInclude>
+    <ClInclude Include="src\42\Cust42PkgTypeParserBase.h">
+      <Filter>42</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\SupplierCodeService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\SnUpdateRuleService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\SnBaseService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\GenLabelData.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\Sn\ISn.h">
+      <Filter>Strategy\Sn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\Sn\SupplierCodeYYMM36.h">
+      <Filter>Strategy\Sn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\CustomerPn\ICustomerPn.h">
+      <Filter>Strategy\CustomerPn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\CustomerPn\MESCustomerPn.h">
+      <Filter>Strategy\CustomerPn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\Qty\IQty.h">
+      <Filter>Strategy\Qty</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\Qty\MESQty.h">
+      <Filter>Strategy\Qty</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\UdePn\IUdePn.h">
+      <Filter>Strategy\UdePn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\UdePn\MESUdePn.h">
+      <Filter>Strategy\UdePn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\DateCode\IDateCode.h">
+      <Filter>Strategy\DateCode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\DateCode\MESDateCode.h">
+      <Filter>Strategy\DateCode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\Lot\ILot.h">
+      <Filter>Strategy\Lot</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\Lot\LotYYYYMMDD.h">
+      <Filter>Strategy\Lot</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\Lot\LotYYMMDD.h">
+      <Filter>Strategy\Lot</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\CustomerPo\ICustomerPo.h">
+      <Filter>Strategy\CustomerPo</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\CustomerPo\MESCustomerPo.h">
+      <Filter>Strategy\CustomerPo</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\StrategyBundle.h">
+      <Filter>Strategy</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\Sn\SupplierCodeYYMM.h">
+      <Filter>Strategy\Sn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\Lot\Lot36.h">
+      <Filter>Strategy\Lot</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\Sn\SupplierCodeYY3601.h">
+      <Filter>Strategy\Sn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Registry.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\Sn\SupplierCodeYY3602.h">
+      <Filter>Strategy\Sn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\SerialNoUpdatePerBatch.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\SerialNoUpdatePerBatchService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\SqlUtil.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\Sn\SupplierCodeYYMMDD36.h">
+      <Filter>Strategy\Sn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\Sn\SupplierCodeYY.h">
+      <Filter>Strategy\Sn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\Sn\SupplierCodeYYMMDD.h">
+      <Filter>Strategy\Sn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\OddLot.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\OddLotRule.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\OddLotRuleService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\OddLotService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Sequence\ISequence.h">
+      <Filter>Sequence</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Sequence\IBaseCalc.h">
+      <Filter>Sequence</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Sequence\SequenceBase.h">
+      <Filter>Sequence</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Sequence\Base10\Base10Calc.h">
+      <Filter>Sequence\Base10</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Sequence\Base36\Base36Calc.h">
+      <Filter>Sequence\Base36</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Sequence\SnGen\SnGen.h">
+      <Filter>Sequence\SnGen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Sequence\LotGen\LotGen.h">
+      <Filter>Sequence\LotGen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\LotBaseService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\LotUpdateRuleService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\LotNoService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\LotNo.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\LotBase.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\SnBase.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\42\PkgTypeStrategy\IPkgTypeStrategy.h">
+      <Filter>42\PkgTypeStrategy</Filter>
+    </ClInclude>
+    <ClInclude Include="src\42\PkgTypeStrategy\Impl\BoxPkgStrategy.h">
+      <Filter>42\PkgTypeStrategy\Impl</Filter>
+    </ClInclude>
+    <ClInclude Include="src\42\PkgTypeStrategy\Impl\VacuumPkgStrategy.h">
+      <Filter>42\PkgTypeStrategy\Impl</Filter>
+    </ClInclude>
+    <ClInclude Include="src\42\PkgTypeStrategy\Impl\ReelPkgStrategy.h">
+      <Filter>42\PkgTypeStrategy\Impl</Filter>
+    </ClInclude>
+    <ClInclude Include="src\42\PkgTypeStrategy\Impl\TrayPkgStrategy.h">
+      <Filter>42\PkgTypeStrategy\Impl</Filter>
+    </ClInclude>
+    <ClInclude Include="src\42\PkgTypeStrategy\Impl\PEBagPkgStrategy.h">
+      <Filter>42\PkgTypeStrategy\Impl</Filter>
+    </ClInclude>
+    <ClInclude Include="src\PkgType.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\CustomerGroupService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <QtMoc Include="src\WebService\WebService.hpp">
+      <Filter>Header Files</Filter>
+    </QtMoc>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\WebService\MesResponse.hpp">
+      <Filter>WebService</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

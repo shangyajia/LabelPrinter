@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+***************************************************************************************************
+ Copyright (C) 2023 The Qt Company Ltd.
+ SPDX-License-Identifier: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+***************************************************************************************************
+-->
+<Project DefaultTargets="Build" ToolsVersion="16.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\vcpkg.D.vcpkg.1.0.0\build\native\vcpkg.D.vcpkg.props" Condition="Exists('..\packages\vcpkg.D.vcpkg.1.0.0\build\native\vcpkg.D.vcpkg.props')" />
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{0E0E6D96-884A-444E-A39C-0CEF2E75A3C7}</ProjectGuid>
+    <Keyword>QtVS_v304</Keyword>
+    <WindowsTargetPlatformVersion Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">10.0.19041.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformVersion Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">10.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformVersion Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">10.0.19041.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformVersion Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">10.0</WindowsTargetPlatformVersion>
+    <QtMsBuild Condition="'$(QtMsBuild)'=='' OR !Exists('$(QtMsBuild)\qt.targets')">$(MSBuildProjectDirectory)\QtMsBuild</QtMsBuild>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v142</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Condition="Exists('$(QtMsBuild)\qt_defaults.props')">
+    <Import Project="$(QtMsBuild)\qt_defaults.props" />
+  </ImportGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'" Label="QtSettings">
+    <QtInstall>5.15.2_msvc2019_64</QtInstall>
+    <QtModules>core;gui;printsupport;widgets</QtModules>
+    <QtBuildConfig>debug</QtBuildConfig>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="QtSettings">
+    <QtInstall>5.15.2_msvc2019_x86</QtInstall>
+    <QtModules>core;network;widgets;printsupport;gui</QtModules>
+    <QtBuildConfig>debug</QtBuildConfig>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'" Label="QtSettings">
+    <QtInstall>5.15.2_msvc2019_64</QtInstall>
+    <QtModules>core;gui;widgets</QtModules>
+    <QtBuildConfig>release</QtBuildConfig>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="QtSettings">
+    <QtInstall>5.15.2_msvc2019_x86</QtInstall>
+    <QtModules>core;network;gui;widgets;printsupport</QtModules>
+    <QtBuildConfig>release</QtBuildConfig>
+  </PropertyGroup>
+  <Target Name="QtMsBuildNotFound" BeforeTargets="CustomBuild;ClCompile" Condition="!Exists('$(QtMsBuild)\qt.targets') or !Exists('$(QtMsBuild)\qt.props')">
+    <Message Importance="High" Text="QtMsBuild: could not locate qt.targets, qt.props; project may not build correctly." />
+  </Target>
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(QtMsBuild)\Qt.props" />
+    <Import Project="..\VSCompileOutputPath.props" />
+    <Import Project="..\SQLPropertySheet.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(QtMsBuild)\Qt.props" />
+    <Import Project="..\VSCompileOutputPath.props" />
+    <Import Project="..\SQLPropertySheet.props" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(QtMsBuild)\Qt.props" />
+    <Import Project="..\VSCompileOutputPath.props" />
+    <Import Project="..\SQLPropertySheet.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(QtMsBuild)\Qt.props" />
+    <Import Project="..\VSCompileOutputPath.props" />
+    <Import Project="..\SQLPropertySheet.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <IncludePath>$(ProjectDir)src;$(SolutionDir)Common\Utils;$(SolutionDir)Common\WebService;$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <IncludePath>$(ProjectDir)src;$(ProjectDir)src\zint\include;$(SolutionDir)Common\Utils;$(SolutionDir)Common\WebService;$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <PreprocessorDefinitions>DEBUG;ORMPP_ENABLE_MYSQL;ORMPP_ENABLE_LOG;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <PreprocessorDefinitions>ORMPP_ENABLE_MYSQL;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(ProjectDir)src\zint\lib\release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>zint.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'" Label="Configuration">
+    <ClCompile>
+      <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <Optimization>Disabled</Optimization>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ClCompile>
+      <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <Optimization>Disabled</Optimization>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'" Label="Configuration">
+    <ClCompile>
+      <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <DebugInformationFormat>None</DebugInformationFormat>
+      <Optimization>MaxSpeed</Optimization>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ClCompile>
+      <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <DebugInformationFormat>None</DebugInformationFormat>
+      <Optimization>MaxSpeed</Optimization>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src\AppInit\AppInit.cpp" />
+    <ClCompile Include="src\DebouncerLineEdit.cpp" />
+    <ClCompile Include="src\Model\PrintLogModel.cpp" />
+    <ClCompile Include="src\PrintBarcodeItem.cpp" />
+    <ClCompile Include="src\PrintEllipseItem.cpp" />
+    <ClCompile Include="src\PrinterDevice.cpp" />
+    <ClCompile Include="src\PrinterPrivate.cpp" />
+    <ClCompile Include="src\PrintItemRegistry.cpp" />
+    <ClCompile Include="src\MyPrintView.cpp" />
+    <ClCompile Include="src\PrintImageItem.cpp" />
+    <ClCompile Include="src\PrintItem.cpp" />
+    <ClCompile Include="src\PrintLineItem.cpp" />
+    <ClCompile Include="src\PrintPictureItem.cpp" />
+    <ClCompile Include="src\PrintQRItem.cpp" />
+    <ClCompile Include="src\PrintRectItem.cpp" />
+    <ClCompile Include="src\PrintTextItem.cpp" />
+    <ClCompile Include="src\Print\RemotePrint\EdgecorePrint.cpp" />
+    <ClCompile Include="src\Print\RemotePrint\IRemotePrint.cpp" />
+    <ClCompile Include="src\Print\RemotePrint\MESPrint.cpp" />
+    <ClCompile Include="src\qzint.cpp" />
+    <ClCompile Include="src\Service\HttpService.cpp" />
+    <ClCompile Include="src\Service\LabelFieldService.cpp" />
+    <ClCompile Include="src\Service\LabelPrintRecordService.cpp" />
+    <ClCompile Include="src\Service\LabelPwdService.cpp" />
+    <ClCompile Include="src\Service\LabelService.cpp" />
+    <ClCompile Include="src\Service\MESTrxService.cpp" />
+    <ClCompile Include="src\Service\PESCreateLabelService.cpp" />
+    <ClCompile Include="src\Service\PkgTypeService.cpp" />
+    <ClCompile Include="src\undo\AddCommand.cpp" />
+    <ClCompile Include="src\undo\ContentCommand.cpp" />
+    <ClCompile Include="src\undo\PaperCommand.cpp" />
+    <ClCompile Include="src\undo\RectCommand.cpp" />
+    <ClCompile Include="src\undo\RemoveCommand.cpp" />
+    <ClCompile Include="src\undo\RotateCommand.cpp" />
+    <ClCompile Include="src\View\AboutDlg.cpp" />
+    <ClCompile Include="src\View\ComDlg.cpp" />
+    <ClCompile Include="src\View\FileDlg.cpp" />
+    <ClCompile Include="src\View\KeyMapDlg.cpp" />
+    <ClCompile Include="src\View\LineLabelDlg.cpp" />
+    <ClCompile Include="src\View\PaperSizeDlg.cpp" />
+    <ClCompile Include="src\View\Printer.cpp" />
+    <ClCompile Include="src\View\PrintLogDlg.cpp" />
+    <ClCompile Include="src\View\PropertyBarCodeSetDlg.cpp" />
+    <ClCompile Include="src\View\PropertyBarCodeWidget.cpp" />
+    <ClCompile Include="src\View\PropertyQRSetDlg.cpp" />
+    <ClCompile Include="src\View\PropertyQRWidget.cpp" />
+    <ClCompile Include="src\View\PropertySetDlg.cpp" />
+    <ClCompile Include="src\View\PwdDlg.cpp" />
+    <ClCompile Include="src\View\RectPropertySetDlg.cpp" />
+    <ClCompile Include="src\View\WoInputDlg.cpp" />
+    <QtRcc Include="Printer.qrc" />
+    <ClCompile Include="main.cpp" />
+    <QtUic Include="src\View\AboutDlg.ui" />
+    <QtUic Include="src\View\ComDlg.ui" />
+    <QtUic Include="src\View\FileDlg.ui" />
+    <QtUic Include="src\View\KeyMapDlg.ui" />
+    <QtUic Include="src\View\LineLabelDlg.ui" />
+    <QtUic Include="src\View\PaperSizeDlg.ui" />
+    <QtUic Include="src\View\Printer.ui" />
+    <QtUic Include="src\View\PrintLogDlg.ui" />
+    <QtUic Include="src\View\PropertyBarCodeWidget.ui" />
+    <QtUic Include="src\View\PropertyQRWidget.ui" />
+    <QtUic Include="src\View\PropertySetDlg.ui" />
+    <QtUic Include="src\View\PwdDlg.ui" />
+    <QtUic Include="src\View\RectPropertySetDlg.ui" />
+    <QtUic Include="src\View\WoInputDlg.ui" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\AppData\AppData.h" />
+    <QtMoc Include="src\View\RectPropertySetDlg.h" />
+    <QtMoc Include="src\View\PwdDlg.h" />
+    <QtMoc Include="src\AppEvent\AppEvent.hpp" />
+    <ClInclude Include="src\AppInit\AppInit.h" />
+    <ClInclude Include="src\Config\Config.h" />
+    <QtMoc Include="src\Model\PrintLogModel.h" />
+    <QtMoc Include="src\HttpDownload\AppUpdate.hpp" />
+    <QtMoc Include="src\HttpDownload\HttpDownload.hpp" />
+    <QtMoc Include="src\DebouncerLineEdit.h" />
+    <ClInclude Include="src\PrintEllipseItem.h" />
+    <ClInclude Include="src\PrintLineItem.h" />
+    <ClInclude Include="src\PrintPictureItem.h" />
+    <ClInclude Include="src\PrintRectItem.h" />
+    <ClInclude Include="src\PrintRelation.h" />
+    <ClInclude Include="src\Print\RemotePrint\EdgecorePrint.h" />
+    <ClInclude Include="src\Print\RemotePrint\IRemotePrint.h" />
+    <ClInclude Include="src\Print\RemotePrint\MESPrint.h" />
+    <QtMoc Include="src\Service\HttpService.h" />
+    <ClInclude Include="src\Service\LabelFieldService.h" />
+    <ClInclude Include="src\Service\LabelPrintRecordService.h" />
+    <ClInclude Include="src\Service\LabelPwdService.h" />
+    <ClInclude Include="src\Service\LabelService.h" />
+    <ClInclude Include="src\Service\MESTrxService.h" />
+    <ClInclude Include="src\Service\PESCreateLabelService.h" />
+    <ClInclude Include="src\Service\PkgTypeService.h" />
+    <ClInclude Include="src\Service\ServiceHeader.h" />
+    <ClInclude Include="src\Struct\LabelField.h" />
+    <ClInclude Include="src\Struct\LabelFmt.h" />
+    <ClInclude Include="src\Struct\LabelPrintRecord.h" />
+    <ClInclude Include="src\Struct\LabelPwd.h" />
+    <ClInclude Include="src\Struct\LineLabel.h" />
+    <ClInclude Include="src\Struct\MESTrx.h" />
+    <ClInclude Include="src\Struct\PESCreateLabel.h" />
+    <ClInclude Include="src\Struct\PkgType.h" />
+    <ClInclude Include="src\Struct\WebservicePOJO.h" />
+    <QtMoc Include="src\View\FileDlg.h" />
+    <QtMoc Include="src\View\PrintLogDlg.h" />
+    <QtMoc Include="src\View\PropertySetDlg.h" />
+    <QtMoc Include="src\View\Printer.h" />
+    <QtMoc Include="src\View\LineLabelDlg.h" />
+    <QtMoc Include="src\View\PaperSizeDlg.h" />
+    <QtMoc Include="src\View\AboutDlg.h" />
+    <ClInclude Include="src\undo\AddCommand.h" />
+    <ClInclude Include="src\undo\ContentCommand.h" />
+    <ClInclude Include="src\undo\PaperCommand.h" />
+    <ClInclude Include="src\undo\RectCommand.h" />
+    <ClInclude Include="src\undo\RemoveCommand.h" />
+    <ClInclude Include="src\undo\RotateCommand.h" />
+    <QtMoc Include="src\View\KeyMapDlg.h" />
+    <QtMoc Include="src\View\ComDlg.h" />
+    <ClInclude Include="src\View\PropertyBarCodeSetDlg.h" />
+    <QtMoc Include="src\View\PropertyBarCodeWidget.h" />
+    <ClInclude Include="src\View\PropertyQRSetDlg.h" />
+    <QtMoc Include="src\View\PropertyQRWidget.h" />
+    <QtMoc Include="src\View\WoInputDlg.h" />
+    <QtMoc Include="src\qzint.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="src\Header.hpp" />
+    <ClInclude Include="src\PrintItemRegistry.h" />
+    <ClInclude Include="src\PrintBarcodeItem.h" />
+    <ClInclude Include="src\PrinterDevice.h" />
+    <QtMoc Include="src\PrinterPrivate.h" />
+    <ClInclude Include="src\PrintImageItem.h" />
+    <QtMoc Include="src\PrintItem.h" />
+    <ClInclude Include="src\PrintQRItem.h" />
+    <ClInclude Include="src\PrintTextItem.h" />
+    <QtMoc Include="src\MyPrintView.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Printer.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="src\res\img\printer.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Condition="Exists('$(QtMsBuild)\qt.targets')">
+    <Import Project="$(QtMsBuild)\qt.targets" />
+  </ImportGroup>
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="..\packages\vcpkg.D.vcpkg.1.0.0\build\native\vcpkg.D.vcpkg.targets" Condition="Exists('..\packages\vcpkg.D.vcpkg.1.0.0\build\native\vcpkg.D.vcpkg.targets')" />
+  </ImportGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>这台计算机上缺少此项目引用的 NuGet 程序包。使用“NuGet 程序包还原”可下载这些程序包。有关更多信息，请参见 http://go.microsoft.com/fwlink/?LinkID=322105。缺少的文件是 {0}。</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\vcpkg.D.vcpkg.1.0.0\build\native\vcpkg.D.vcpkg.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\vcpkg.D.vcpkg.1.0.0\build\native\vcpkg.D.vcpkg.props'))" />
+    <Error Condition="!Exists('..\packages\vcpkg.D.vcpkg.1.0.0\build\native\vcpkg.D.vcpkg.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\vcpkg.D.vcpkg.1.0.0\build\native\vcpkg.D.vcpkg.targets'))" />
+  </Target>
+</Project>

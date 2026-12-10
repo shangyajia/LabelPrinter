@@ -1,0 +1,45 @@
+<RCC>
+    <qresource prefix="/">
+        <file>src/res/img/barcode.png</file>
+        <file>src/res/img/bottomAlign.png</file>
+        <file>src/res/img/font.png</file>
+        <file>src/res/img/hcenter.png</file>
+        <file>src/res/img/leftAlign.png</file>
+        <file>src/res/img/printing.png</file>
+        <file>src/res/img/QR.png</file>
+        <file>src/res/img/rightAlign.png</file>
+        <file>src/res/img/text.png</file>
+        <file>src/res/img/topAlign.png</file>
+        <file>src/res/img/vcenter.png</file>
+        <file>src/res/img/new.png</file>
+        <file>src/res/img/open.png</file>
+        <file>src/res/img/save.png</file>
+        <file>src/res/img/saveAs.png</file>
+        <file>src/res/img/printer.ico</file>
+        <file>src/res/img/lastUse.png</file>
+        <file>src/res/img/scannerSelectOff.png</file>
+        <file>src/res/img/scannerSelectOn.png</file>
+        <file>src/res/img/version.png</file>
+        <file>src/res/img/recordSelectOff.png</file>
+        <file>src/res/img/recordSelectOn.png</file>
+        <file>src/res/img/log.png</file>
+        <file>src/res/img/off.png</file>
+        <file>src/res/img/on.png</file>
+        <file>src/res/img/printing_remote.png</file>
+        <file>src/res/style/printLogStyle.qss</file>
+        <file>src/res/img/remote.png</file>
+        <file>src/res/img/img.png</file>
+        <file>src/res/img/line.png</file>
+        <file>src/res/img/circle.png</file>
+        <file>src/res/img/rect.png</file>
+        <file>src/res/img/rotate.png</file>
+        <file>src/res/img/HDistribute.png</file>
+        <file>src/res/img/VDistribute.png</file>
+        <file>src/res/img/Redo.png</file>
+        <file>src/res/img/Undo.png</file>
+        <file>src/res/style/appStyle.qss</file>
+        <file>src/res/style/aboutStyle.qss</file>
+        <file>src/res/img/keymap.png</file>
+        <file>src/res/img/reprint.png</file>
+    </qresource>
+</RCC>

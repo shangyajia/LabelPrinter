@@ -1,0 +1,3 @@
+﻿#include "SerialNoUpdatePerBatchService.h"
+
+SerialNoUpdatePerBatchServiceFac serialNoUpdatePerBatchServiceFac;

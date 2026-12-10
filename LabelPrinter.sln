@@ -1,0 +1,93 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36518.9
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Printer", "Printer\Printer.vcxproj", "{0E0E6D96-884A-444E-A39C-0CEF2E75A3C7}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PrinterPlugin", "PrinterPlugin\PrinterPlugin.vcxproj", "{F73AD746-BCBA-4834-B3BB-BCA52298549D}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PricerLabel", "PricerLabel\PricerLabel.vcxproj", "{8B8477E7-0E4E-46A1-A9FA-41CB24E8C9AE}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "EdgeCore", "EdgeCore\EdgeCore.vcxproj", "{CB834C8C-DBD4-4D19-BEB6-B00C36BC6ADA}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "LabelServer", "LabelServer\LabelServer.vcxproj", "{E60F0CD1-B5EE-43C2-A566-5F41D609A539}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|Win32 = Release|Win32
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0E0E6D96-884A-444E-A39C-0CEF2E75A3C7}.Debug|Win32.ActiveCfg = Debug|Win32
+		{0E0E6D96-884A-444E-A39C-0CEF2E75A3C7}.Debug|Win32.Build.0 = Debug|Win32
+		{0E0E6D96-884A-444E-A39C-0CEF2E75A3C7}.Debug|x64.ActiveCfg = Debug|x64
+		{0E0E6D96-884A-444E-A39C-0CEF2E75A3C7}.Debug|x64.Build.0 = Debug|x64
+		{0E0E6D96-884A-444E-A39C-0CEF2E75A3C7}.Debug|x86.ActiveCfg = Debug|Win32
+		{0E0E6D96-884A-444E-A39C-0CEF2E75A3C7}.Debug|x86.Build.0 = Debug|Win32
+		{0E0E6D96-884A-444E-A39C-0CEF2E75A3C7}.Release|Win32.ActiveCfg = Release|Win32
+		{0E0E6D96-884A-444E-A39C-0CEF2E75A3C7}.Release|Win32.Build.0 = Release|Win32
+		{0E0E6D96-884A-444E-A39C-0CEF2E75A3C7}.Release|x64.ActiveCfg = Release|x64
+		{0E0E6D96-884A-444E-A39C-0CEF2E75A3C7}.Release|x64.Build.0 = Release|x64
+		{0E0E6D96-884A-444E-A39C-0CEF2E75A3C7}.Release|x86.ActiveCfg = Release|Win32
+		{0E0E6D96-884A-444E-A39C-0CEF2E75A3C7}.Release|x86.Build.0 = Release|Win32
+		{F73AD746-BCBA-4834-B3BB-BCA52298549D}.Debug|Win32.ActiveCfg = Debug|Win32
+		{F73AD746-BCBA-4834-B3BB-BCA52298549D}.Debug|Win32.Build.0 = Debug|Win32
+		{F73AD746-BCBA-4834-B3BB-BCA52298549D}.Debug|x64.ActiveCfg = Debug|Win32
+		{F73AD746-BCBA-4834-B3BB-BCA52298549D}.Debug|x64.Build.0 = Debug|Win32
+		{F73AD746-BCBA-4834-B3BB-BCA52298549D}.Debug|x86.ActiveCfg = Debug|Win32
+		{F73AD746-BCBA-4834-B3BB-BCA52298549D}.Debug|x86.Build.0 = Debug|Win32
+		{F73AD746-BCBA-4834-B3BB-BCA52298549D}.Release|Win32.ActiveCfg = Release|Win32
+		{F73AD746-BCBA-4834-B3BB-BCA52298549D}.Release|Win32.Build.0 = Release|Win32
+		{F73AD746-BCBA-4834-B3BB-BCA52298549D}.Release|x64.ActiveCfg = Release|Win32
+		{F73AD746-BCBA-4834-B3BB-BCA52298549D}.Release|x64.Build.0 = Release|Win32
+		{F73AD746-BCBA-4834-B3BB-BCA52298549D}.Release|x86.ActiveCfg = Release|Win32
+		{F73AD746-BCBA-4834-B3BB-BCA52298549D}.Release|x86.Build.0 = Release|Win32
+		{8B8477E7-0E4E-46A1-A9FA-41CB24E8C9AE}.Debug|Win32.ActiveCfg = Debug|Win32
+		{8B8477E7-0E4E-46A1-A9FA-41CB24E8C9AE}.Debug|Win32.Build.0 = Debug|Win32
+		{8B8477E7-0E4E-46A1-A9FA-41CB24E8C9AE}.Debug|x64.ActiveCfg = Debug|x64
+		{8B8477E7-0E4E-46A1-A9FA-41CB24E8C9AE}.Debug|x64.Build.0 = Debug|x64
+		{8B8477E7-0E4E-46A1-A9FA-41CB24E8C9AE}.Debug|x86.ActiveCfg = Debug|x64
+		{8B8477E7-0E4E-46A1-A9FA-41CB24E8C9AE}.Debug|x86.Build.0 = Debug|x64
+		{8B8477E7-0E4E-46A1-A9FA-41CB24E8C9AE}.Release|Win32.ActiveCfg = Release|Win32
+		{8B8477E7-0E4E-46A1-A9FA-41CB24E8C9AE}.Release|Win32.Build.0 = Release|Win32
+		{8B8477E7-0E4E-46A1-A9FA-41CB24E8C9AE}.Release|x64.ActiveCfg = Release|x64
+		{8B8477E7-0E4E-46A1-A9FA-41CB24E8C9AE}.Release|x64.Build.0 = Release|x64
+		{8B8477E7-0E4E-46A1-A9FA-41CB24E8C9AE}.Release|x86.ActiveCfg = Release|x64
+		{8B8477E7-0E4E-46A1-A9FA-41CB24E8C9AE}.Release|x86.Build.0 = Release|x64
+		{CB834C8C-DBD4-4D19-BEB6-B00C36BC6ADA}.Debug|Win32.ActiveCfg = Debug|Win32
+		{CB834C8C-DBD4-4D19-BEB6-B00C36BC6ADA}.Debug|Win32.Build.0 = Debug|Win32
+		{CB834C8C-DBD4-4D19-BEB6-B00C36BC6ADA}.Debug|x64.ActiveCfg = Debug|x64
+		{CB834C8C-DBD4-4D19-BEB6-B00C36BC6ADA}.Debug|x64.Build.0 = Debug|x64
+		{CB834C8C-DBD4-4D19-BEB6-B00C36BC6ADA}.Debug|x86.ActiveCfg = Debug|x64
+		{CB834C8C-DBD4-4D19-BEB6-B00C36BC6ADA}.Debug|x86.Build.0 = Debug|x64
+		{CB834C8C-DBD4-4D19-BEB6-B00C36BC6ADA}.Release|Win32.ActiveCfg = Release|Win32
+		{CB834C8C-DBD4-4D19-BEB6-B00C36BC6ADA}.Release|Win32.Build.0 = Release|Win32
+		{CB834C8C-DBD4-4D19-BEB6-B00C36BC6ADA}.Release|x64.ActiveCfg = Release|x64
+		{CB834C8C-DBD4-4D19-BEB6-B00C36BC6ADA}.Release|x64.Build.0 = Release|x64
+		{CB834C8C-DBD4-4D19-BEB6-B00C36BC6ADA}.Release|x86.ActiveCfg = Release|x64
+		{CB834C8C-DBD4-4D19-BEB6-B00C36BC6ADA}.Release|x86.Build.0 = Release|x64
+		{E60F0CD1-B5EE-43C2-A566-5F41D609A539}.Debug|Win32.ActiveCfg = Debug|Win32
+		{E60F0CD1-B5EE-43C2-A566-5F41D609A539}.Debug|Win32.Build.0 = Debug|Win32
+		{E60F0CD1-B5EE-43C2-A566-5F41D609A539}.Debug|x64.ActiveCfg = Debug|Win32
+		{E60F0CD1-B5EE-43C2-A566-5F41D609A539}.Debug|x64.Build.0 = Debug|Win32
+		{E60F0CD1-B5EE-43C2-A566-5F41D609A539}.Debug|x86.ActiveCfg = Debug|Win32
+		{E60F0CD1-B5EE-43C2-A566-5F41D609A539}.Debug|x86.Build.0 = Debug|Win32
+		{E60F0CD1-B5EE-43C2-A566-5F41D609A539}.Release|Win32.ActiveCfg = Release|Win32
+		{E60F0CD1-B5EE-43C2-A566-5F41D609A539}.Release|Win32.Build.0 = Release|Win32
+		{E60F0CD1-B5EE-43C2-A566-5F41D609A539}.Release|x64.ActiveCfg = Release|Win32
+		{E60F0CD1-B5EE-43C2-A566-5F41D609A539}.Release|x64.Build.0 = Release|Win32
+		{E60F0CD1-B5EE-43C2-A566-5F41D609A539}.Release|x86.ActiveCfg = Release|Win32
+		{E60F0CD1-B5EE-43C2-A566-5F41D609A539}.Release|x86.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {F7BE5C3F-9701-4C3D-94E8-56A3BD06DF44}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,19 @@
+QTableView {
+  border: none;
+  gridline-color: green;
+  font-family: '微软雅黑';
+  font-size: 16px;
+  selection-background-color: skyblue;
+}
+
+QHeaderView::section {
+  padding: 1px;
+  border: none;
+  border-top: 1px solid green;
+  border-bottom: 1px solid green;
+  border-right: 1px solid green;
+   font-family: '微软雅黑';
+  font-size: 16px;
+  font-weight: normal;
+  /* background-color: transparent; */
+}

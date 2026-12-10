@@ -1,0 +1,82 @@
+#include <QtCore/QCoreApplication>
+#include <QString>
+#include <iostream>
+#include <exception>
+#include "AppData/AppData.h"
+#include "Controller/RegisterRoutes.h"
+#include "Log.hpp"
+
+#include "mysql.hpp"
+#include "connection_pool.hpp"
+#include "dbng.hpp"
+using namespace ormpp;
+
+/// @brief 记录致命错误。日志本身也可能抛（磁盘满/无权限），不能再往外抛
+static void logFatal(const std::string& msg)
+{
+	std::cerr << "FATAL: " << msg << std::endl;
+
+	try
+	{
+		Log::saveLog(QString::fromStdString("FATAL: " + msg), Log::Level::ERR);
+	}
+	catch (...)
+	{
+	}
+}
+
+int main(int argc, char *argv[])
+{
+	try
+	{
+		const char* VERSION = "1.0.2";
+
+		// Qt 同步网络请求(QEventLoop/QTimer/QNetworkAccessManager)依赖 QCoreApplication
+		QCoreApplication app(argc, argv);
+
+		//初始化DB
+		connection_pool<dbng<mysql>>::instance().init(AppData::maxThreadNum(),
+			Config::dbIP.c_str(), Config::dbUser.c_str(), Config::dbPwd.c_str(),
+			Config::dbName.c_str(), Config::timeout, Config::port);
+
+		std::cout << "App version " << VERSION << std::endl;
+		std::cout << "Serve start on " << Config::SERVER_PORT << std::endl;
+
+		// 指标端点默认关闭；开启后该端点由 cinatra 内部注册，不经过 preprocess 鉴权
+		AppData::server().use_metrics(Config::enableMetrics);
+
+		// 显式注册路由，避免依赖 Controller 头文件末尾全局对象的静态初始化顺序
+		registerHttpRoutes();
+
+		Log::clearLog(7); // 按保留期清理历史日志，保留所有 Error
+		Log::saveLog(QString("LabelServer start on port %1, threads=%2, wsPool=%3, wsWaitMs=%4, metrics=%5, gzip=%6")
+			.arg(Config::SERVER_PORT).arg(AppData::maxThreadNum())
+			.arg(Config::wsPoolSize).arg(Config::wsWaitTimeoutMs)
+			.arg(Config::enableMetrics ? "on" : "off")
+			.arg(QString::fromStdString(Config::gzipMode)),
+			Log::Level::INFO);
+
+		if (Config::enableMetrics && !Config::authToken.empty())
+			Log::saveLog("WARNING: /metrics is enabled but NOT protected by LABEL_AUTH_TOKEN; restrict it at the network layer",
+				Log::Level::ERR);
+
+		AppData::server().sync_start();
+
+		Log::saveLog(QString("LabelServer stopped"), Log::Level::INFO);
+		// sync_start() 已返回，不会再有请求；在 QCoreApplication 析构前显式释放 server
+		AppData::shutdown();
+		return 0;
+	}
+	catch (const std::exception& e)
+	{
+		// 原来没有 try/catch：数据库连不上时 init() 抛异常直接 std::terminate，
+		// 服务"无声退出"，现场只看到一个进程消失
+		logFatal(e.what());
+		return 1;
+	}
+	catch (...)
+	{
+		logFatal("unknown exception");
+		return 1;
+	}
+}

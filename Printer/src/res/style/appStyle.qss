@@ -1,0 +1,17 @@
+QWidget {
+  font-family: "微软雅黑";
+  font-size: 14px;
+}
+
+QPushButton#btn_pwd {
+  border: none;
+  border-radius: 14px;
+}
+QPushButton#btn_pwd:hover {
+  background-color: #e5f1fb;
+}
+QPushButton#btn_pwd:pressed {
+  background-color: transparent;
+  margin-top: 1px;
+  margin-left: 1px;
+}
