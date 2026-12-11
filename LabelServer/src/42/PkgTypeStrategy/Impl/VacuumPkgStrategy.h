@@ -13,7 +13,7 @@ public:
 	void parse(const std::vector<PackageType>& mesPkgs, PkgParseContext& ctx) const override
 	{
 		auto srv = IocContainer::Obj<PkgPnService>();
-		const auto& pkgPns = srv->getPkgPn(ctx.customerId);
+		const auto& pkgPns = srv->getPkgPn(toStr(PkgType::VacuumPack));
 		for (const auto& pkg : mesPkgs)
 		{
 			if (std::find(ctx.parsedPn.begin(), ctx.parsedPn.end(), pkg.Pn) == ctx.parsedPn.end()

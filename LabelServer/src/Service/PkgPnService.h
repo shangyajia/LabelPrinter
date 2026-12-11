@@ -6,7 +6,7 @@
 class PkgPnService
 {
 public:
-	std::vector<PkgPn> getPkgPn(const std::string& customerId);
+	std::vector<PkgPn> getPkgPn(const std::string& pkgType);
 };
 
 class PkgPnServiceFac
