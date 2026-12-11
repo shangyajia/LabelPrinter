@@ -368,11 +368,17 @@ CREATE TABLE `serial_no_log` (
   `old_customerCode` varchar(30) DEFAULT NULL COMMENT '客户代码-变更前',
   `old_udePn` varchar(30) DEFAULT NULL COMMENT 'UDE料号-变更前',
   `old_sn` varchar(30) DEFAULT NULL COMMENT '上次打印SN-变更前',
+  `old_cycleRule` char(1) DEFAULT NULL COMMENT '更新规则Y/M/D-变更前',
+  `old_cycleKey` varchar(10) DEFAULT NULL COMMENT '周期键:年2025/月202511/日20251130-变更前',
+  `old_userId` varchar(255) DEFAULT NULL COMMENT '最后修改人-变更前',
   `old_updateAt` timestamp NULL DEFAULT NULL COMMENT '修改时间-变更前',
   `new_id` bigint(20) unsigned DEFAULT NULL COMMENT '原主键-变更后',
   `new_customerCode` varchar(30) DEFAULT NULL COMMENT '客户代码-变更后',
   `new_udePn` varchar(30) DEFAULT NULL COMMENT 'UDE料号-变更后',
   `new_sn` varchar(30) DEFAULT NULL COMMENT '上次打印SN-变更后',
+  `new_cycleRule` char(1) DEFAULT NULL COMMENT '更新规则Y/M/D-变更后',
+  `new_cycleKey` varchar(10) DEFAULT NULL COMMENT '周期键:年2025/月202511/日20251130-变更后',
+  `new_userId` varchar(255) DEFAULT NULL COMMENT '最后修改人-变更后',
   `new_updateAt` timestamp NULL DEFAULT NULL COMMENT '修改时间-变更后',
   PRIMARY KEY (`log_id`),
   KEY `idx_old_id` (`old_id`),
@@ -383,8 +389,20 @@ CREATE TABLE `serial_no_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='流水号记录变更日志(前后快照)';
 ```
 
-保存 `serial_no` 变更前后快照。线上无触发器、无存储过程，服务端代码也不写入
-本表；该表由外部或历史流程写入，仅作审计留存。
+保存 `serial_no` 变更前后的完整快照，`old_*` / `new_*` 两组字段与 `serial_no`
+的 8 个业务列一一对应（`id`、`customerCode`、`udePn`、`sn`、`cycleRule`、
+`cycleKey`、`userId`、`updateAt`）。
+
+写入方是挂在 `serial_no` 上的三个触发器（INSERT / UPDATE / DELETE 各一），
+不是应用代码，也不是事件或存储过程：
+
+- `I`：`serial_no` 新增行（新周期或新客户料号首打，`insertSerialNo` 的 UPDATE 影响 0 行转 INSERT）
+- `U`：每次打印推进流水号（`insertSerialNo` 的 UPDATE，逐行触发，`sn` 值未变也会记录）
+- `D`：删除 `serial_no` 行（应用代码中没有删除逻辑，现存的 D 记录来自人工清理）
+
+`oper_time` 取写日志时的 `CURRENT_TIMESTAMP`。注意：`mysqldump` 在账号缺少
+`TRIGGER` 权限时会静默跳过触发器，只导出表与数据，因此从线上导出的库不会
+带有这三个触发器。
 
 ### 19. 流水号进制规则
 

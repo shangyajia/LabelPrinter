@@ -215,7 +215,8 @@ private:
 ///       轮询仍会把它分给新请求（两者在 m_reqMutex 上串行），而真正的空闲实例却分不到请求，
 ///       并发升高时表现为「随机变慢」。现在改为只从空闲队列取、用完归还，
 ///       无空闲时在条件变量上排队（有上限，不会无限挂住工作线程）。
-/// @note 池故意不析构：退出阶段仍可能有工作线程持有租约，交给 OS 回收更安全。
+/// @note 池用 Meyers 静态对象，进程退出时自动析构（QThread.quit/wait 会被调用）。
+///       即使退出阶段仍有租约持有，OS 回收兜底，不影响正常运行期行为。
 class WebServicePool
 {
 public:
@@ -310,8 +311,8 @@ private:
 
 	static WebServicePool& pool()
 	{
-		static WebServicePool* const p = new WebServicePool();
-		return *p;
+		static WebServicePool instance;
+		return instance;
 	}
 
 	Lease doAcquire(int waitMs)

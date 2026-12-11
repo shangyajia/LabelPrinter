@@ -1,7 +1,6 @@
 #pragma once
 
 #include <algorithm>
-
 #include "../IPkgTypeStrategy.h"
 
 /// 卷盘：Pn 以 ZPK-3 开头且单位为 PCS。
@@ -13,11 +12,9 @@ public:
 		static const std::string REEL_PN_PREFIX = "ZPK-3";
 		static const QString REEL_UNIT = "PCS";
 
-		for (const auto& pkg : mesPkgs)
+		for (const auto& pkg : findUnclaimedByPrefix(mesPkgs, ctx, REEL_PN_PREFIX))
 		{
-			if (std::find(ctx.parsedPn.begin(), ctx.parsedPn.end(), pkg.Pn) == ctx.parsedPn.end()
-				&& pkg.Pn.starts_with(REEL_PN_PREFIX) 
-				&& REEL_UNIT == QString::fromStdString(pkg.Unit).trimmed().toUpper())
+			if (REEL_UNIT == QString::fromStdString(pkg.Unit).trimmed().toUpper())
 			{
 				PackageType t = pkg;
 				t.pkgType = toStr(PkgType::Reel);

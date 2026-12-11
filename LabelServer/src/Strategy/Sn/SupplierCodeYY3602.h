@@ -1,12 +1,12 @@
-﻿#pragma once
+#pragma once
 #include <string>
-#include "ISn.h"
+#include "SnWithSeqBase.h"
 #include "Struct/GenLabelData.h"
 #include "Sequence/Base36/Base36Calc.h"
 
 
-//(供應商代碼)(年)(36进制6码)(36进制2码每次从1开始)
-class SupplierCodeYY3602 :public ISn
+/// (供應商代碼)(年)(36进制6码)(36进制2码每次从1开始)
+class SupplierCodeYY3602 :public SnWithSeqBase
 {
 public:
 	SupplierCodeYY3602() = default;
@@ -14,6 +14,9 @@ public:
 
 	std::string gen(GenLabelData* pGenData) override;
 
-private:	
+protected:
+	const char* dateFmt() const override { return "yy"; }
+
+private:
 	Base36Calc base36Cal;
 };

@@ -96,8 +96,9 @@ protected:
 		}
 		else
 		{
-			//复用服务层已序列化的标签 JSON，避免对同一数组二次序列化；
-			//字段顺序与 ResponseData 反射顺序保持一致(type, message, data)
+			// 复用服务层已序列化的标签 JSON，避免对同一数组二次序列化。
+			// 手写拼接而非走 ResponseData<std::string> 反射：后者会把 labelJson
+			// 当字符串再加一层引号转义，破坏已生成的数组结构。
 			std::string respJson = "{\"type\":0,\"message\":\"OK\",\"data\":" + labelJson + "}";
 			response(req, resp, respJson);
 		}

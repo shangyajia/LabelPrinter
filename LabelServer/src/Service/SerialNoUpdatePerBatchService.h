@@ -3,6 +3,7 @@
 #include <string>
 #include <string_view>
 #include <vector>
+#include <stdexcept>
 #include "../IOC/IOC.hpp"
 #include "SqlUtil.h"
 #include "Struct/SerialNoUpdatePerBatch.h"
@@ -31,12 +32,17 @@ public:
 		return !c->query_s<SerialNoUpdatePerBatch>(sql, custId, udePn).empty();
 	}
 
-	/// 写回批次流水号：行存在 UPDATE，首批无行 INSERT。勿用 c->update（ormpp conflict key bug，见 SqlUtil.h）。
+	/// 写回批次流水号：行存在 UPDATE，首批无行 INSERT。
+	/// WHERE 值先过 isPlainIdentifier 校验（同 SerialNoService），杜绝注入。
 	template<typename C>
 	bool insertSerialNo(const C& c, const SerialNoUpdatePerBatch& sn)
 	{
-		const std::string where = "customerCode = " + sqlutil::quote(sn.customerCode)
-			+ " AND udePn = " + sqlutil::quote(sn.udePn);
+		if (!sqlutil::isPlainIdentifier(sn.customerCode)
+			|| !sqlutil::isPlainIdentifier(sn.udePn))
+			throw std::runtime_error("insertSerialNo(batch): 非法标识字符, customerCode=" + sn.customerCode);
+
+		const std::string where = "customerCode = '" + sn.customerCode + "'"
+			+ " AND udePn = '" + sn.udePn + "'";
 
 		if (c->template update_s<&SerialNoUpdatePerBatch::sn>(sn, where) > 0)
 		{

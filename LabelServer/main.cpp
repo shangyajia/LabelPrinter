@@ -63,8 +63,8 @@ int main(int argc, char *argv[])
 		AppData::server().sync_start();
 
 		Log::saveLog(QString("LabelServer stopped"), Log::Level::INFO);
-		// sync_start() 已返回，不会再有请求；在 QCoreApplication 析构前显式释放 server
-		AppData::shutdown();
+		// sync_start() 已返回，不会再有请求；server 为函数内静态对象，
+		// 返回后随静态析构期自动释放（cinatra 不依赖 Qt 事件循环，析构顺序无影响）
 		return 0;
 	}
 	catch (const std::exception& e)

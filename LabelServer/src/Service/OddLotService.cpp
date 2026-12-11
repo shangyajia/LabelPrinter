@@ -1,4 +1,4 @@
-﻿#include "OddLotService.h"
+#include "OddLotService.h"
 
 #include "connection_pool.hpp"
 
@@ -34,12 +34,14 @@ bool OddLotService::consumeOddLot(const OddLotDbConn& conn, const std::string& w
 {
 	if (nullptr == conn)  return false;
 
-	//本版本 ormpp 的 execute() 只接受整条 SQL（无占位符参数绑定），
-	//字面量按项目约定用 sqlutil::quote 转义（woId 来自 MES 数据，不能裸拼）
-	std::string sql = "UPDATE odd_lot SET isPrinted = 1 WHERE woId = "
-		+ sqlutil::quote(woId)
-		+ " AND printPkgType = " + sqlutil::quote(printPkgType)
-		+ " AND isPrinted = 0";
+	// ormpp 的 execute() 不支持参数绑定，WHERE 只能手工拼接。
+	// woId/printPkgType 来自 MES 数据，先用 isPlainIdentifier 校验：
+	// 含引号/反斜杠等危险字符的值直接拒绝，从根本上杜绝 SQL 注入。
+	if (!sqlutil::isPlainIdentifier(woId) || !sqlutil::isPlainIdentifier(printPkgType))
+		throw std::runtime_error("consumeOddLot: 非法标识字符（疑似注入）, woId=" + woId);
+
+	std::string sql = "UPDATE odd_lot SET isPrinted = 1 WHERE woId = '"
+		+ woId + "' AND printPkgType = '" + printPkgType + "' AND isPrinted = 0";
 
 	return conn->execute(sql);
 }

@@ -39,21 +39,26 @@ public:
 			tray.pkgType = toStr(PkgType::Tray);
 			ctx.parsedPn.push_back(pkgZPK1.Pn);
 			tray.Qty = 0;
-			
-			const auto& smallBoxIter = std::find(ctx.boxes.begin(), ctx.boxes.end(), toStr(PkgType::SmallBox));
-			if (smallBoxIter != ctx.boxes.end())
-			{
-				tray.Qty = smallBoxIter->Qty;
-				ctx.boxes.push_back(tray);
-				return;
-			}
 
-			const auto& largeBoxIter = std::find(ctx.boxes.begin(), ctx.boxes.end(), toStr(PkgType::LargeBox));
-			if (largeBoxIter != ctx.boxes.end())
+			// 硬 Tray 数量取小箱（优先）或大箱数量
+			for (const auto& box : ctx.boxes)
 			{
-				tray.Qty = largeBoxIter->Qty;
+				if (box.pkgType == toStr(PkgType::SmallBox))
+				{
+					tray.Qty = box.Qty;
+					ctx.boxes.push_back(tray);
+					return;
+				}
+			}
+			for (const auto& box : ctx.boxes)
+			{
+				if (box.pkgType == toStr(PkgType::LargeBox))
+				{
+					tray.Qty = box.Qty;
+					break;
+				}
 			}
 			ctx.boxes.push_back(tray);
-		}		
+		}
 	}
 };

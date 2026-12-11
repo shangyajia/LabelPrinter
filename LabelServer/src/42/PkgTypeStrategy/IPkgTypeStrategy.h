@@ -1,6 +1,8 @@
 #pragma once
 
+#include <algorithm>
 #include <vector>
+#include <string>
 #include "PkgType.h"
 #include "Struct/MESWoInfo.h"
 
@@ -18,4 +20,36 @@ class IPkgTypeStrategy
 public:
 	virtual ~IPkgTypeStrategy() = default;
 	virtual void parse(const std::vector<PackageType>& mesPkgs, PkgParseContext& ctx) const = 0;
+
+protected:
+	/// @brief 在 MES 包装列表中查找「未被识别」且 Pn 以指定前缀开头的项。
+	///
+	/// 5 个子类都重复写 `find(parsedPn) == end() && starts_with(prefix)`，
+	/// 收归此处后子类只需提供前缀、拿到候选列表。
+	static std::vector<PackageType> findUnclaimedByPrefix(
+		const std::vector<PackageType>& mesPkgs,
+		const PkgParseContext& ctx,
+		const std::string& prefix)
+	{
+		std::vector<PackageType> ret;
+		for (const auto& pkg : mesPkgs)
+		{
+			if (std::find(ctx.parsedPn.begin(), ctx.parsedPn.end(), pkg.Pn) == ctx.parsedPn.end()
+				&& pkg.Pn.starts_with(prefix))
+			{
+				ret.push_back(pkg);
+			}
+		}
+		return ret;
+	}
+
+	/// 检查 PkgParseContext.boxes 中是否已存在指定 pkgType（PEBag 依赖 VacuumPack 先识别）。
+	static bool hasPkgType(const PkgParseContext& ctx, PkgType type)
+	{
+		const std::string target = toStr(type);
+		for (const auto& box : ctx.boxes)
+			if (box.pkgType == target)
+				return true;
+		return false;
+	}
 };

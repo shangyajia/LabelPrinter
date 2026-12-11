@@ -1,13 +1,13 @@
 ﻿#pragma once
 #include "../IBaseCalc.h"
+#include "../CommonBaseCalc.h"
 
-class Base10Calc :public IBaseCalc
+/// 10 进制序列递增（字符表注入）
+class Base10Calc : public CommonBaseCalc
 {
 public:
-	Base10Calc() = default;
-	~Base10Calc() = default;
-
-	//序列号累加	
-	std::string sequenceInc(const std::string& startSeq) override;
-
+	Base10Calc()
+		: CommonBaseCalc("0123456789")
+	{
+	}
 };

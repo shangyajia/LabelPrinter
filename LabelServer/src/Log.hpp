@@ -103,7 +103,12 @@ public:
 		fileNew.close();
 
 		// 只有成功删除旧文件后才替换，避免 rename 失败导致日志全部丢失
-		if (!fileOld.remove()) return;
+		if (!fileOld.remove())
+		{
+			// remove 失败时清掉已写好的 .new 残留，避免下次 clearLog 追加到旧内容
+			QFile::remove(fileNewPath);
+			return;
+		}
 		fileNew.rename(logFileName);
 	}
 

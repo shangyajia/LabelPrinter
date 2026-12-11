@@ -140,9 +140,6 @@
     <ClCompile Include="src\Service\SnBaseService.cpp">
       <Filter>Service</Filter>
     </ClCompile>
-    <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMM36.cpp">
-      <Filter>Strategy\Sn</Filter>
-    </ClCompile>
     <ClCompile Include="src\Strategy\CustomerPn\MESCustomerPn.cpp">
       <Filter>Strategy\CustomerPn</Filter>
     </ClCompile>
@@ -170,17 +167,11 @@
     <ClCompile Include="src\Strategy\Lot\Lot36.cpp">
       <Filter>Strategy\Lot</Filter>
     </ClCompile>
-    <ClCompile Include="src\Strategy\Sn\SupplierCodeYY3601.cpp">
-      <Filter>Strategy\Sn</Filter>
-    </ClCompile>
     <ClCompile Include="src\Strategy\Sn\SupplierCodeYY3602.cpp">
       <Filter>Strategy\Sn</Filter>
     </ClCompile>
     <ClCompile Include="src\Service\SerialNoUpdatePerBatchService.cpp">
       <Filter>Service</Filter>
-    </ClCompile>
-    <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMMDD36.cpp">
-      <Filter>Strategy\Sn</Filter>
     </ClCompile>
     <ClCompile Include="src\Strategy\Sn\SupplierCodeYY.cpp">
       <Filter>Strategy\Sn</Filter>
@@ -193,12 +184,6 @@
     </ClCompile>
     <ClCompile Include="src\Service\OddLotService.cpp">
       <Filter>Service</Filter>
-    </ClCompile>
-    <ClCompile Include="src\Sequence\Base10\Base10Calc.cpp">
-      <Filter>Sequence\Base10</Filter>
-    </ClCompile>
-    <ClCompile Include="src\Sequence\Base36\Base36Calc.cpp">
-      <Filter>Sequence\Base36</Filter>
     </ClCompile>
     <ClCompile Include="src\Sequence\SnGen\SnGen.cpp">
       <Filter>Sequence\SnGen</Filter>
@@ -217,6 +202,12 @@
     </ClCompile>
     <ClCompile Include="src\Service\CustomerGroupService.cpp">
       <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\Sn\ISn.cpp">
+      <Filter>Strategy\Sn</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\Lot\ILot.cpp">
+      <Filter>Strategy\Lot</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -457,6 +448,9 @@
     <ClInclude Include="src\Sequence\Base36\Base36Calc.h">
       <Filter>Sequence\Base36</Filter>
     </ClInclude>
+    <ClInclude Include="src\Sequence\CommonBaseCalc.h">
+      <Filter>Sequence</Filter>
+    </ClInclude>
     <ClInclude Include="src\Sequence\SnGen\SnGen.h">
       <Filter>Sequence\SnGen</Filter>
     </ClInclude>
@@ -503,6 +497,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Service\CustomerGroupService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\Sn\SnWithSeqBase.h">
+      <Filter>Strategy\Sn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\DbUtil.h">
       <Filter>Service</Filter>
     </ClInclude>
   </ItemGroup>

@@ -7,13 +7,17 @@
 #include "Strategy/Qty/IQty.h"
 #include "Strategy/Sn/ISn.h"
 
-struct StrategyBundle 
+/// @brief 策略包：按客户配置装配的 7 种标签生成策略。
+///
+/// 由 CustomerProfile 工厂在首次请求时创建，同一实例跨请求只读共享。
+/// 可变状态（如 sn/lot 当前值）在 GenLabelData 中按请求隔离。
+struct StrategyBundle
 {
-	std::unique_ptr<ICustomerPn> customerPnPtr = nullptr;
-	std::unique_ptr<ICustomerPo> customerPoPtr = nullptr;
-	std::unique_ptr<IDateCode> dateCodePtr = nullptr;
-	std::unique_ptr<ILot> lotPtr = nullptr;
-	std::unique_ptr<IUdePn> udePtr = nullptr;
-	std::unique_ptr<IQty> qtyPtr = nullptr;
-	std::unique_ptr<ISn> snPtr = nullptr;
+	std::unique_ptr<ICustomerPn> customerPnPtr = nullptr;  ///< 客户料号策略
+	std::unique_ptr<ICustomerPo> customerPoPtr = nullptr;  ///< 客户 PO 策略
+	std::unique_ptr<IDateCode> dateCodePtr = nullptr;       ///< 日期码策略
+	std::unique_ptr<ILot> lotPtr = nullptr;                 ///< 批号策略
+	std::unique_ptr<IUdePn> udePtr = nullptr;              ///< UDE 料号策略
+	std::unique_ptr<IQty> qtyPtr = nullptr;                 ///< 数量策略
+	std::unique_ptr<ISn> snPtr = nullptr;                   ///< 流水号策略
 };

@@ -1,5 +1,4 @@
 #pragma once
-#include <algorithm>
 #include "../IPkgTypeStrategy.h"
 
 /// 防水袋：Pn 以 ZPK-9 开头。
@@ -11,20 +10,15 @@ public:
 	{
 		static const std::string PE_BAG_PN_PREFIX = "ZPK-9";
 
-		if(std::find(ctx.boxes.begin(), ctx.boxes.end(), toStr(PkgType::VacuumPack)) != ctx.boxes.end()) return;
-		
+		if (hasPkgType(ctx, PkgType::VacuumPack)) return;
 
-		for (const auto& pkg : mesPkgs)
+		for (const auto& pkg : findUnclaimedByPrefix(mesPkgs, ctx, PE_BAG_PN_PREFIX))
 		{
-			if (std::find(ctx.parsedPn.begin(), ctx.parsedPn.end(), pkg.Pn) == ctx.parsedPn.end() 				
-				&& pkg.Pn.starts_with(PE_BAG_PN_PREFIX))
-			{
-				PackageType t = pkg;
-				t.pkgType = toStr(PkgType::PEBag);
-				ctx.parsedPn.push_back(pkg.Pn);
-				ctx.boxes.push_back(t);
-				return;
-			}
+			PackageType t = pkg;
+			t.pkgType = toStr(PkgType::PEBag);
+			ctx.parsedPn.push_back(pkg.Pn);
+			ctx.boxes.push_back(t);
+			return;
 		}
 	}
 };

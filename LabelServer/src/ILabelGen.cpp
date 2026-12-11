@@ -1,9 +1,9 @@
-﻿#include "ILabelGen.h"
+#include "ILabelGen.h"
 
 #include <memory>
 #include <mutex>
-#include <unordered_map>
 
+#include "Registry.hpp"
 #include "42/Cust42Base.h"
 #include "42/CustomerProfile.h"
 
@@ -23,10 +23,9 @@ std::shared_ptr<ILabelGen> LabelGenFac::CreateLabelGen(const std::string& custom
 	// genLabel 的可变状态都在每次请求新建的 GenLabelData/ItemGenBase 中，
 	// 同一实例可跨请求安全共享。按 customerId 缓存，避免每次请求重复装配策略包。
 	static std::mutex mtx;
-	static std::unordered_map<std::string, std::shared_ptr<ILabelGen>> cache;
+	static Registry<std::string, std::shared_ptr<ILabelGen>> cache;
+
 	std::lock_guard<std::mutex> lock(mtx);
-	auto it = cache.find(customerId);
-	if (it == cache.end())
-		it = cache.emplace(customerId, std::make_shared<Cust42Base>(customerId, *profile)).first;
-	return it->second;
+	return cache.getOrCreate(customerId,
+		[&]() { return std::make_shared<Cust42Base>(customerId, *profile); });
 }

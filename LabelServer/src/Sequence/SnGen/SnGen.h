@@ -10,7 +10,7 @@ protected:
 
     std::string queryUpdateRule(const std::shared_ptr<dbng<mysql>>& conn) override;
     int queryBase(const std::shared_ptr<dbng<mysql>>& conn) override;
-    std::optional<SeqRecord> querySeq(const std::shared_ptr<dbng<mysql>>& conn, const std::string& udePn) override;
+    SequenceBase::SeqRecord querySeq(const std::shared_ptr<dbng<mysql>>& conn, const std::string& udePn) override;
  
     bool saveSequence(const std::shared_ptr<dbng<mysql>>& conn, const std::string& seq) override;
 };

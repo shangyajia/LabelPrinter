@@ -118,8 +118,6 @@
     <ClCompile Include="src\42\Cust42ItemGenBase.cpp" />
     <ClCompile Include="src\42\Cust42PkgTypeParserBase.cpp" />
     <ClCompile Include="src\ILabelGen.cpp" />
-    <ClCompile Include="src\Sequence\Base10\Base10Calc.cpp" />
-    <ClCompile Include="src\Sequence\Base36\Base36Calc.cpp" />
     <ClCompile Include="src\Sequence\LotGen\LotGen.cpp" />
     <ClCompile Include="src\Sequence\SnGen\SnGen.cpp" />
     <ClCompile Include="src\Service\CustomerGroupService.cpp" />
@@ -145,17 +143,16 @@
     <ClCompile Include="src\Strategy\CustomerPn\MESCustomerPn.cpp" />
     <ClCompile Include="src\Strategy\CustomerPo\MESCustomerPo.cpp" />
     <ClCompile Include="src\Strategy\DateCode\MESDateCode.cpp" />
+    <ClCompile Include="src\Strategy\Lot\ILot.cpp" />
     <ClCompile Include="src\Strategy\Lot\Lot36.cpp" />
     <ClCompile Include="src\Strategy\Lot\LotYYMMDD.cpp" />
     <ClCompile Include="src\Strategy\Lot\LotYYYYMMDD.cpp" />
     <ClCompile Include="src\Strategy\Qty\MESQty.cpp" />
+    <ClCompile Include="src\Strategy\Sn\ISn.cpp" />
     <ClCompile Include="src\Strategy\Sn\SupplierCodeYY.cpp" />
     <ClCompile Include="src\Strategy\Sn\SupplierCodeYY3602.cpp" />
     <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMM.cpp" />
-    <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMM36.cpp" />
-    <ClCompile Include="src\Strategy\Sn\SupplierCodeYY3601.cpp" />
     <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMMDD.cpp" />
-    <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMMDD36.cpp" />
     <ClCompile Include="src\Strategy\UdePn\MESUdePn.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -189,12 +186,14 @@
     <ClInclude Include="src\Registry.hpp" />
     <ClInclude Include="src\Sequence\Base10\Base10Calc.h" />
     <ClInclude Include="src\Sequence\Base36\Base36Calc.h" />
+    <ClInclude Include="src\Sequence\CommonBaseCalc.h" />
     <ClInclude Include="src\Sequence\ISequence.h" />
     <ClInclude Include="src\Sequence\IBaseCalc.h" />
     <ClInclude Include="src\Sequence\SequenceBase.h" />
     <ClInclude Include="src\Sequence\LotGen\LotGen.h" />
     <ClInclude Include="src\Sequence\SnGen\SnGen.h" />
     <ClInclude Include="src\Service\CustomerGroupService.h" />
+    <ClInclude Include="src\Service\DbUtil.h" />
     <ClInclude Include="src\Service\GeneratedLabelService.h" />
     <ClInclude Include="src\Service\LotBaseService.h" />
     <ClInclude Include="src\Service\LotNoService.h" />
@@ -228,6 +227,7 @@
     <ClInclude Include="src\Strategy\Qty\IQty.h" />
     <ClInclude Include="src\Strategy\Qty\MESQty.h" />
     <ClInclude Include="src\Strategy\Sn\ISn.h" />
+    <ClInclude Include="src\Strategy\Sn\SnWithSeqBase.h" />
     <ClInclude Include="src\Strategy\Sn\SupplierCodeYY.h" />
     <ClInclude Include="src\Strategy\Sn\SupplierCodeYY3602.h" />
     <ClInclude Include="src\Strategy\Sn\SupplierCodeYYMM.h" />

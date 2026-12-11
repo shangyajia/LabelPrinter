@@ -6,19 +6,29 @@
 #include <optional>
 #include <string>
 
-#include <QDate>
+#include <QDateTime>
 
 #include "Registry.hpp"
 #include "Sequence/IBaseCalc.h"
 #include "Sequence/ISequence.h"
 #include "Sequence/Base10/Base10Calc.h"
 #include "Sequence/Base36/Base36Calc.h"
+#include "Utils.hpp"
 
 /// 流水号(SnGen)/批号(LotGen)的公共骨架：两者流程一致，用模板方法模式只实现一份，
 /// 差异（数据表/结构体/文案）由派生类钩子提供。header-only。
 class SequenceBase : public ISequence
 {
 public:
+    /// snRule=SELF 时每张标签从 1 开始，不读库。与 GenLabelData::snRule 注释一致。
+    static constexpr const char* SEQ_INIT_SELF = "SELF";
+
+    /// 当前时间戳（INSERT 兜底时显式填 updateAt，严格模式不允许空串）。
+    static std::string nowMs()
+    {
+        return QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss").toStdString();
+    }
+
     SequenceBase()
         : _calcMapper{
             {36, []() { return std::make_unique<Base36Calc>(); }},
@@ -84,8 +94,9 @@ protected:
     virtual std::string name() const = 0;                                         // "流水号" / "批号"
     virtual std::string queryUpdateRule(const std::shared_ptr<dbng<mysql>>& conn) = 0;
     virtual int queryBase(const std::shared_ptr<dbng<mysql>>& conn) = 0;
-    virtual std::optional<SeqRecord> querySeq(const std::shared_ptr<dbng<mysql>>& conn, const std::string& udePn) = 0;
+    virtual SeqRecord querySeq(const std::shared_ptr<dbng<mysql>>& conn, const std::string& udePn) = 0;
     virtual bool saveSequence(const std::shared_ptr<dbng<mysql>>& conn, const std::string& seq) = 0;
+
 
     // 共享状态：派生类钩子读取上下文用
     std::string _customerCode;
@@ -102,21 +113,13 @@ protected:
 
 private:
     /// 周期键（Y=年/M=月/D=天）。Sn/Lot 一致，收归此处。
-    static const Registry<std::string, std::function<std::string(const std::string&)>>& cycleKeys()
+    /// Registry 只存输出格式串，由统一 lambda 套用 fromString。
+    static const Registry<std::string, std::string>& cycleKeys()
     {
-        static const Registry<std::string, std::function<std::string(const std::string&)>> regs{
-            { "Y", [](const std::string& date) {
-                return QDate::fromString(QString::fromStdString(date), "yyyy-MM-dd")
-                    .toString("yyyy").toStdString();
-            } },
-            { "M", [](const std::string& date) {
-                return QDate::fromString(QString::fromStdString(date), "yyyy-MM-dd")
-                    .toString("yyyyMM").toStdString();
-            } },
-            { "D", [](const std::string& date) {
-                return QDate::fromString(QString::fromStdString(date), "yyyy-MM-dd")
-                    .toString("yyyyMMdd").toStdString();
-            } },
+        static const Registry<std::string, std::string> regs{
+            { "Y", "yyyy" },
+            { "M", "yyyyMM" },
+            { "D", "yyyyMMdd" },
         };
         return regs;
     }
@@ -135,9 +138,9 @@ private:
     bool _validateBase(const std::shared_ptr<dbng<mysql>>& conn)
     {
         _base = queryBase(conn);
-        if (0 == _base)
+        if (0 == _base || 0 == _seqLength)
         {
-            _err = _customerCode + " " + name() + "进制未维护";
+            _err = _customerCode + " " + name() + "进制未维护或长度不对";
             return false;
         }
         return true;
@@ -145,14 +148,15 @@ private:
 
     bool _getStartSequence(const std::shared_ptr<dbng<mysql>>& conn, const std::string& udePn)
     {
-        const auto* cycleKeysPtr = cycleKeys().find(_updateTime);
-        if (nullptr == cycleKeysPtr)
+        const auto* cycleFmt = cycleKeys().find(_updateTime);
+        if (nullptr == cycleFmt)
         {
             _err = name() + "更新规则: " + _updateTime + " 未实现," + udePn;
             return false;
         }
 
-        _cycleKey = (*cycleKeysPtr)(_prodDate);
+        _cycleKey = Utils::formatDate(_prodDate, (*cycleFmt).c_str());
+
         if (_cycleKey.empty())
         {
             _err = "生产日期非法，无法计算" + name() + "周期键:" + _prodDate;
@@ -161,21 +165,8 @@ private:
 
         // querySeq 内部带 FOR UPDATE，行锁同事务内完成
         const auto ret = querySeq(conn, udePn);
-        if (!ret.has_value())
-        {
-            if (0 == _seqLength)
-            {
-                _err = "未配置" + name() + ":" + _customerCode + "," + udePn + "," + _updateTime;
-                return false;
-            }
-            _startSeq = std::string(_seqLength, '0');
-            _udePn = udePn;   // 新周期首打：具体料号，由 insert 兜底建行
-        }
-        else
-        {
-            _startSeq = ret->seq;
-            _udePn = ret->udePn;   // 可能是 ALL 兜底行，写回时更新同一行
-        }
+        _startSeq = ret.seq;
+        _udePn = ret.udePn;   // 可能是 ALL 兜底行，写回时更新同一行       
 
         return true;
     }

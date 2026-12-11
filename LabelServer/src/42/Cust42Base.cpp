@@ -7,7 +7,6 @@
 #include "Service/OddLotService.h"
 #include "Service/OddLotRuleService.h"
 #include "IOC/IOC.hpp"
-#include "Sequence/SnGen/SnGen.h"
 #include "Sequence/LotGen/LotGen.h"
 
 
@@ -270,16 +269,14 @@ QJsonArray Cust42Base::genLabel(GenLabelData& genLabelData, std::string& error)
 	try
 	{
 
-		// 重置批号状态（LotGen 懒初始化，GenLabelData 复用残留会导致跨请求串号）
+		// 重置流水号/批号状态（生成器懒初始化，GenLabelData 复用残留会导致跨请求串号）
+		genLabelData.snGenPtr.reset();
+		genLabelData.sn.clear();
+		genLabelData.isUpdateSn = false;
 		genLabelData.lotGenPtr.reset();
 		genLabelData.lot.clear();
 		genLabelData.isUpdateLot = false;
 
-		// 懒加载流水号生成器（无 Sn 变量时跳过，不读库）
-		const bool hasSn = std::any_of(vars.begin(), vars.end(),
-			[](const auto& v) { return v.varType == "Sn"; });
-		if (!_initSnGen(genLabelData, hasSn, error))
-			return arr;
 		QString ctx;
 		for (size_t i = 0, length = pkgQtys.size(); i < length; i++)
 		{
@@ -309,26 +306,6 @@ QJsonArray Cust42Base::genLabel(GenLabelData& genLabelData, std::string& error)
 		error = e.what();
 	}
 	return arr;
-}
-
-bool Cust42Base::_initSnGen(GenLabelData& genLabelData, bool hasSn, std::string& error)
-{
-	genLabelData.snGenPtr.reset();
-	genLabelData.sn.clear();
-	genLabelData.isUpdateSn = false;
-
-	if (!hasSn)
-		return true;
-
-	genLabelData.snGenPtr = std::make_unique<SnGen>();	
-
-	if (!genLabelData.snGenPtr->init(genLabelData.conn, genLabelData.custCode(), genLabelData.UdePn, genLabelData.prodDate, genLabelData.snRule))
-	{
-		error = genLabelData.snGenPtr->getLastErr();
-		return false;
-	}
-	genLabelData.sn = genLabelData.snGenPtr->getSequence();
-	return true;
 }
 
 bool Cust42Base::_writeBackSn(GenLabelData& genLabelData, std::string& error)

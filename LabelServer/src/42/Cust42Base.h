@@ -40,9 +40,6 @@ private:
 	//获取包装数量
 	std::vector<int> _printPkgQty(GenLabelData& genLabelData,std::string& error);
 
-	// 懒加载流水号生成器并读库（无 Sn 变量时跳过）
-	bool _initSnGen(GenLabelData& genLabelData, bool hasSn, std::string& error);
-
 	// 写回流水号（真空包装等未更新时直接返回 true）
 	bool _writeBackSn(GenLabelData& genLabelData, std::string& error);
 

@@ -12,10 +12,7 @@ public:
 	{
 		static const std::string BOX_PN_PREFIX = "ZPK-6";
 
-		std::vector<PackageType> boxes;
-		for (const auto& pkg : mesPkgs)
-			if (std::find(ctx.parsedPn.begin(), ctx.parsedPn.end(), pkg.Pn) == ctx.parsedPn.end() && pkg.Pn.starts_with(BOX_PN_PREFIX))
-				boxes.push_back(pkg);
+		auto boxes = findUnclaimedByPrefix(mesPkgs, ctx, BOX_PN_PREFIX);
 
 		// 按数量降序；数量相同时保持 MES 返回顺序，大小箱分配确定
 		std::stable_sort(boxes.begin(), boxes.end(),
