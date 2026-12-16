@@ -1,7 +1,6 @@
 #pragma once
 #include <string>
 #include "SnWithSeqBase.h"
-#include "Struct/GenLabelData.h"
 #include "Sequence/Base36/Base36Calc.h"
 
 

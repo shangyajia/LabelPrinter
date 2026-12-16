@@ -10,9 +10,7 @@ class BoxPkgStrategy : public IPkgTypeStrategy
 public:
 	void parse(const std::vector<PackageType>& mesPkgs, PkgParseContext& ctx) const override
 	{
-		static const std::string BOX_PN_PREFIX = "ZPK-6";
-
-		auto boxes = findUnclaimedByPrefix(mesPkgs, ctx, BOX_PN_PREFIX);
+		auto boxes = findUnclaimedByPrefix(mesPkgs, ctx, PkgPnPrefix::Box);
 
 		// 按数量降序；数量相同时保持 MES 返回顺序，大小箱分配确定
 		std::stable_sort(boxes.begin(), boxes.end(),

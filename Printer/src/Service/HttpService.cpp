@@ -30,7 +30,7 @@ HttpService::HttpService(QObject* parent)
 
 }
 
-QByteArray HttpService::genLabel(const QString& userId,const QString& woId, const QString& packageType, int batchQty, const QString& prodDate, QString& err)
+QByteArray HttpService::genLabel(const QString& userId,const QString& woId, const QString& packageType, int batchQty, const QString& prodDate, const QString& inputPn, QString& err)
 {
 	QUrl url(baseUrl() + "/genLabel");
 	QUrlQuery query;
@@ -39,6 +39,7 @@ QByteArray HttpService::genLabel(const QString& userId,const QString& woId, cons
 	query.addQueryItem("PackageType", packageType);
 	query.addQueryItem("BatchQty", QString::number(batchQty));
 	query.addQueryItem("ProdDate", prodDate);
+	query.addQueryItem("InputPn", inputPn);
 
 	// 参数放 POST body（form-urlencoded），工单号等敏感信息不再出现在 URL 中
 	return _doPost(url, query.toString(QUrl::FullyEncoded).toUtf8(), err);

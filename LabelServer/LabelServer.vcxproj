@@ -144,18 +144,17 @@
     <ClCompile Include="src\Strategy\CustomerPo\MESCustomerPo.cpp" />
     <ClCompile Include="src\Strategy\DateCode\MESDateCode.cpp" />
     <ClCompile Include="src\Strategy\Lot\ILot.cpp" />
-    <ClCompile Include="src\Strategy\Lot\Lot36.cpp" />
-    <ClCompile Include="src\Strategy\Lot\LotYYMMDD.cpp" />
-    <ClCompile Include="src\Strategy\Lot\LotYYYYMMDD.cpp" />
+    <ClCompile Include="src\Strategy\Lot\LotSeq.cpp" />
+    <ClCompile Include="src\Strategy\Lot\LotSeqMini.cpp" />
+    <ClCompile Include="src\Strategy\ProdDate\ProdYYMMDD.cpp" />
     <ClCompile Include="src\Strategy\Qty\MESQty.cpp" />
     <ClCompile Include="src\Strategy\Sn\ISn.cpp" />
-    <ClCompile Include="src\Strategy\Sn\SupplierCodeYY.cpp" />
     <ClCompile Include="src\Strategy\Sn\SupplierCodeYY3602.cpp" />
-    <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMM.cpp" />
-    <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMMDD.cpp" />
     <ClCompile Include="src\Strategy\UdePn\MESUdePn.cpp" />
+    <ClCompile Include="src\Strategy\UdePn\UdePn.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\42\Cust42Const.h" />
     <ClInclude Include="src\42\CustomerProfile.h" />
     <ClInclude Include="src\42\Cust42Base.h" />
     <ClInclude Include="src\42\Cust42ItemGenBase.h" />
@@ -169,6 +168,7 @@
     <ClInclude Include="src\AppData\AppData.h" />
     <ClInclude Include="src\Config\Config.h" />
     <ClInclude Include="src\Config\WSConfig.h" />
+    <ClInclude Include="src\Const.h" />
     <ClInclude Include="src\Controller\Controller.hpp" />
     <ClInclude Include="src\Controller\LabelGenController.hpp" />
     <ClInclude Include="src\Controller\OpenWoListController.hpp" />
@@ -221,13 +221,18 @@
     <ClInclude Include="src\Strategy\DateCode\IDateCode.h" />
     <ClInclude Include="src\Strategy\DateCode\MESDateCode.h" />
     <ClInclude Include="src\Strategy\Lot\ILot.h" />
-    <ClInclude Include="src\Strategy\Lot\Lot36.h" />
+    <ClInclude Include="src\Strategy\Lot\LotDateBase.h" />
+    <ClInclude Include="src\Strategy\Lot\LotSeq.h" />
+    <ClInclude Include="src\Strategy\Lot\LotSeqMini.h" />
     <ClInclude Include="src\Strategy\Lot\LotYYMMDD.h" />
     <ClInclude Include="src\Strategy\Lot\LotYYYYMMDD.h" />
+    <ClInclude Include="src\Strategy\ProdDate\IProdDate.h" />
+    <ClInclude Include="src\Strategy\ProdDate\ProdYYMMDD.h" />
     <ClInclude Include="src\Strategy\Qty\IQty.h" />
     <ClInclude Include="src\Strategy\Qty\MESQty.h" />
     <ClInclude Include="src\Strategy\Sn\ISn.h" />
     <ClInclude Include="src\Strategy\Sn\SnWithSeqBase.h" />
+    <ClInclude Include="src\Strategy\Sn\SupplierCodeDateBase.h" />
     <ClInclude Include="src\Strategy\Sn\SupplierCodeYY.h" />
     <ClInclude Include="src\Strategy\Sn\SupplierCodeYY3602.h" />
     <ClInclude Include="src\Strategy\Sn\SupplierCodeYYMM.h" />
@@ -238,6 +243,7 @@
     <ClInclude Include="src\Strategy\StrategyBundle.h" />
     <ClInclude Include="src\Strategy\UdePn\IUdePn.h" />
     <ClInclude Include="src\Strategy\UdePn\MESUdePn.h" />
+    <ClInclude Include="src\Strategy\UdePn\UdePn.h" />
     <ClInclude Include="src\Struct\GeneratedLabel.h" />
     <ClInclude Include="src\Struct\GenLabelData.h" />
     <ClInclude Include="src\Struct\LabelVar.h" />

@@ -15,21 +15,12 @@ class SerialNoUpdatePerBatchService
 public:
 
 	template<typename C>
-	std::vector<SerialNoUpdatePerBatch>  getSerialNo(const C& c, const std::string& custId, const std::string& udePn)
+	std::vector<SerialNoUpdatePerBatch>  getSerialNo(const C& c, const std::string& custId, const std::string& woId)
 	{
 		// 等值命中唯一行，FOR UPDATE 行锁随外层事务持有到 COMMIT；首批无行返回空，由 insertSerialNo 建行。
-		std::string sql = "customerCode = ? AND udePn = ? FOR UPDATE";
+		std::string sql = "customerCode = ? AND woId = ? FOR UPDATE";
 
-		return c->query_s<SerialNoUpdatePerBatch>(sql, custId, udePn);
-	}
-
-	/// 只对该客户+料号加排他锁（UNIQUE KEY 精确锁单行）。false=尚未配置流水号。
-	template<typename C>
-	bool lockSerialNo(const C& c, const std::string& custId, const std::string& udePn)
-	{
-		std::string sql = "customerCode = ? AND udePn = ? FOR UPDATE";
-
-		return !c->query_s<SerialNoUpdatePerBatch>(sql, custId, udePn).empty();
+		return c->query_s<SerialNoUpdatePerBatch>(sql, custId, woId);
 	}
 
 	/// 写回批次流水号：行存在 UPDATE，首批无行 INSERT。
@@ -38,13 +29,13 @@ public:
 	bool insertSerialNo(const C& c, const SerialNoUpdatePerBatch& sn)
 	{
 		if (!sqlutil::isPlainIdentifier(sn.customerCode)
-			|| !sqlutil::isPlainIdentifier(sn.udePn))
+			|| !sqlutil::isPlainIdentifier(sn.woId))
 			throw std::runtime_error("insertSerialNo(batch): 非法标识字符, customerCode=" + sn.customerCode);
 
 		const std::string where = "customerCode = '" + sn.customerCode + "'"
-			+ " AND udePn = '" + sn.udePn + "'";
+			+ " AND woId = '" + sn.woId + "'";
 
-		if (c->template update_s<&SerialNoUpdatePerBatch::sn>(sn, where) > 0)
+		if (c->template update_s<&SerialNoUpdatePerBatch::sn, &SerialNoUpdatePerBatch::pkgType>(sn, where) > 0)
 		{
 			return true;
 		}

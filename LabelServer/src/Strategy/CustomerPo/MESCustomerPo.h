@@ -1,9 +1,8 @@
 ﻿#pragma once
 #include <string>
 #include "ICustomerPo.h"
-#include "Struct/GenLabelData.h"
 
-//datecode MES
+//客户PO来自MES
 class MESCustomerPo :public ICustomerPo
 {
 public:

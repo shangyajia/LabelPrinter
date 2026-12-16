@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "IBaseCalc.h"
 
+#include <array>
 #include <stdexcept>
 #include <string>
 
@@ -16,6 +17,15 @@ public:
 	explicit CommonBaseCalc(std::string digits)
 		: _digits(std::move(digits))
 	{
+		// 预建 O(1) 查表：逐字符 -> 数值，大小写不敏感
+		_digitTable.fill(-1);
+		for (int i = 0; i < static_cast<int>(_digits.size()); ++i)
+		{
+			const char c = _digits[i];
+			_digitTable[static_cast<unsigned char>(c)] = i;
+			if (c >= 'A' && c <= 'Z')
+				_digitTable[static_cast<unsigned char>(c - 'A' + 'a')] = i; // 小写映射
+		}
 	}
 
 	std::string sequenceInc(const std::string& startSeq) override
@@ -51,18 +61,12 @@ public:
 	}
 
 protected:
-	/// 字符 -> 数值；非法返回 -1。字符表按顺序索引，大小写不敏感（与原 Base36Calc 行为一致）。
+	/// 字符 -> 数值；非法返回 -1。预建查表 O(1)。
 	int _digitValue(char c) const
 	{
-		// 统一转大写做比对（字符表本身全大写）
-		const char upper = (c >= 'a' && c <= 'z') ? static_cast<char>(c - 'a' + 'A') : c;
-		for (int i = 0; i < static_cast<int>(_digits.size()); ++i)
-		{
-			if (_digits[i] == upper)
-				return i;
-		}
-		return -1;
+		return _digitTable[static_cast<unsigned char>(c)];
 	}
 
 	std::string _digits;
+	std::array<int, 256> _digitTable;
 };

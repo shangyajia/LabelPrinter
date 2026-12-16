@@ -1,7 +1,6 @@
 ﻿#pragma once
 #include <string>
 #include "IQty.h"
-#include "Struct/GenLabelData.h"
 
 //数量来自MES
 class MESQty :public IQty

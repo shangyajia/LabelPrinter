@@ -7,8 +7,11 @@
 struct SerialNoUpdatePerBatch
 {
 	std::string customerCode;
-	std::string udePn;
+	std::string woId;
+	std::string pn;
+	std::string pkgType;
 	std::string sn;
+	std::string userId ="SYS";
 
 };
 
@@ -18,6 +21,9 @@ struct SerialNoUpdatePerBatch
 
 REFLECTION_WITH_NAME(SerialNoUpdatePerBatch, "sn_update_per_batch",
 	customerCode,
-	udePn,
-	sn
+	woId,
+	pn,
+	pkgType,
+	sn,
+	userId
 )

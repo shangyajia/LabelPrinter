@@ -14,7 +14,7 @@ public:
 	}
 
 	virtual void print() = 0;
-	virtual bool print(const QString& pkgTypeZH, const QString& woId,int batchQty, const QString& prodDate) { return false; }
+	virtual bool print(const QString& pkgTypeZH, const QString& woId,int batchQty, const QString& prodDate, const QString& inputPn) { return false; }
 
 protected:
 	PrinterPrivate* _printerPrv = nullptr;

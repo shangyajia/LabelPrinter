@@ -36,12 +36,20 @@ public:
 		const QString logFileName = logDir() + "/log.txt";
 
 		std::lock_guard locker(_mutex);
-		// 按大小滚动，避免长期运行的常驻服务把 log.txt 写到无限大
-		if (QFileInfo(logFileName).size() > kMaxLogBytes)
+
+		// 累计已写字节数，超过阈值才做 stat（避免每条日志都触发文件系统 stat）
+		static qint64 writtenBytes = 0;
+		writtenBytes += static_cast<qint64>(msg.toUtf8().size()) + 32; // 按 UTF-8 字节估算每行开销
+		if (writtenBytes >= kMaxLogBytes)
 		{
-			const QString old = logDir() + "/log.1.txt";
-			QFile::remove(old);
-			QFile::rename(logFileName, old);
+			writtenBytes = 0;
+			// 按大小滚动，避免长期运行的常驻服务把 log.txt 写到无限大
+			if (QFileInfo(logFileName).size() > kMaxLogBytes)
+			{
+				const QString old = logDir() + "/log.1.txt";
+				QFile::remove(old);
+				QFile::rename(logFileName, old);
+			}
 		}
 
 		QFile file(logFileName);
@@ -102,14 +110,21 @@ public:
 		fileOld.close();
 		fileNew.close();
 
-		// 只有成功删除旧文件后才替换，避免 rename 失败导致日志全部丢失
-		if (!fileOld.remove())
+		// 先备份旧文件再替换，任一步失败都回滚，避免 rename 失败导致日志丢失
+		const QString bakPath = logFileName + ".bak";
+		QFile::remove(bakPath);
+		if (!QFile::rename(logFileName, bakPath))
 		{
-			// remove 失败时清掉已写好的 .new 残留，避免下次 clearLog 追加到旧内容
 			QFile::remove(fileNewPath);
 			return;
 		}
-		fileNew.rename(logFileName);
+		if (!fileNew.rename(logFileName))
+		{
+			QFile::rename(bakPath, logFileName);
+			QFile::remove(fileNewPath);
+			return;
+		}
+		QFile::remove(bakPath);
 	}
 
 private:

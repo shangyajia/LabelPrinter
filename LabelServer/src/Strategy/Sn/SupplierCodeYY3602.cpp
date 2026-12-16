@@ -1,8 +1,9 @@
 #include "SupplierCodeYY3602.h"
 
+#include <stdexcept>
+
 #include "Utils.hpp"
 #include "Service/SerialNoUpdatePerBatchService.h"
-
 
 std::string SupplierCodeYY3602::gen(GenLabelData* pGenData)
 {
@@ -12,10 +13,18 @@ std::string SupplierCodeYY3602::gen(GenLabelData* pGenData)
 	// 批次后缀：整批只读一次并缓存，之后逐张内存递增，末张写回一次
 	if (!pGenData->batchSuffixLoaded)
 	{
-		auto snSrv = IocContainer::Obj<SerialNoUpdatePerBatchService>();
+		//最小包装从 0 开始
+		if (pGenData->isMiniPkg)
+		{
+			pGenData->batchSuffix = "00";
+		}
+		else
+		{
+			auto snSrv = IocContainer::Obj<SerialNoUpdatePerBatchService>();
+			const auto vec = snSrv->getSerialNo(pGenData->conn, pGenData->custCode(), pGenData->WoId);
+			pGenData->batchSuffix = vec.empty() ? "00" : vec[0].sn;
+		}
 
-		const auto& vec = snSrv->getSerialNo(pGenData->conn, pGenData->custCode(), pGenData->UdePn);
-		pGenData->batchSuffix = vec.empty() ? "00" : vec[0].sn;
 		pGenData->batchSuffixLoaded = true;
 	}
 
@@ -31,7 +40,9 @@ std::string SupplierCodeYY3602::gen(GenLabelData* pGenData)
 		std::string custCode = pGenData->custCode();
 		SerialNoUpdatePerBatch batchSn;
 		batchSn.customerCode = custCode;
-		batchSn.udePn = pGenData->UdePn;
+		batchSn.woId = pGenData->WoId;
+		batchSn.pn = pGenData->UdePn;
+		batchSn.pkgType = pGenData->packageType.pkgType;
 		batchSn.sn = pGenData->isLastBatch ? "00" : suffixSn;
 
 		auto snSrv = IocContainer::Obj<SerialNoUpdatePerBatchService>();
@@ -39,7 +50,7 @@ std::string SupplierCodeYY3602::gen(GenLabelData* pGenData)
 		if (!snSrv->insertSerialNo(pGenData->conn, batchSn))
 		{
 			throw std::runtime_error("写入批次流水号失败: "
-				+ custCode + "," + pGenData->UdePn);
+				+ custCode + "," + pGenData->WoId);
 		}
 	}
 

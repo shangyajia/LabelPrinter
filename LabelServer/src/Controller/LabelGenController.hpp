@@ -4,6 +4,7 @@
 #include <string>
 #include <string_view>
 #include <cstddef>
+#include <cmath>
 #include <QByteArray>
 #include <QDate>
 #include <QJsonDocument>
@@ -15,6 +16,11 @@
 
 #pragma execution_character_set("utf-8")
 
+/// BatchQty 上限（张数），与 Service 层 MAX_LABEL_COUNT 配合做双重兜底
+constexpr int kMaxBatchQty = 100000;
+/// POST body 上限（64KiB），form-urlencoded / JSON 均限此大小
+constexpr std::size_t kMaxRequestBodyBytes = 64 * 1024;
+
 class LabelGenController :public ResponseTemplate
 {
 public:
@@ -25,15 +31,15 @@ public:
 			[this](coro_http_request& req, coro_http_response& resp)->async_simple::coro::Lazy<void> {
 				co_await coro_io::post([&]() {
 					safeHandle(req, resp, [&]() { handleGen(req, resp); });
-					});
+				});
 			});
 
 		AppData::server().set_http_handler<OPTIONS>(
 			"/genLabel",
 			[this](coro_http_request& req, coro_http_response& resp)->async_simple::coro::Lazy<void> {
 				co_await coro_io::post([&]() {
-					safeHandle(req, resp, [&]() { doOptions(req, resp); });
-					});
+					safeHandle(req, resp, [&]() { handleOptions(req, resp); });
+				});
 			});
 	}
 
@@ -42,14 +48,20 @@ protected:
 	{
 		if (!preprocess(req, resp)) return;
 
-		
 		std::string userId(req.get_query_value("UserId"));
 		std::string woId(req.get_query_value("WoId"));
 		std::string pkgType(req.get_query_value("PackageType"));
 		std::string batchQty(req.get_query_value("BatchQty"));
+		std::string inputPn(req.get_query_value("InputPn"));
 		std::string prodDate(req.get_query_value("ProdDate"));
 
 		const std::string_view bodySv = req.get_body();
+		if (bodySv.size() > kMaxRequestBodyBytes)
+		{
+			const std::string msg = "请求体过大，超过 " + std::to_string(kMaxRequestBodyBytes / 1024) + "KiB 上限";
+			responseFail(req, resp, -1, msg);
+			return;
+		}
 		if (!bodySv.empty())
 		{
 			const std::string body(bodySv.data(), bodySv.size());
@@ -58,8 +70,7 @@ protected:
 
 		if (woId.empty() || pkgType.empty() || batchQty.empty() || prodDate.empty())
 		{
-			ResponseData<std::string> data = { -1, "", "传入参数错误" };
-			response(req, resp, data);
+			responseFail(req, resp, -1, kMsgInvalidParams);
 			return;
 		}
 
@@ -67,8 +78,7 @@ protected:
 		const QDate prodDateValue = QDate::fromString(QString::fromStdString(prodDate), "yyyy-MM-dd");
 		if (!prodDateValue.isValid())
 		{
-			ResponseData<std::string> data = { -1, "", "ProdDate 必须为 yyyy-MM-dd 格式的合法日期" };
-			response(req, resp, data);
+			responseFail(req, resp, -1, "ProdDate 必须为 yyyy-MM-dd 格式的合法日期");
 			return;
 		}
 
@@ -77,38 +87,26 @@ protected:
 		const char* bFirst = batchQty.data();
 		const char* bLast = bFirst + batchQty.size();
 		auto [bEnd, bEc] = std::from_chars(bFirst, bLast, qty);
-		if (bEc != std::errc{} || bEnd != bLast || qty < 1 || qty > 100000)
+		if (bEc != std::errc{} || bEnd != bLast || qty < 1 || qty > kMaxBatchQty)
 		{
-			ResponseData<std::string> data = { -1, "", "BatchQty 必须为 1~100000 之间的整数" };
-			response(req, resp, data);
+			const std::string msg = "BatchQty 必须为 1~" + std::to_string(kMaxBatchQty) + " 之间的整数";
+			responseFail(req, resp, -1, msg);
 			return;
 		}
 
 		std::string err;
 		std::string labelJson;
 		auto srv = IocContainer::Obj<LabelGenService>();
-		srv->genLabel(userId,woId, pkgType, qty, prodDate, err, labelJson);
+		const bool ok = srv->genLabel(userId, woId, pkgType, qty, prodDate, inputPn, err, labelJson);
 
-		if (!err.empty())
+		if (!ok || !err.empty())
 		{
-			ResponseData<std::string> data = { -2, "", err };
-			response(req, resp, data);
+			responseFail(req, resp, -2, err.empty() ? "生成标签失败" : err);
+			return;
 		}
-		else
-		{
-			// 复用服务层已序列化的标签 JSON，避免对同一数组二次序列化。
-			// 手写拼接而非走 ResponseData<std::string> 反射：后者会把 labelJson
-			// 当字符串再加一层引号转义，破坏已生成的数组结构。
-			std::string respJson = "{\"type\":0,\"message\":\"OK\",\"data\":" + labelJson + "}";
-			response(req, resp, respJson);
-		}
-	}
 
-	void doOptions(coro_http_request& req, coro_http_response& resp)
-	{
-		setContent(resp, status_type::ok, "", req.get_header_value("Accept-Encoding"));
-		// 缩短预检缓存，避免 CORS/鉴权策略变更后浏览器最长缓存一天
-		resp.add_header("Access-Control-Max-Age", "600");
+		// 复用服务层已序列化的标签 JSON，直接拼进 data，避免二次序列化/转义
+		responseRawData(req, resp, labelJson);
 	}
 
 private:
@@ -137,12 +135,12 @@ private:
 	}
 
 	/// @brief 从 POST body 解析 WoId/PackageType/BatchQty/ProdDate。
-	///        支持 application/x-www-form-urlencoded 与 JSON 对象；限 64KiB 防大包。
+	///        支持 application/x-www-form-urlencoded 与 JSON 对象（大小上限由调用方校验）。
 	///        只覆盖非空值，未提供的字段保留 query 中的值。
 	static void parseBodyParams(const std::string& body,
 		std::string& woId, std::string& pkgType, std::string& batchQty, std::string& prodDate)
 	{
-		if (body.empty() || body.size() > 64 * 1024) return;
+		if (body.empty()) return;
 
 		if (body.front() == '{')
 		{
@@ -155,7 +153,13 @@ private:
 			const auto read = [&obj](const char* key) -> std::string {
 				const QJsonValue v = obj.value(QString::fromLatin1(key));
 				if (v.isString()) return v.toString().toStdString();
-				if (v.isDouble()) return std::to_string(static_cast<long long>(v.toDouble()));
+				if (v.isDouble())
+				{
+					// 拒绝 1.9 这类非整数，避免 static_cast 静默截断成 1
+					const double d = v.toDouble();
+					if (!std::isfinite(d) || std::floor(d) != d) return std::string();
+					return std::to_string(static_cast<long long>(d));
+				}
 				return std::string();
 			};
 			const std::string a = read("WoId"), b = read("PackageType"), c = read("BatchQty"), d = read("ProdDate");

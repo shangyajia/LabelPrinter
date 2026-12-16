@@ -78,6 +78,9 @@
     <Filter Include="42\PkgTypeStrategy\Impl">
       <UniqueIdentifier>{4e096c50-9db3-4e2e-86e6-711d40cfb1ce}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Strategy\ProdDate">
+      <UniqueIdentifier>{98e6133e-372d-48e8-ae2a-abab46505b30}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -152,19 +155,10 @@
     <ClCompile Include="src\Strategy\DateCode\MESDateCode.cpp">
       <Filter>Strategy\DateCode</Filter>
     </ClCompile>
-    <ClCompile Include="src\Strategy\Lot\LotYYYYMMDD.cpp">
-      <Filter>Strategy\Lot</Filter>
-    </ClCompile>
-    <ClCompile Include="src\Strategy\Lot\LotYYMMDD.cpp">
-      <Filter>Strategy\Lot</Filter>
-    </ClCompile>
     <ClCompile Include="src\Strategy\CustomerPo\MESCustomerPo.cpp">
       <Filter>Strategy\CustomerPo</Filter>
     </ClCompile>
-    <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMM.cpp">
-      <Filter>Strategy\Sn</Filter>
-    </ClCompile>
-    <ClCompile Include="src\Strategy\Lot\Lot36.cpp">
+    <ClCompile Include="src\Strategy\Lot\LotSeq.cpp">
       <Filter>Strategy\Lot</Filter>
     </ClCompile>
     <ClCompile Include="src\Strategy\Sn\SupplierCodeYY3602.cpp">
@@ -172,12 +166,6 @@
     </ClCompile>
     <ClCompile Include="src\Service\SerialNoUpdatePerBatchService.cpp">
       <Filter>Service</Filter>
-    </ClCompile>
-    <ClCompile Include="src\Strategy\Sn\SupplierCodeYY.cpp">
-      <Filter>Strategy\Sn</Filter>
-    </ClCompile>
-    <ClCompile Include="src\Strategy\Sn\SupplierCodeYYMMDD.cpp">
-      <Filter>Strategy\Sn</Filter>
     </ClCompile>
     <ClCompile Include="src\Service\OddLotRuleService.cpp">
       <Filter>Service</Filter>
@@ -208,6 +196,15 @@
     </ClCompile>
     <ClCompile Include="src\Strategy\Lot\ILot.cpp">
       <Filter>Strategy\Lot</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\ProdDate\ProdYYMMDD.cpp">
+      <Filter>Strategy\ProdDate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\Lot\LotSeqMini.cpp">
+      <Filter>Strategy\Lot</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Strategy\UdePn\UdePn.cpp">
+      <Filter>Strategy\UdePn</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -343,6 +340,9 @@
     <ClInclude Include="src\Strategy\Sn\ISn.h">
       <Filter>Strategy\Sn</Filter>
     </ClInclude>
+    <ClInclude Include="src\Strategy\Sn\SupplierCodeDateBase.h">
+      <Filter>Strategy\Sn</Filter>
+    </ClInclude>
     <ClInclude Include="src\Strategy\Sn\SupplierCodeYYMM36.h">
       <Filter>Strategy\Sn</Filter>
     </ClInclude>
@@ -373,6 +373,9 @@
     <ClInclude Include="src\Strategy\Lot\ILot.h">
       <Filter>Strategy\Lot</Filter>
     </ClInclude>
+    <ClInclude Include="src\Strategy\Lot\LotDateBase.h">
+      <Filter>Strategy\Lot</Filter>
+    </ClInclude>
     <ClInclude Include="src\Strategy\Lot\LotYYYYMMDD.h">
       <Filter>Strategy\Lot</Filter>
     </ClInclude>
@@ -391,7 +394,7 @@
     <ClInclude Include="src\Strategy\Sn\SupplierCodeYYMM.h">
       <Filter>Strategy\Sn</Filter>
     </ClInclude>
-    <ClInclude Include="src\Strategy\Lot\Lot36.h">
+    <ClInclude Include="src\Strategy\Lot\LotSeq.h">
       <Filter>Strategy\Lot</Filter>
     </ClInclude>
     <ClInclude Include="src\Strategy\Sn\SupplierCodeYY3601.h">
@@ -504,6 +507,24 @@
     </ClInclude>
     <ClInclude Include="src\Service\DbUtil.h">
       <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\ProdDate\IProdDate.h">
+      <Filter>Strategy\ProdDate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\ProdDate\ProdYYMMDD.h">
+      <Filter>Strategy\ProdDate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\42\Cust42Const.h">
+      <Filter>42</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Const.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\Lot\LotSeqMini.h">
+      <Filter>Strategy\Lot</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Strategy\UdePn\UdePn.h">
+      <Filter>Strategy\UdePn</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

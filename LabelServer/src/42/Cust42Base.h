@@ -12,9 +12,7 @@
 #include "Registry.hpp"
 
 /// @brief 42 客户体系唯一的标签生成器。
-///
-
-/// 现在同一个实现 + 不同的配置数据，客户数量与类数量解耦。
+///        现在同一个实现 + 不同的配置数据，客户数量与类数量解耦。
 
 struct OddLotQty
 {
@@ -28,7 +26,7 @@ public:
 	/// @param customerId 用于查询包装类型规则（label 规则表按客户区分）
 	/// @param profile    该客户支持的包装类型及各自的策略
 	Cust42Base(const std::string& customerId, const CustomerProfile& profile);
-	~Cust42Base() override;
+	~Cust42Base() override = default;
 
 	QJsonArray genLabel(GenLabelData& genLabelData, std::string& error) override;
 

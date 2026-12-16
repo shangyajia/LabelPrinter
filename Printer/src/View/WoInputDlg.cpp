@@ -83,6 +83,7 @@ void WoInputDlg::on_btn_ok_clicked()
 	woId = wo;
 	pkgTypeZH = ui.comboBox_pkgType->currentText();
 	batchQty = qty;
-	
+	inputPn = ui.lineEdit_inputPn->text().trimmed();
+
 	accept();
 }

@@ -1,13 +1,13 @@
 ﻿#pragma once
-#include <string>
-#include "ILot.h"
+#include "LotDateBase.h"
 
 //2位年 2位月 2位天
-class LotYYMMDD :public ILot
+class LotYYMMDD : public LotDateBase
 {
 public:
 	LotYYMMDD() = default;
 	~LotYYMMDD() = default;
 
-	std::string gen(GenLabelData* pGenData) override;
+protected:
+	const char* dateFmt() const override { return "yyMMdd"; }
 };

@@ -1,7 +1,6 @@
 ﻿#pragma once
 #include <string>
 #include "IDateCode.h"
-#include "Struct/GenLabelData.h"
 
 //datecode MES
 class MESDateCode :public IDateCode

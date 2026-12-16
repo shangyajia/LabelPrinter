@@ -18,7 +18,7 @@ template<typename T>
 struct ResponseData
 {
 	ResponseData(int type_, const T& data_, std::string_view msg)
-		:type(type_), data(data_), message(msg)
+		: type(type_), message(msg), data(data_)
 	{
 	}
 	int type; //状态 0 成功 其他失败

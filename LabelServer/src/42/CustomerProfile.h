@@ -3,10 +3,12 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "PkgType.h"
 
+class IDateCode;
 class ILot;
 class ISn;
 
@@ -28,4 +30,4 @@ struct PkgStrategies
 using CustomerProfile = std::vector<PkgStrategies>;
 
 /// @brief 按客户 ID 查配置；未配置的客户返回 nullptr。
-const CustomerProfile* FindCustomerProfile(const std::string& customerId);
+const CustomerProfile* FindCustomerProfile(std::string_view customerId);

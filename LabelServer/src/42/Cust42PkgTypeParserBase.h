@@ -14,13 +14,10 @@ class Cust42PkgTypeParserBase : public IPkgTypeParser
 {
 public:
 	explicit Cust42PkgTypeParserBase(const std::string& custId);
-	~Cust42PkgTypeParserBase() override;
+	~Cust42PkgTypeParserBase() override = default;
 
 	QStringList getWoPackageTypes(std::vector<PackageType>& PackageTypes) override;
 
 private:
 	std::string customerID;
-
-	/// 顺序即识别优先级（Box 需在 Tray 之前，供 Tray 取大小箱数量）。
-	std::vector<std::unique_ptr<IPkgTypeStrategy>> _strategies;
 };

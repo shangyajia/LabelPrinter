@@ -1,5 +1,6 @@
 ﻿#include "LabelGenService.h"
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QDate>
 #include <QSet>
@@ -7,24 +8,23 @@
 
 #include "../IOC/IOC.hpp"
 
-#include "WebService/WebService.hpp"
-#include "Config/WSConfig.h"
 #include "ILabelGen.h"
 
 #include "Service/CustomerGroupService.h"
+#include "Service/LotNoService.h"
+#include "Service/PkgRuleService.h"
 #include "Service/PrintedQtyRecService.h"
+#include "Service/SerialNoService.h"
 #include "Service/WoDetailService.h"
 #include "Struct/GenLabelData.h"
-
-
-#include "iguana/json_writer.hpp"
-#include "iguana/json_reader.hpp"
+#include "Struct/MESWoInfo.h"
 
 #include "connection_pool.hpp"
 #include "mysql.hpp"
 #include "dbng.hpp"
 
 #include "PkgType.h"
+#include "Const.h"
 
 #pragma execution_character_set("utf-8")
 
@@ -49,12 +49,11 @@ namespace
 
 	/// label 线上为 MEDIUMTEXT(16MB)，代码留 8MB 防线；20000 张约 3.6MB，峰值可控。
 	constexpr std::size_t kMaxLabelBytes = 8 * 1024 * 1024;
-	constexpr int kMaxLabelCount = 20000;
 }
 
 LabelGenServiceFac labelGenServiceFac;
 
-bool LabelGenService::genLabel(const std::string& userId, const std::string& woId, const std::string& pkgType, int batchQty, const std::string& prodDate, std::string& errMsg, std::string& labelJson)
+bool LabelGenService::genLabel(const std::string& userId, const std::string& woId, const std::string& pkgType, int batchQty, const std::string& prodDate, const std::string& inputPn, std::string& errMsg, std::string& labelJson)
 {
 	// 入口先清空出参，避免上一次错误信息残留
 	errMsg.clear();
@@ -75,13 +74,11 @@ bool LabelGenService::genLabel(const std::string& userId, const std::string& woI
 
 	auto srv = IocContainer::Obj<WoDetailService>();
 	MESWoInfo woInfo = srv->getWodetail(woId, errMsg);
-	if (!errMsg.empty()) return false;	
-	
+	if (!errMsg.empty()) return false;
 
 	auto custGroupSrv = IocContainer::Obj<CustomerGroupService>();
 	woInfo.CustomerGroup = custGroupSrv->getCustomerGroup(woInfo.CustomerId);
 
-	
 	std::shared_ptr<ILabelGen> labelGen = LabelGenFac::CreateLabelGen(woInfo.CustomerId);
 	if (!labelGen)
 	{
@@ -97,7 +94,7 @@ bool LabelGenService::genLabel(const std::string& userId, const std::string& woI
 		errMsg = "MES无包装规则";
 		return false;
 	}
-	
+
 	std::string snRule;
 	QStringList pkgRules = _getPkgRule(woInfo.CustomerId, mesPkgTypes, snRule);
 
@@ -109,12 +106,12 @@ bool LabelGenService::genLabel(const std::string& userId, const std::string& woI
 			pkgTypesZH << QString::fromStdString(toZH(type.toStdString()));
 		}
 
-		errMsg =  QString("无包装规则:%1").arg(pkgTypesZH.join(",")).toStdString();
+		errMsg = QString("无包装规则:%1").arg(pkgTypesZH.join(",")).toStdString();
 		return false;
-	}	
+	}
 
 	QString curPkgType = QString::fromStdString(pkgType);
-	QString nextPkgType;	
+	QString nextPkgType;
 
 	// 以下全部在同一事务内完成：读包装进度(FOR UPDATE)、推进流水号、保存标签与 PO 数量，失败整体回滚。
 	auto conn = connection_pool<dbng<mysql>>::instance().get();
@@ -130,10 +127,9 @@ bool LabelGenService::genLabel(const std::string& userId, const std::string& woI
 		return false;
 	}
 	TxGuard txGuard{ conn.get() };
-	
-	
+
 	auto snSrv = IocContainer::Obj<SerialNoService>();
-	
+
 	std::string custCode = woInfo.custCode();
 
 	if (!snSrv->lockSerialNo(conn, custCode, woInfo.UdePn))
@@ -142,20 +138,25 @@ bool LabelGenService::genLabel(const std::string& userId, const std::string& woI
 		return false;
 	}
 
-	// 批号入口锁（不检查返回值）：Lot36 客户锁 lot_no 行串行化批号读改写；日期批号客户不碰 lot_no，锁不到行属正常。
-	// FOR UPDATE 无匹配行时仍留 gap 锁，忽略返回值安全。
-	auto lotSrv = IocContainer::Obj<LotNoService>();
-	lotSrv->lockLotNo(conn, custCode, woInfo.UdePn);
-
 	// 检查当前包装类型（FOR UPDATE 锁定进度记录，消除检查-写入竞态）
 	QString lastUserId;
 	bool bRet = _checkPkgType(conn, woInfo.CustomerId, woInfo.UdePn, pkgRules, curPkgType, nextPkgType, lastUserId);
 	if (!bRet)
 	{
-		errMsg = QString("标签%1未打印完,下一标签:%2").arg(lastUserId).arg(toZH(curPkgType.toStdString())).toStdString();
+		const QString nextZH = QString::fromUtf8(toZH(curPkgType.toStdString()));
+		if (lastUserId.isEmpty())
+			errMsg = QString("请按包装顺序打印,下一标签应为:%1").arg(nextZH).toStdString();
+		else
+			errMsg = QString("上一标签由 %1 打印,下一标签应为:%2").arg(lastUserId).arg(nextZH).toStdString();
 		return false;
 	}
-	
+
+	// 批号入口锁（不检查返回值）：Lot36 客户锁 lot_no 行串行化批号读改写；日期批号客户不碰 lot_no，锁不到行属正常。
+	// FOR UPDATE 无匹配行时仍留 gap 锁，忽略返回值安全。
+	// 放在 _checkPkgType 之后，确保使用规范化后的 curPkgType。
+	auto lotSrv = IocContainer::Obj<LotNoService>();
+	lotSrv->lockLotNo(conn, custCode, woInfo.UdePn, curPkgType.toStdString());
+
 	PackageType packageType;
 	for (const auto& p : woInfo.PackageTypes)
 	{
@@ -174,23 +175,25 @@ bool LabelGenService::genLabel(const std::string& userId, const std::string& woI
 
 	// 前置预估张数，避免大批量时内存峰值与 SN 推进已发生。
 	const long long labelCount = (static_cast<long long>(batchQty) + packageType.Qty - 1) / packageType.Qty;
-	if (labelCount > kMaxLabelCount)
+	if (labelCount > MAX_LABEL_COUNT)
 	{
 		errMsg = "本次标签张数过多(" + std::to_string(labelCount) + " 张，上限 "
-			+ std::to_string(kMaxLabelCount) + ")，请减小 BatchQty 或分批处理";
+			+ std::to_string(MAX_LABEL_COUNT) + ")，请减小 BatchQty 或分批处理";
 		return false;
 	}
 
 	GenLabelData genLabelData(woInfo);
 	genLabelData.packageType = packageType;
+	genLabelData.inputPn = inputPn;
 	genLabelData.prodDate = prodDate;
 	genLabelData.batchQty = batchQty;
 	genLabelData.isLastBatch = nextPkgType.isEmpty();
+	genLabelData.isMiniPkg = pkgRules.front() == curPkgType;
 	genLabelData.snRule = snRule;
-	genLabelData.conn = conn;	
+	genLabelData.conn = conn;
 
 	QJsonArray jsonArr = labelGen->genLabel(genLabelData, errMsg);
-	
+
 	if (!errMsg.empty()) return false;
 
 	QJsonDocument doc(jsonArr);
@@ -216,9 +219,9 @@ bool LabelGenService::genLabel(const std::string& userId, const std::string& woI
 	genLabel.printUserId = userId;
 	genLabel.label = labelJson;
 	genLabel.pkgTypes = pkgRules.join(", ").toStdString();
-	
+
 	bRet = _saveGenedLabel(conn, genLabel);
-	
+
 	if (!bRet)
 	{
 		errMsg = "保存生成的标签失败";
@@ -250,44 +253,7 @@ bool LabelGenService::genLabel(const std::string& userId, const std::string& woI
 	txGuard.committed = true;
 
 	return true;
-	
 }
-
-//bool LabelGenService::_isPkgTypeSame(const QStringList& rules, QStringList lst)
-//{
-//	QStringList ruleLst = rules;
-//
-//	if (ruleLst.size() != lst.size()) return false;	
-//
-//	ruleLst.sort();
-//	lst.sort();
-//	// 比较排序后列表，避免 join 的歧义碰撞（如 ["A","BC"] 与 ["AB","C"]）
-//	return ruleLst.join(",") == lst.join(",");
-//}
-
-
-//QStringList LabelGenService::_getPkgRule(const std::string& custId, const QStringList& mesPkgTypes)
-//{
-//	auto srv = IocContainer::Obj<PkgRuleService>();
-//	const auto& vec = srv->getPkgRule(custId);	
-//
-//	for (const auto& rule : vec)
-//	{
-//		QStringList rulePkgTypes = QString::fromStdString(rule.pkgType).split("#", Qt::SkipEmptyParts);
-//		if (QString::fromStdString(rule.pkgType) == mesPkgTypes.join("#"))
-//		{
-//			return rulePkgTypes;
-//		}
-//
-//		if (_isPkgTypeSame(rulePkgTypes, mesPkgTypes))
-//		{
-//			return rulePkgTypes;
-//		}
-//	}
-//
-//	return QStringList();
-//	
-//}
 
 QStringList LabelGenService::_getPkgRule(const std::string& custId, const QStringList& mesPkgTypes, std::string& snCmt)
 {
@@ -295,7 +261,7 @@ QStringList LabelGenService::_getPkgRule(const std::string& custId, const QStrin
 	const QSet<QString> mesSet(mesPkgTypes.begin(), mesPkgTypes.end());
 
 	auto srv = IocContainer::Obj<PkgRuleService>();
-	const auto& vec = srv->getPkgRule(custId);
+	const auto vec = srv->getPkgRule(custId);
 
 	QStringList best;
 	for (const auto& rule : vec)
@@ -314,11 +280,9 @@ QStringList LabelGenService::_getPkgRule(const std::string& custId, const QStrin
 	return best;
 }
 
-
 bool LabelGenService::_checkPkgType(const std::shared_ptr<ormpp::dbng<ormpp::mysql>>& conn, const std::string& custId, const std::string& udePn, const QStringList& pkgRules, QString& curPkgType, QString& nextPkgType, QString& lastUserId)
 {
 	if (pkgRules.isEmpty()) return false;
-		
 
 	auto genedSrv = IocContainer::Obj<GeneratedLabelService>();
 	GeneratedLabelProgress genedLabel = genedSrv->getNextPkgTypeForUpdate(conn, custId, udePn);
@@ -341,7 +305,7 @@ bool LabelGenService::_checkPkgType(const std::shared_ptr<ormpp::dbng<ormpp::mys
 	int idx = pkgRules.indexOf(curPkgType);
 	if (-1 == idx) return false;
 
-	nextPkgType = idx == pkgRules.size() -1 ? "" : pkgRules.at(idx + 1);	
+	nextPkgType = idx == pkgRules.size() - 1 ? "" : pkgRules.at(idx + 1);
 
 	return true;
 }

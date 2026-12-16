@@ -9,10 +9,9 @@ class ReelPkgStrategy : public IPkgTypeStrategy
 public:
 	void parse(const std::vector<PackageType>& mesPkgs, PkgParseContext& ctx) const override
 	{
-		static const std::string REEL_PN_PREFIX = "ZPK-3";
 		static const QString REEL_UNIT = "PCS";
 
-		for (const auto& pkg : findUnclaimedByPrefix(mesPkgs, ctx, REEL_PN_PREFIX))
+		for (const auto& pkg : findUnclaimedByPrefix(mesPkgs, ctx, PkgPnPrefix::Reel))
 		{
 			if (REEL_UNIT == QString::fromStdString(pkg.Unit).trimmed().toUpper())
 			{

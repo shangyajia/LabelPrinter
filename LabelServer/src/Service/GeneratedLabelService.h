@@ -14,7 +14,7 @@ public:
 	template<typename C>
 	GeneratedLabelProgress getNextPkgTypeForUpdate(const C& c, const std::string& custId, const std::string& udePn)
 	{
-		std::string sql = "where customerCode = ? AND udePn = ? ORDER BY id desc limit 1 FOR UPDATE";
+		std::string sql = "customerCode = ? AND udePn = ? ORDER BY id DESC LIMIT 1 FOR UPDATE";
 		const auto& vec = c->query_s<GeneratedLabelProgress>(sql, custId, udePn);
 		if (vec.empty()) return GeneratedLabelProgress();
 		return vec.front();

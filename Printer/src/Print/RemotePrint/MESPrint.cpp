@@ -17,12 +17,12 @@ MESPrint::MESPrint(PrinterPrivate* pp)
 
 }
 
-bool MESPrint::print(const QString& pkgTypeZH, const QString& woId, int batchQty, const QString& prodDate)
+bool MESPrint::print(const QString& pkgTypeZH, const QString& woId, int batchQty, const QString& prodDate, const QString& inputPn)
 {
 	QString customId, pol;
 	bool bRet = _printerPrv->getCustPolByWo(woId, customId, pol);
 	if (!bRet) return false;
-	QString errMsg = _printRemote(customId, pol, pkgTypeZH, woId, batchQty, prodDate);
+	QString errMsg = _printRemote(customId, pol, pkgTypeZH, woId, batchQty, prodDate, inputPn);
 	if (errMsg.isEmpty()) return true;
 
 	return false;
@@ -39,7 +39,7 @@ void MESPrint::print()
 		return;
 	}
 
-	QString errMsg = _printRemote(AppData::instance().customerId, AppData::instance().pol, dlg.pkgTypeZH, dlg.woId, dlg.batchQty, dlg.prodDate);
+	QString errMsg = _printRemote(AppData::instance().customerId, AppData::instance().pol, dlg.pkgTypeZH, dlg.woId, dlg.batchQty, dlg.prodDate,dlg.inputPn);
 	if (!errMsg.isEmpty())
 	{
 		QMessageBox::critical(AppData::instance().mainWidget, "错误", errMsg);
@@ -47,7 +47,7 @@ void MESPrint::print()
 }
 
 
-QString MESPrint::_printRemote(const QString& custID, const QString& pol, const QString& pkgTypeZH, const QString& woId, int batchQty, const QString& prodDate)
+QString MESPrint::_printRemote(const QString& custID, const QString& pol, const QString& pkgTypeZH, const QString& woId, int batchQty, const QString& prodDate,const QString& inputPn)
 {
 	if (pkgTypeZH != AppData::instance().packageType)
 	{
@@ -62,7 +62,7 @@ QString MESPrint::_printRemote(const QString& custID, const QString& pol, const 
 
 	if (pkgTypeEN.isEmpty()) return "未找到对应的包装类型！";
 
-	QString errMsg = _printCreate(woId, pkgTypeEN, batchQty, prodDate);
+	QString errMsg = _printCreate(woId, pkgTypeEN, batchQty, prodDate,inputPn);
 
 	_printerPrv->_scene->update();
 
@@ -71,12 +71,12 @@ QString MESPrint::_printRemote(const QString& custID, const QString& pol, const 
 	return "";
 }
 
-QString MESPrint::_printCreate(const QString& WoId, const QString& PackageType, int batchQty, const QString& prodDate)
+QString MESPrint::_printCreate(const QString& WoId, const QString& PackageType, int batchQty, const QString& prodDate, const QString& inputPn)
 {
 
 	QString errMsg;
 
-	QByteArray byteArray = _httpSrv.genLabel(AppData::instance().userID, WoId, PackageType, batchQty, prodDate, errMsg);
+	QByteArray byteArray = _httpSrv.genLabel(AppData::instance().userID, WoId, PackageType, batchQty, prodDate, inputPn, errMsg);
 	if (!errMsg.isEmpty())
 	{
 		return errMsg;

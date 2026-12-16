@@ -2,6 +2,7 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 
 #pragma execution_character_set("utf-8")
 
@@ -22,44 +23,49 @@ enum class PkgType
 	PEBag,
 };
 
+namespace detail
+{
+	/// 枚举 -> 英文串 -> 中文名 的唯一映射表，避免三处并行映射漏改。
+	struct PkgTypeInfo
+	{
+		PkgType type;
+		const char* en;
+		const char* zh;
+	};
+
+	inline constexpr PkgTypeInfo kPkgTypeInfos[] = {
+		{ PkgType::LargeBox,	"LargeBox",		"大箱" },
+		{ PkgType::SmallBox,	"SmallBox",		"小箱" },
+		{ PkgType::Reel,		"Reel",			"卷盘" },
+		{ PkgType::Tray,		"Tray",			"硬Tray" },
+		{ PkgType::SoftTray,	"SoftTray",		"软Tray" },
+		{ PkgType::VacuumPack,	"VacuumPack",	"真空包装" },
+		{ PkgType::PEBag,		"PEBag",		"防水袋" },
+	};
+}
+
 inline const char* toStr(PkgType pkg)
 {
-	switch (pkg)
-	{
-	case PkgType::LargeBox:		return "LargeBox";
-	case PkgType::SmallBox:		return "SmallBox";
-	case PkgType::Reel:			return "Reel";
-	case PkgType::Tray:			return "Tray";
-	case PkgType::SoftTray:		return "SoftTray";
-	case PkgType::VacuumPack:	return "VacuumPack";
-	case PkgType::PEBag:		return "PEBag";
-	}
+	for (const auto& info : detail::kPkgTypeInfos)
+		if (info.type == pkg)
+			return info.en;
 	return "";
 }
 
 /// 字符串 -> 枚举；未知类型返回 std::nullopt（调用方报"未实现的包装类型:X"）
-inline std::optional<PkgType> toPkgType(const std::string& name)
+inline std::optional<PkgType> toPkgType(std::string_view name)
 {
-	if (name == "LargeBox")		return PkgType::LargeBox;
-	if (name == "SmallBox")		return PkgType::SmallBox;
-	if (name == "Reel")			return PkgType::Reel;
-	if (name == "Tray")			return PkgType::Tray;
-	if (name == "SoftTray")		return PkgType::SoftTray;
-	if (name == "VacuumPack")	return PkgType::VacuumPack;
-	if (name == "PEBag")		return PkgType::PEBag;
+	for (const auto& info : detail::kPkgTypeInfos)
+		if (name == info.en)
+			return info.type;
 	return std::nullopt;
 }
 
-
 /// 英文字符串 -> 中文字符串
-inline const char* toZH(const std::string& name)
+inline const char* toZH(std::string_view name)
 {
-	if (name == "LargeBox")		return "大箱";
-	if (name == "SmallBox")		return "小箱";
-	if (name == "Reel")			return "卷盘";
-	if (name == "Tray")			return "硬Tray";
-	if (name == "SoftTray")		return "软Tray";
-	if (name == "VacuumPack")	return "真空包装";
-	if (name == "PEBag")		return "防水袋";
+	for (const auto& info : detail::kPkgTypeInfos)
+		if (name == info.en)
+			return info.zh;
 	return "";
 }

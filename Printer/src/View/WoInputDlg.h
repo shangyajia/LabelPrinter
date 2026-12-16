@@ -26,6 +26,7 @@ public:
 	//QString pkgTypeEN;
 	QString pkgTypeZH;
 	QString prodDate;
+	QString inputPn;
 
 	int  batchQty = 0;
 

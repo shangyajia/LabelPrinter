@@ -2,12 +2,12 @@
 #include <string>
 #include "ILot.h"
 
-//Lot是36进制流水号
-class Lot36 :public ILot
+//带进制批号
+class LotSeq :public ILot
 {
 public:
-	Lot36() = default;
-	~Lot36() = default;
+	LotSeq() = default;
+	~LotSeq() = default;
 
 	std::string gen(GenLabelData* pGenData) override;
 };

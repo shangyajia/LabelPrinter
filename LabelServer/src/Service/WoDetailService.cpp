@@ -35,7 +35,7 @@ MESWoInfo WoDetailService::getWodetail(const std::string& woId, std::string& err
 		errMsg = "查询MES错误:" + err.toStdString();
 		return woInfo;
 	}
-	
+
 	_getMESWoInfo(byteArr, woInfo, errMsg);
 	return woInfo;
 }

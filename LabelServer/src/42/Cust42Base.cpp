@@ -15,34 +15,23 @@
 #include "Strategy/CustomerPo/MESCustomerPo.h"
 #include "Strategy/DateCode/MESDateCode.h"
 #include "Strategy/Lot/LotYYYYMMDD.h"
-#include "Strategy/UdePn/MESUdePn.h"
+#include "Strategy/UdePn/UdePn.h"
 #include "Strategy/Qty/MESQty.h"
 #include "Strategy/Sn/SupplierCodeYYMM36.h"
+#include "Strategy/ProdDate/ProdYYMMDD.h"
+#include "Utils.hpp"
+#include "Const.h"
 
 #include <QJsonObject>
 #include <QJsonArray>
 #include <algorithm>
+#include <cmath>
 #include <numeric>
 
 #pragma execution_character_set("utf-8")
 
 namespace
 {
-	/// 单次请求最多生成张数上限（含尾数行）。与 LabelGenService 前置估算一致，这里做最终校验。
-	constexpr int kMaxLabelCount = 20000;
-
-	/// 36 进制流水号合法性：只允许 0-9 / A-Z，且非空
-	bool isLegalSn36(const std::string& s)
-	{
-		if (s.empty()) return false;
-		for (const char c : s)
-		{
-			if (!((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z')))
-				return false;
-		}
-		return true;
-	}
-
 	/// 按配置组装策略包：标准组合打底，配置填了哪个槽就替换哪个槽。
 	std::shared_ptr<StrategyBundle> makeBundle(const PkgStrategies& cfg)
 	{
@@ -51,8 +40,9 @@ namespace
 			std::make_unique<MESCustomerPo>(),
 			std::make_unique<MESDateCode>(),
 			std::make_unique<LotYYYYMMDD>(),
-			std::make_unique<MESUdePn>(),
+			std::make_unique<UdePn>(),
 			std::make_unique<MESQty>(),
+			std::make_unique<ProdYYMMDD>(),
 			cfg.makeSn ? cfg.makeSn() : std::unique_ptr<ISn>(std::make_unique<SupplierCodeYYMM36>()),
 			});
 
@@ -74,10 +64,6 @@ Cust42Base::Cust42Base(const std::string& customerId, const CustomerProfile& pro
 	}
 }
 
-Cust42Base::~Cust42Base()
-{
-}
-
 QStringList Cust42Base::getWoPackageTypes(std::vector<PackageType>& PackageTypes)
 {
 	return _pkgTypeParser->getWoPackageTypes(PackageTypes);
@@ -89,9 +75,7 @@ bool Cust42Base::oddLot(GenLabelData& genLabelData, int curPkgQty, int printPkgQ
 	if (printPkgType == genLabelData.packageType.pkgType) return true;
 
 	//打印数量大于收容数才有尾数
-	if (genLabelData.batchQty < printPkgQty) return true;
-
-	const int oddLotQty = genLabelData.batchQty % printPkgQty;
+	const int oddLotQty = genLabelData.batchQty < printPkgQty ? genLabelData.batchQty : genLabelData.batchQty % printPkgQty;
 
 	//向上取整，避免浮点精度问题
 	const int qty = static_cast<int>(std::ceil(static_cast<double>(oddLotQty) / static_cast<double>(curPkgQty)));
@@ -101,24 +85,18 @@ bool Cust42Base::oddLot(GenLabelData& genLabelData, int curPkgQty, int printPkgQ
 	const int remainQty = oddLotQty % curPkgQty;
 
 	std::vector<OddLot> oddLots;
+	const auto addOddLot = [&](int capacity) {
+		OddLot oddLot;
+		oddLot.woId = genLabelData.WoId;
+		oddLot.printPkgType = printPkgType;
+		oddLot.pkgType = genLabelData.packageType.pkgType;
+		oddLot.capacity = capacity;
+		oddLots.push_back(oddLot);
+	};
 	for (int i = 0; i < labelQty; i++)
-	{
-		OddLot oddLot;
-		oddLot.woId = genLabelData.WoId;
-		oddLot.printPkgType = printPkgType;
-		oddLot.pkgType = genLabelData.packageType.pkgType;
-		oddLot.capacity = curPkgQty;
-		oddLots.push_back(oddLot);
-	}
+		addOddLot(curPkgQty);
 	if (remainQty > 0)
-	{
-		OddLot oddLot;
-		oddLot.woId = genLabelData.WoId;
-		oddLot.printPkgType = printPkgType;
-		oddLot.pkgType = genLabelData.packageType.pkgType;
-		oddLot.capacity = remainQty;
-		oddLots.push_back(oddLot);
-	}
+		addOddLot(remainQty);
 
 	result.labelQty = labelQty;
 	result.mtlQty = labelQty * curPkgQty + remainQty;
@@ -142,16 +120,16 @@ std::vector<int> Cust42Base::_printPkgQty(GenLabelData& genLabelData, std::strin
 
 	auto srv = IocContainer::Obj<OddLotRuleService>();
 	// 复用事务连接查询（池满返回空会被误报"未维护尾数规则"）
-	const auto& vec =  srv->getOddLotRule(genLabelData.conn, genLabelData.CustomerId, genLabelData.UdePn);
+	const auto vec = srv->getOddLotRule(genLabelData.conn, genLabelData.CustomerId, genLabelData.UdePn);
 	if (vec.empty())
 	{
 		error = "未维护尾数规则:" + genLabelData.CustomerId;
 		return result;
 	}
-	const auto& it = std::find(vec.begin(),vec.end(), genLabelData.packageType.pkgType);
+	const auto it = std::find(vec.begin(), vec.end(), genLabelData.packageType.pkgType);
 	const int qty = genLabelData.packageType.Qty;
 
-	int normalQty = genLabelData.batchQty;	
+	int normalQty = genLabelData.batchQty;
 
 	if (it != vec.end())
 	{
@@ -177,23 +155,19 @@ std::vector<int> Cust42Base::_printPkgQty(GenLabelData& genLabelData, std::strin
 		{
 			error = "保存尾数记录失败:" + genLabelData.WoId;
 			return result;
-		}		
+		}
 		normalQty -= oddLotResult.mtlQty;
-
 	}
 
 	// 加载未打印尾数并在同事务内锁定标记，防止并发/重打重复消费
-	const auto& oddLots = oddLotSrv->getOddLot(genLabelData.conn, genLabelData.WoId, genLabelData.packageType.pkgType);
+	const auto oddLots = oddLotSrv->getOddLot(genLabelData.conn, genLabelData.WoId, genLabelData.packageType.pkgType);
 
 	int sum = std::accumulate(oddLots.begin(), oddLots.end(), 0, [](int sum, const OddLot& o) { return sum + o.capacity; });
 	normalQty -= sum;
 
-
 	long long cnt64 = (static_cast<long long>(normalQty) + qty - 1) / qty;
 	int cnt = static_cast<int>(cnt64);
 
-
-	
 	int packageQty = 0;
 	for (int i = 0; i < cnt; i++)
 	{
@@ -203,7 +177,6 @@ std::vector<int> Cust42Base::_printPkgQty(GenLabelData& genLabelData, std::strin
 		result.push_back(packageQty);
 	}
 
-	
 	for (const auto& oddLot: oddLots)
 	{
 		result.push_back(oddLot.capacity);
@@ -231,11 +204,11 @@ QJsonArray Cust42Base::genLabel(GenLabelData& genLabelData, std::string& error)
 		return arr;
 	}
 
-	const auto& ptr = (*itemGenFac)();
+	const auto ptr = (*itemGenFac)();
 
 	// 使用调用方事务内连接查询标签变量
 	auto srv = IocContainer::Obj<LabelVarService>();
-	const auto& vars = srv->getLabelVar(genLabelData.conn, genLabelData.CustomerId, genLabelData.packageType.pkgType);
+	const auto vars = srv->getLabelVar(genLabelData.conn, genLabelData.CustomerId, genLabelData.packageType.pkgType);
 	if (vars.empty())
 	{
 		error = "无标签变量:" + genLabelData.packageType.pkgType;
@@ -255,14 +228,14 @@ QJsonArray Cust42Base::genLabel(GenLabelData& genLabelData, std::string& error)
 		error = "打印数量必须大于 0";
 		return arr;
 	}
-	const auto& pkgQtys = _printPkgQty(genLabelData, error);
-	if (pkgQtys.empty()) return arr;
+	const auto pkgQtys = _printPkgQty(genLabelData, error);
+	if (!error.empty() || pkgQtys.empty()) return arr;
 
 	// 最终上限校验（含尾数行；前置估算不含尾数，极端配置下可能略超）
-	if (pkgQtys.size() > static_cast<std::size_t>(kMaxLabelCount))
+	if (pkgQtys.size() > static_cast<std::size_t>(MAX_LABEL_COUNT))
 	{
 		error = "本次标签张数过多(" + std::to_string(pkgQtys.size())
-			+ " 张，上限 " + std::to_string(kMaxLabelCount) + ")，请减小 BatchQty 或分批处理";
+			+ " 张，上限 " + std::to_string(MAX_LABEL_COUNT) + ")，请减小 BatchQty 或分批处理";
 		return arr;
 	}
 
@@ -293,7 +266,6 @@ QJsonArray Cust42Base::genLabel(GenLabelData& genLabelData, std::string& error)
 			obj["LineId"] = QString::fromStdString(genLabelData.LineId);
 			arr.append(obj);
 		}
-		
 
 		// 写回流水号与批号
 		if (!_writeBackSn(genLabelData, error))
@@ -311,9 +283,14 @@ QJsonArray Cust42Base::genLabel(GenLabelData& genLabelData, std::string& error)
 bool Cust42Base::_writeBackSn(GenLabelData& genLabelData, std::string& error)
 {
 	// 真空包装不打印流水或流水号不接前序,不更新
-	if (!genLabelData.isUpdateSn || "SELF" == genLabelData.snRule)
+	if (!genLabelData.isUpdateSn || SEQ_INIT_SELF == genLabelData.snRule)
 		return true;
 
+	if (nullptr == genLabelData.snGenPtr)
+	{
+		error = "流水号生成器未初始化";
+		return false;
+	}
 	// 写回前确认 SN 已前进。
 	if (genLabelData.sn == genLabelData.snGenPtr->getSequence())
 	{
@@ -330,7 +307,8 @@ bool Cust42Base::_writeBackSn(GenLabelData& genLabelData, std::string& error)
 
 bool Cust42Base::_writeBackLot(GenLabelData& genLabelData, std::string& error)
 {
-	if (!genLabelData.isUpdateLot)
+	// 真空包装不打印流水或流水号不接前序,不更新
+	if (!genLabelData.isUpdateLot || SEQ_INIT_SELF == genLabelData.lotRule)
 		return true;
 
 	if (nullptr == genLabelData.lotGenPtr)

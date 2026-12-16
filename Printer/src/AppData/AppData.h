@@ -19,7 +19,7 @@ public:
 		return inst;
 	}
 
-	const QString AppVer = "1.3.9";
+	const QString AppVer = "1.4.0";
 
 	QHash<QString, LabelField> labelFieldZHMapper;
 	QHash<QString, LabelField> labelFieldENMapper;

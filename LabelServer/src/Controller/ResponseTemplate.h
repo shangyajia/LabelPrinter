@@ -8,6 +8,7 @@
 #include "AppData/AppData.h"
 #include "Config/Config.h"
 #include "Log.hpp"
+#include "Struct/ResponseData.h"
 #include "iguana/json_writer.hpp"
 
 using namespace cinatra;
@@ -96,6 +97,15 @@ public:
 		responseException(req, resp, e.what());
 	}
 
+	/// 预检不鉴权，其余响应头与其它路径一致
+	static void handleOptions(coro_http_request& req, coro_http_response& resp)
+	{
+		// 必须在 set_status_and_content 之前写头，否则响应已发出该头不会生效
+		// 缩短预检缓存，避免 CORS/鉴权策略变更后浏览器最长缓存一天
+		resp.add_header("Access-Control-Max-Age", "600");
+		setContent(resp, status_type::ok, "", req.get_header_value("Accept-Encoding"));
+	}
+
 	/// handler 包装器：捕获所有异常并写出 500。每个 set_http_handler 都应经它调用。
 	template<typename F>
 	static void safeHandle(coro_http_request& req, coro_http_response& resp, F&& fn)
@@ -142,6 +152,45 @@ public:
 			responseException(req, resp, e);
 		}
 	}
+
+	/// 右值响应体直接移动进 setContent，避免大响应（如 /genLabel 标签数组）多拷贝一次。
+	void response(coro_http_request& req, coro_http_response& resp, std::string&& res)
+	{
+		try
+		{
+			setContent(resp, status_type::ok, std::move(res), req.get_header_value("Accept-Encoding"));
+		}
+		catch (const std::exception& e)
+		{
+			responseException(req, resp, e);
+		}
+	}
+
+	/// 包装已序列化的 JSON 数据（如标签数组），避免走 ResponseData 反射二次转义。
+	void responseRawData(coro_http_request& req, coro_http_response& resp, const std::string& rawJson)
+	{
+		try
+		{
+			std::string sData = "{\"type\":0,\"message\":\"OK\",\"data\":";
+			sData += rawJson;
+			sData += "}";
+			setContent(resp, status_type::ok, std::move(sData), req.get_header_value("Accept-Encoding"));
+		}
+		catch (const std::exception& e)
+		{
+			responseException(req, resp, e);
+		}
+	}
+
+	/// 统一失败响应：{ type: code, message: msg, data: "" }
+	void responseFail(coro_http_request& req, coro_http_response& resp, int code, std::string_view msg)
+	{
+		ResponseData<std::string> data = { code, "", msg };
+		response(req, resp, data);
+	}
+
+	/// 参数缺失等通用错误文案
+	static constexpr const char* kMsgInvalidParams = "传入参数错误";
 
 private:
 	/// 恒定时间比较，避免令牌逐字节早退造成的时序侧信道。

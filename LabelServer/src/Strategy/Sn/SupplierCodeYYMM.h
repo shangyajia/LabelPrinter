@@ -1,14 +1,13 @@
 ﻿#pragma once
-#include <string>
-#include "ISn.h"
-#include "Struct/GenLabelData.h"
+#include "SupplierCodeDateBase.h"
 
 //(供應商代碼)(年)(月)
-class SupplierCodeYYMM:public ISn
+class SupplierCodeYYMM : public SupplierCodeDateBase
 {
 public:
 	SupplierCodeYYMM() = default;
 	~SupplierCodeYYMM() = default;
 
-	std::string gen(GenLabelData* pGenData) override;
+protected:
+	const char* dateFmt() const override { return "yyMM"; }
 };

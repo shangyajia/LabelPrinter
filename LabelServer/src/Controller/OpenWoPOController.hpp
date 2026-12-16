@@ -25,7 +25,7 @@ public:
 			"/openWoPO",
 			[this](coro_http_request& req, coro_http_response& resp)->async_simple::coro::Lazy<void> {
 				co_await coro_io::post([&]() {
-					safeHandle(req, resp, [&]() { doOptions(req, resp); });
+					safeHandle(req, resp, [&]() { handleOptions(req, resp); });
 					});
 			});
 	}
@@ -38,14 +38,14 @@ protected:
 		std::string_view oriLineId = req.get_query_value("OriLineId");
 		if (oriLineId.empty())
 		{
-			ResponseData<std::string> data = { -1, "", "传入参数错误" };
+			ResponseData<std::string> data = { -1, "", kMsgInvalidParams };
 			response(req, resp, data);
 			return;
 		}
 
 		std::string err;
 		auto srv = IocContainer::Obj<OpenWoPOService>();
-		const auto& ret = srv->getWoPO(std::string(oriLineId), err);
+		const auto ret = srv->getWoPO(std::string(oriLineId), err);
 		if (!err.empty())
 		{
 			ResponseData<std::string> data = { -2, "", err };
@@ -56,12 +56,6 @@ protected:
 			ResponseData<std::vector<std::string>> data = { 0, ret, "OK" };
 			response(req, resp, data);
 		}
-	}
-
-	void doOptions(coro_http_request& req, coro_http_response& resp)
-	{
-		setContent(resp, status_type::ok, "", req.get_header_value("Accept-Encoding"));
-		resp.add_header("Access-Control-Max-Age", "600");
 	}
 
 };

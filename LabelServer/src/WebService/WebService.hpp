@@ -8,6 +8,8 @@
 #include <QNetworkRequest>
 #include <QByteArray>
 #include <QString>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QXmlStreamReader>
 
 #include <string>
@@ -45,19 +47,25 @@ public slots:
 		const QByteArray postData = body.toUtf8();
 
 		QTimer timer;
-		timer.setInterval(30000);
+		constexpr int kSoapTimeoutMs = 30000;
+		timer.setInterval(kSoapTimeoutMs);
 		timer.setSingleShot(true);
 
 		QNetworkRequest request(url);
 		request.setHeader(QNetworkRequest::ContentTypeHeader, "text/xml;charset=utf-8");
 		request.setHeader(QNetworkRequest::ContentLengthHeader, QByteArray::number(postData.size()));
-		QNetworkReply* replay = m_manager->post(request, postData);
+		QNetworkReply* reply = m_manager->post(request, postData);
+		if (!reply)
+		{
+			error = "创建请求失败(QNetworkReply 为空)";
+			return;
+		}
 
 		QEventLoop eventLoop;
 		const QMetaObject::Connection timerConn =
 			connect(&timer, &QTimer::timeout, &eventLoop, &QEventLoop::quit);
 		const QMetaObject::Connection doneConn =
-			connect(m_manager, &QNetworkAccessManager::finished, &eventLoop, &QEventLoop::quit);
+			connect(reply, &QNetworkReply::finished, &eventLoop, &QEventLoop::quit);
 		timer.start();
 		eventLoop.exec();
 		disconnect(timerConn);
@@ -66,23 +74,30 @@ public slots:
 		if (timer.isActive())
 		{
 			timer.stop();
-			const auto err = replay->error();
+			const auto err = reply->error();
 			if (err != QNetworkReply::NoError)
 			{
-				error = replay->errorString();
+				error = reply->errorString();
 			}
 			else
 			{
-				result = replay->readAll();
+				result = reply->readAll();
 			}
-			replay->deleteLater();
+			reply->deleteLater();
 		}
 		else
 		{
-			replay->abort();
-			replay->deleteLater();
+			reply->abort();
+			reply->deleteLater();
 			error = "Timeout";
 		}
+	}
+
+	/// 在 worker 线程内释放网络管理器（WebService 析构时经 BlockingQueuedConnection 调用）。
+	void resetManager()
+	{
+		delete m_manager;
+		m_manager = nullptr;
 	}
 
 private:
@@ -104,33 +119,11 @@ public:
 
 	~WebService()
 	{
+		// m_worker 及其 QNetworkAccessManager 归属 m_thread，须在 worker 线程内清理后再停线程
+		QMetaObject::invokeMethod(&m_worker, [this]() { m_worker.resetManager(); },
+			Qt::BlockingQueuedConnection);
 		m_thread.quit();
 		m_thread.wait();
-	}
-
-	/// JSON 字符串值转义，避免用户输入破坏报文（SOAP 注入）。
-	static QString escapeJson(QString v)
-	{
-		QString out;
-		out.reserve(v.size() + 8);
-		for (int i = 0; i < v.size(); ++i)
-		{
-			const QChar c = v.at(i);
-			switch (c.unicode())
-			{
-			case '"':  out += QString("\\\""); break;
-			case '\\': out += QString("\\\\"); break;
-			case '\n': out += QString("\\n"); break;
-			case '\r': out += QString("\\r"); break;
-			case '\t': out += QString("\\t"); break;
-			default:
-				if (c.unicode() < 0x20)
-					out += QString("\\u%1").arg(static_cast<unsigned int>(c.unicode()), 4, 16, QChar('0'));
-				else
-					out += c;
-			}
-		}
-		return out;
 	}
 
 	/// XML 文本节点转义（<Input> 里是 JSON 文本，需转义 & < >）。
@@ -145,26 +138,25 @@ public:
 	/// @brief 请求 WMS 接口详情（同步）。失败时 errMsg 非空、返回空。
 	QByteArray requestWoInfo(const QString& url, const QString& body, const std::string& woId, QString& errMsg)
 	{
-		// 直接拼接而非 QString::arg：链式 arg 会把替换值里的 %N 误当占位符再次处理
-		const QString strJson = QString("{\"WoId\": \"")
-			+ escapeJson(QString::fromStdString(woId)) + QString("\"}");
+		const QJsonObject obj{ { "WoId", QString::fromStdString(woId) } };
+		const QString strJson = QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact));
 		return request(url, body, strJson, errMsg);
 	}
 
-	QByteArray requestOPenWoList(const QString& url, const QString& body, const std::string& oriLineId, const std::string& customerPo, QString& errMsg)
+	QByteArray requestOpenWoList(const QString& url, const QString& body, const std::string& oriLineId, const std::string& customerPo, QString& errMsg)
 	{
-		const QString strJson = QString("{\"OriLineId\": \"")
-			+ escapeJson(QString::fromStdString(oriLineId))
-			+ QString("\", \"CustomerPo\": \"")
-			+ escapeJson(QString::fromStdString(customerPo))
-			+ QString("\"}");
+		const QJsonObject obj{
+			{ "OriLineId", QString::fromStdString(oriLineId) },
+			{ "CustomerPo", QString::fromStdString(customerPo) }
+		};
+		const QString strJson = QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact));
 		return request(url, body, strJson, errMsg);
 	}
 
-	QByteArray requestOPenWoPO(const QString& url, const QString& body, const std::string& oriLineId, QString& errMsg)
+	QByteArray requestOpenWoPO(const QString& url, const QString& body, const std::string& oriLineId, QString& errMsg)
 	{
-		const QString strJson = QString("{\"OriLineId\": \"")
-			+ escapeJson(QString::fromStdString(oriLineId)) + QString("\"}");
+		const QJsonObject obj{ { "OriLineId", QString::fromStdString(oriLineId) } };
+		const QString strJson = QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact));
 		return request(url, body, strJson, errMsg);
 	}
 

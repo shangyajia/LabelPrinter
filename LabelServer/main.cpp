@@ -29,7 +29,7 @@ int main(int argc, char *argv[])
 {
 	try
 	{
-		const char* VERSION = "1.0.3";
+		const char* VERSION = "1.0.6";
 
 		// Qt 同步网络请求(QEventLoop/QTimer/QNetworkAccessManager)依赖 QCoreApplication
 		QCoreApplication app(argc, argv);

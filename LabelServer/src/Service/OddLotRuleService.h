@@ -2,6 +2,7 @@
 
 #include "../IOC/IOC.hpp"
 #include "Struct/OddLotRule.h"
+#include "Const.h"
 
 class OddLotRuleService
 {
@@ -14,7 +15,7 @@ public:
 
         std::string sql = "customerId = ? AND (pn = ? OR pn = ?) ORDER BY (pn = ?) DESC";
 
-        return conn->template query_s<OddLotRule>(sql, custId, pn, "ALL", pn);
+        return conn->template query_s<OddLotRule>(sql, custId, pn, std::string(ALL), pn);
     }
 };
 

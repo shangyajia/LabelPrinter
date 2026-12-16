@@ -3,8 +3,19 @@
 #include <algorithm>
 #include <vector>
 #include <string>
+#include <string_view>
 #include "PkgType.h"
 #include "Struct/MESWoInfo.h"
+
+/// MES 包装料号前缀常量，避免各策略里散落魔法字符串。
+namespace PkgPnPrefix
+{
+	inline constexpr std::string_view Box = "ZPK-6";
+	inline constexpr std::string_view Reel = "ZPK-3";
+	inline constexpr std::string_view Tray = "ZPK-1";
+	inline constexpr std::string_view SoftTray = "ZPK-2";
+	inline constexpr std::string_view PEOrVacuum = "ZPK-9";
+}
 
 /// 解析过程中策略间共享的上下文（承载跨策略依赖）。
 struct PkgParseContext
@@ -29,7 +40,7 @@ protected:
 	static std::vector<PackageType> findUnclaimedByPrefix(
 		const std::vector<PackageType>& mesPkgs,
 		const PkgParseContext& ctx,
-		const std::string& prefix)
+		std::string_view prefix)
 	{
 		std::vector<PackageType> ret;
 		for (const auto& pkg : mesPkgs)
@@ -46,9 +57,9 @@ protected:
 	/// 检查 PkgParseContext.boxes 中是否已存在指定 pkgType（PEBag 依赖 VacuumPack 先识别）。
 	static bool hasPkgType(const PkgParseContext& ctx, PkgType type)
 	{
-		const std::string target = toStr(type);
+		const std::string_view target = toStr(type);
 		for (const auto& box : ctx.boxes)
-			if (box.pkgType == target)
+			if (std::string_view(box.pkgType) == target)
 				return true;
 		return false;
 	}

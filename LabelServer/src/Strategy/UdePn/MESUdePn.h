@@ -1,9 +1,8 @@
 ﻿#pragma once
 #include <string>
 #include "IUdePn.h"
-#include "Struct/GenLabelData.h"
 
-//数量来自MES
+//UDE料号来自MES
 class MESUdePn :public IUdePn
 {
 public:

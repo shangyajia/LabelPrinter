@@ -12,7 +12,7 @@ class HttpService:public QObject
 public:
 	HttpService(QObject* parent = nullptr);
 
-	QByteArray genLabel(const QString& userId, const QString& woId, const QString& packageType,int batchQty,const QString& prodDate, QString& err);
+	QByteArray genLabel(const QString& userId, const QString& woId, const QString& packageType,int batchQty,const QString& prodDate, const QString& inputPn, QString& err);
 	QByteArray getOpenWoPO(const QString& oriLineId, QString& err);
 	QByteArray genOPenWoList(const QString& oriLineId, const QString& customerPo, QString& err);
 

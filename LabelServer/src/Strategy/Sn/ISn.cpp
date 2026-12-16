@@ -6,15 +6,15 @@
 
 void ISn::ensureSnGen(GenLabelData* pGenData)
 {
-	if (nullptr == pGenData)
-		throw std::runtime_error("标签生成器入参为空");
+	ensureGenLabelData(pGenData);
 
 	if (nullptr != pGenData->snGenPtr)
 		return;
 
 	pGenData->snGenPtr = std::make_unique<SnGen>();
 	if (!pGenData->snGenPtr->init(pGenData->conn, pGenData->custCode(),
-	                              pGenData->UdePn, pGenData->prodDate, pGenData->snRule))
+								  pGenData->packageType.pkgType, pGenData->UdePn,
+								  pGenData->prodDate, pGenData->snRule))
 		throw std::runtime_error(pGenData->snGenPtr->getLastErr());
 	pGenData->sn = pGenData->snGenPtr->getSequence();
 }

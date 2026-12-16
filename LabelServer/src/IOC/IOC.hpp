@@ -5,6 +5,7 @@
 #include <functional>
 #include <any>
 #include <stdexcept>
+#include <typeinfo>
 #include <mutex>
 
 /// @brief 极简 IOC 容器。
@@ -21,7 +22,13 @@ public:
 	template<class T, typename Depend, typename... Args>
 	static typename std::enable_if<!std::is_base_of<T, Depend>::value>::type RegisterType(const std::string& strKey)
 	{
-		std::function<T* (Args&&...)> function = [](Args&&... args) { return new T(new Depend(std::forward<Args>(args)...)); };//通过闭包擦除了参数类型
+		std::function<T* (Args&&...)> function = [](Args&&... args) {
+			auto depend = std::make_unique<Depend>(std::forward<Args>(args)...);
+			// 先构造 T，成功后再释放 depend，避免 T 构造抛异常时泄漏
+			T* obj = new T(depend.get());
+			depend.release();
+			return obj;
+		};//通过闭包擦除了参数类型
 		RegisterType(strKey, std::move(function));
 	}
 
@@ -48,8 +55,15 @@ public:
 		if (it == creators().end())
 			return nullptr;
 
-		std::function<T* (Args&&...)> function = std::any_cast<std::function<T * (Args&&...)>>(it->second);
-		return function(std::forward<Args>(args)...);
+		try
+		{
+			std::function<T* (Args&&...)> function = std::any_cast<std::function<T * (Args&&...)>>(it->second);
+			return function(std::forward<Args>(args)...);
+		}
+		catch (const std::bad_any_cast&)
+		{
+			throw std::runtime_error("IOC 注册签名不匹配: " + strKey);
+		}
 	}
 
 	template<class T, typename... Args>
@@ -68,7 +82,14 @@ public:
 		auto it = objs().find(strKey);
 		if (it == objs().end())
 			it = objs().emplace(strKey, ResolveShared<T>(strKey, std::forward<Args>(args)...)).first;
-		return std::any_cast<std::shared_ptr<T>>(it->second);
+		try
+		{
+			return std::any_cast<std::shared_ptr<T>>(it->second);
+		}
+		catch (const std::bad_any_cast&)
+		{
+			throw std::runtime_error("IOC 对象类型不匹配: " + strKey);
+		}
 	}
 
 private:

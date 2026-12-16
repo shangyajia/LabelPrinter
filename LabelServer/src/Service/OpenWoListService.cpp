@@ -23,7 +23,7 @@ std::vector<OpenWoInfo> OpenWoListService::getWoList(const std::string& oriLineI
 			err = "MES 服务繁忙(等待空闲连接超时)";
 			return std::vector<OpenWoInfo>();
 		}
-		byteArr = lease->requestOPenWoList(WSConfig::OPEN_WO_LIST_URL, WSConfig::OPEN_WO_LIST_BODY, oriLineId, customerPo, errMsg);
+		byteArr = lease->requestOpenWoList(WSConfig::OPEN_WO_LIST_URL, WSConfig::OPEN_WO_LIST_BODY, oriLineId, customerPo, errMsg);
 	}
 
 	if (!errMsg.isEmpty())

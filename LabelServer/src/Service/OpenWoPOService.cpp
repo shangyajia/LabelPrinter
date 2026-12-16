@@ -25,7 +25,7 @@ std::vector<std::string> OpenWoPOService::getWoPO(const std::string& oriLineId, 
 			err = "MES 服务繁忙(等待空闲连接超时)";
 			return std::vector<std::string>();
 		}
-		byteArr = lease->requestOPenWoPO(WSConfig::OPEN_WO_PO_URL, WSConfig::OPEN_WO_PO_BODY, oriLineId, errMsg);
+		byteArr = lease->requestOpenWoPO(WSConfig::OPEN_WO_PO_URL, WSConfig::OPEN_WO_PO_BODY, oriLineId, errMsg);
 	}
 
 	if (!errMsg.isEmpty())

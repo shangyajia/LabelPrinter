@@ -7,14 +7,14 @@ DATABASE: `label`
 MySQL: `5.5.61`
 字符集: `utf8`
 
-截至 2026-12-07，线上共 **23 张表**：
+截至 2026-12-15，线上共 **24 张表**：
 
-- InnoDB 19 张：具备事务与行锁能力
+- InnoDB 20 张：具备事务与行锁能力
 - MyISAM 4 张：`label_format`、`label_print_record`、`label_pwd`、`table_desc`
-- 线上无触发器、无存储过程
+- 线上无存储过程；`serial_no` 与 `sn_update_per_batch` 上各有 3 个审计触发器（INSERT/UPDATE/DELETE，见第 18 节与第 21 节）
 
-> 本文档以 2026-12-07 线上 `SHOW CREATE TABLE` 为准，已修正旧文档中
-> `pkg_rule`、`odd_lot`、`serial_no`、`lot_no` 等表的结构和索引偏差。
+> 本文档以 2026-12-14 线上 `SHOW CREATE TABLE` 为准，已修正旧文档中
+> `pkg_rule`、`odd_lot`、`serial_no`、`lot_no`、`sn_update_per_batch` 等表的结构和索引偏差。
 >
 > 设计约定：`generated_label` 的 `FOR UPDATE` 必须走 `idx_cust_pn` 精确锁定
 > `(customerCode, udePn)`，因此不要再加 `customerCode` / `udePn` 的单列索引，
@@ -44,6 +44,7 @@ MySQL: `5.5.61`
 | `serial_no_log` | InnoDB | 流水号变更日志 |
 | `sn_base` | InnoDB | 流水号进制规则 |
 | `sn_update_per_batch` | InnoDB | 流水号每批更新 |
+| `sn_update_per_batch_log` | InnoDB | 流水号每批更新变更日志 |
 | `sn_update_rule` | InnoDB | 流水号更新时间 |
 | `supplier_code` | InnoDB | 供应商代码 |
 | `table_desc` | MyISAM | 表字段描述 |
@@ -63,6 +64,7 @@ CREATE TABLE `generated_label` (
   `nextPkgType` varchar(30) NOT NULL DEFAULT '' COMMENT '下一个包装类型',
   `batchQty` int(11) NOT NULL DEFAULT '0' COMMENT '成品批量',
   `labelQty` int(11) NOT NULL DEFAULT '0' COMMENT '生成标签数量',
+  `printUserId` varchar(30) NOT NULL DEFAULT '',
   `label` mediumtext NOT NULL COMMENT '标签',
   PRIMARY KEY (`id`),
   KEY `idx_cust_pn` (`customerCode`,`udePn`)
@@ -209,12 +211,14 @@ CREATE TABLE `lot_no` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `customerCode` varchar(30) NOT NULL DEFAULT '' COMMENT '客户代码',
   `udePn` varchar(30) NOT NULL DEFAULT '' COMMENT 'UDE料号',
+  `pkgType` varchar(30) NOT NULL DEFAULT '' COMMENT '包装类型',
   `lot` varchar(30) NOT NULL DEFAULT '' COMMENT '上次打印lot',
   `cycleRule` char(1) NOT NULL DEFAULT '' COMMENT '更新规则Y/M/D',
   `cycleKey` varchar(10) NOT NULL DEFAULT '' COMMENT '周期键:年2025/月202511/日20251130',
+  `userId` varchar(255) DEFAULT '' COMMENT '最后修改人',
   `updateAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `unique_idx` (`customerCode`,`udePn`,`cycleRule`,`cycleKey`)
+  UNIQUE KEY `unique_idx` (`customerCode`,`udePn`,`cycleRule`,`cycleKey`,`pkgType`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='批号记录';
 ```
 
@@ -272,11 +276,10 @@ CREATE TABLE `odd_lot_rule` (
 ```sql
 CREATE TABLE `pkg_pn` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `customerId` varchar(30) NOT NULL DEFAULT '' COMMENT '客户ID',
   `pn` varchar(30) NOT NULL DEFAULT '' COMMENT '料号',
   `pkgType` varchar(30) NOT NULL DEFAULT '' COMMENT '包装类型',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `unique_pkgType` (`customerId`,`pn`,`pkgType`)
+  UNIQUE KEY `unique_pkgType` (`pn`,`pkgType`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='包装料号';
 ```
 
@@ -324,6 +327,7 @@ CREATE TABLE `serial_no` (
   `sn` varchar(30) NOT NULL DEFAULT '' COMMENT '上次打印SN',
   `cycleRule` char(1) NOT NULL DEFAULT '' COMMENT '更新规则Y/M/D',
   `cycleKey` varchar(10) NOT NULL DEFAULT '' COMMENT '周期键:年2025/月202511/日20251130',
+  `userId` varchar(255) DEFAULT '' COMMENT '最有修改人',
   `updateAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_idx` (`customerCode`,`udePn`,`cycleRule`,`cycleKey`)
@@ -423,18 +427,61 @@ CREATE TABLE `sn_base` (
 CREATE TABLE `sn_update_per_batch` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `customerCode` varchar(30) NOT NULL DEFAULT '' COMMENT '客户代码',
-  `udePn` varchar(30) NOT NULL DEFAULT '' COMMENT '料号',
+  `woId` varchar(30) NOT NULL DEFAULT '' COMMENT '工单号',
+  `pn` varchar(30) NOT NULL DEFAULT '' COMMENT '料号',
+  `pkgType` varchar(30) NOT NULL DEFAULT '' COMMENT '包装类型',
   `sn` varchar(30) NOT NULL DEFAULT '' COMMENT '流水号',
+  `userId` varchar(255) DEFAULT '' COMMENT '最有修改人',
+  `updateAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `unique_idx` (`customerCode`,`udePn`)
+  UNIQUE KEY `unique_idx` (`customerCode`,`woId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='流水号每批更新';
 ```
 
 实现注意：先 `update_s<&SerialNoUpdatePerBatch::sn>(sn, 显式WHERE)`，影响 0 行
 （该客户 + 料号首批）再 `insert`。失败必须抛异常回滚事务，否则批次后缀会重复。
-`FOR UPDATE` 依赖 `UNIQUE KEY (customerCode, udePn)` 精确锁单行，勿删该唯一索引。
+`FOR UPDATE` 依赖 `UNIQUE KEY (customerCode, woId)` 精确锁单行，勿删该唯一索引。
 
-### 21. 流水号更新时间
+### 21. 流水号每批更新变更日志
+
+```sql
+CREATE TABLE `sn_update_per_batch_log` (
+  `log_id` bigint(20) unsigned NOT NULL AUTO_INCREMENT COMMENT '日志主键',
+  `oper_type` char(1) NOT NULL DEFAULT '' COMMENT '操作类型 I/U/D',
+  `oper_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '操作时间',
+  `old_id` bigint(20) unsigned DEFAULT NULL COMMENT '原主键-变更前',
+  `old_customerCode` varchar(30) DEFAULT NULL COMMENT '客户代码-变更前',
+  `old_woId` varchar(30) DEFAULT NULL COMMENT '工单号-变更前',
+  `old_pn` varchar(30) DEFAULT NULL COMMENT '料号-变更前',
+  `old_pkgType` varchar(30) DEFAULT NULL COMMENT '包装类型-变更前',
+  `old_sn` varchar(30) DEFAULT NULL COMMENT '流水号-变更前',
+  `old_userId` varchar(255) DEFAULT NULL COMMENT '最后修改人-变更前',
+  `old_updateAt` timestamp NULL DEFAULT NULL COMMENT '修改时间-变更前',
+  `new_id` bigint(20) unsigned DEFAULT NULL COMMENT '原主键-变更后',
+  `new_customerCode` varchar(30) DEFAULT NULL COMMENT '客户代码-变更后',
+  `new_woId` varchar(30) DEFAULT NULL COMMENT '工单号-变更后',
+  `new_pn` varchar(30) DEFAULT NULL COMMENT '料号-变更后',
+  `new_pkgType` varchar(30) DEFAULT NULL COMMENT '包装类型-变更后',
+  `new_sn` varchar(30) DEFAULT NULL COMMENT '流水号-变更后',
+  `new_userId` varchar(255) DEFAULT NULL COMMENT '最后修改人-变更后',
+  `new_updateAt` timestamp NULL DEFAULT NULL COMMENT '修改时间-变更后',
+  PRIMARY KEY (`log_id`),
+  KEY `idx_old_id` (`old_id`),
+  KEY `idx_new_id` (`new_id`),
+  KEY `idx_oper_time` (`oper_time`),
+  KEY `idx_old_sn` (`old_sn`),
+  KEY `idx_new_sn` (`new_sn`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='流水号每批更新变更日志(前后快照)';
+```
+
+写入方是挂在 `sn_update_per_batch` 上的三个触发器
+`trg_sn_update_per_batch_ai` / `trg_sn_update_per_batch_au` / `trg_sn_update_per_batch_ad`
+（AFTER INSERT / UPDATE / DELETE，各写一条 `oper_type` 为 `I`/`U`/`D` 的记录）：
+`I` 只填 `new_*`、`D` 只填 `old_*`、`U` 同时填前后快照。结构与触发器脚本见
+`.workbuddy/backup/sn_update_per_batch_log_20261215/create_table.sql` 与 `create_triggers.sql`。
+与 `serial_no_log` 同理：无 `TRIGGER` 权限的 `mysqldump` 不会导出触发器，整库覆盖导入后需重建。
+
+### 22. 流水号更新时间
 
 ```sql
 CREATE TABLE `sn_update_rule` (
@@ -446,7 +493,7 @@ CREATE TABLE `sn_update_rule` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='流水号更新时间';
 ```
 
-### 22. 供应商代码
+### 23. 供应商代码
 
 ```sql
 CREATE TABLE `supplier_code` (
@@ -458,7 +505,7 @@ CREATE TABLE `supplier_code` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='供应商代码';
 ```
 
-### 23. 表字段描述
+### 24. 表字段描述
 
 ```sql
 CREATE TABLE `table_desc` (
