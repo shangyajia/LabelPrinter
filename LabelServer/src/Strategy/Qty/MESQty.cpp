@@ -1,7 +1,6 @@
 ﻿#include "MESQty.h"
 #include <stdexcept>
 
-
 std::string MESQty::gen(GenLabelData* pGenData)
 {
 	ensureGenLabelData(pGenData);

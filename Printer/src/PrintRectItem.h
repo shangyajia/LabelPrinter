@@ -9,7 +9,7 @@
  * 结果每边比模板小 3px（300dpi 下约 0.8mm）。现在统一以 PrintItemData::boundingRect 为准，
  * boundingRect() 才做 3px 外扩（给选中手柄留位置）。
  */
-class PrintRectItem :public PrintItem
+class PrintRectItem : public PrintItem
 {
 public:
 	explicit PrintRectItem(QGraphicsItem* parent = nullptr);

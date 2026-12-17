@@ -19,36 +19,36 @@ public:
 	IocContainer() = default;
 	~IocContainer() = default;
 
-	template<class T, typename Depend, typename... Args>
+	template <class T, typename Depend, typename... Args>
 	static typename std::enable_if<!std::is_base_of<T, Depend>::value>::type RegisterType(const std::string& strKey)
 	{
-		std::function<T* (Args&&...)> function = [](Args&&... args) {
+		std::function<T*(Args && ...)> function = [](Args&&... args) {
 			auto depend = std::make_unique<Depend>(std::forward<Args>(args)...);
 			// 先构造 T，成功后再释放 depend，避免 T 构造抛异常时泄漏
 			T* obj = new T(depend.get());
 			depend.release();
 			return obj;
-		};//通过闭包擦除了参数类型
+		}; // 通过闭包擦除了参数类型
 		RegisterType(strKey, std::move(function));
 	}
 
-	template<class T, typename Depend, typename... Args>
+	template <class T, typename Depend, typename... Args>
 	static typename std::enable_if<std::is_base_of<T, Depend>::value>::type RegisterType(const std::string& strKey)
 	{
-		std::function<T* (Args&&...)> function = [](Args&&... args) { return new Depend(std::forward<Args>(args)...); };
+		std::function<T*(Args && ...)> function = [](Args&&... args) {
+			return new Depend(std::forward<Args>(args)...);
+		};
 		RegisterType(strKey, std::move(function));
 	}
 
-	template <class T, typename... Args>
-	static void RegisterSimple()
+	template <class T, typename... Args> static void RegisterSimple()
 	{
 		const std::string strKey = typeid(T).name();
-		std::function<T* (Args&&...)> function = [](Args&&... args) {return new T(std::forward<Args>(args)...); };
+		std::function<T*(Args && ...)> function = [](Args&&... args) { return new T(std::forward<Args>(args)...); };
 		RegisterType(strKey, std::move(function));
 	}
 
-	template<class T, typename... Args>
-	static T* Resolve(const std::string& strKey, Args&&... args)
+	template <class T, typename... Args> static T* Resolve(const std::string& strKey, Args&&... args)
 	{
 		std::lock_guard<std::mutex> lock(creatorMutex());
 		auto it = creators().find(strKey);
@@ -57,7 +57,7 @@ public:
 
 		try
 		{
-			std::function<T* (Args&&...)> function = std::any_cast<std::function<T * (Args&&...)>>(it->second);
+			std::function<T*(Args && ...)> function = std::any_cast<std::function<T*(Args && ...)>>(it->second);
 			return function(std::forward<Args>(args)...);
 		}
 		catch (const std::bad_any_cast&)
@@ -66,7 +66,7 @@ public:
 		}
 	}
 
-	template<class T, typename... Args>
+	template <class T, typename... Args>
 	static std::shared_ptr<T> ResolveShared(const std::string& strKey, Args&&... args)
 	{
 		T* t = Resolve<T>(strKey, std::forward<Args>(args)...);
@@ -74,8 +74,7 @@ public:
 	}
 
 	/// @brief 获取(或首次创建)T 的共享单例。多线程安全：在同一临界区内完成查找与创建，杜绝并发插入。
-	template<class T, typename... Args>
-	static std::shared_ptr<T> Obj(Args&&... args)
+	template <class T, typename... Args> static std::shared_ptr<T> Obj(Args&&... args)
 	{
 		std::string strKey = typeid(T).name();
 		std::lock_guard<std::mutex> lock(objMutex());
@@ -99,13 +98,29 @@ private:
 		if (creators().find(strKey) != creators().end())
 			throw std::invalid_argument("this key has already exist!");
 
-		//通过Any擦除了不同类型的构造器
+		// 通过Any擦除了不同类型的构造器
 		creators().emplace(strKey, std::move(constructor));
 	}
 
 	using Map = std::unordered_map<std::string, std::any>;
-	static Map& creators() { static Map m; return m; }
-	static Map& objs() { static Map m; return m; }
-	static std::mutex& creatorMutex() { static std::mutex m; return m; }
-	static std::mutex& objMutex() { static std::mutex m; return m; }
+	static Map& creators()
+	{
+		static Map m;
+		return m;
+	}
+	static Map& objs()
+	{
+		static Map m;
+		return m;
+	}
+	static std::mutex& creatorMutex()
+	{
+		static std::mutex m;
+		return m;
+	}
+	static std::mutex& objMutex()
+	{
+		static std::mutex m;
+		return m;
+	}
 };

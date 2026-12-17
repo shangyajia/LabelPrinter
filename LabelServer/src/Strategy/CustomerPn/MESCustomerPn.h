@@ -2,8 +2,8 @@
 #include <string>
 #include "ICustomerPn.h"
 
-//客户料号来自MES
-class MESCustomerPn :public ICustomerPn
+// 客户料号来自MES
+class MESCustomerPn : public ICustomerPn
 {
 public:
 	MESCustomerPn() = default;

@@ -32,28 +32,35 @@ using namespace ormpp;
 
 namespace
 {
-	/// 事务 RAII 守卫：析构时未提交则回滚，防止未决事务随连接归还进池。
-	struct TxGuard
+/// 事务 RAII 守卫：析构时未提交则回滚，防止未决事务随连接归还进池。
+struct TxGuard
+{
+	dbng<mysql>* conn;
+	bool committed = false;
+	~TxGuard()
 	{
-		dbng<mysql>* conn;
-		bool committed = false;
-		~TxGuard()
+		if (conn && !committed)
 		{
-			if (conn && !committed)
+			// 析构函数不允许抛异常，否则会 std::terminate
+			try
 			{
-				// 析构函数不允许抛异常，否则会 std::terminate
-				try { conn->rollback(); } catch (...) {}
+				conn->rollback();
+			}
+			catch (...)
+			{
 			}
 		}
-	};
+	}
+};
 
-	/// label 线上为 MEDIUMTEXT(16MB)，代码留 8MB 防线；20000 张约 3.6MB，峰值可控。
-	constexpr std::size_t kMaxLabelBytes = 8 * 1024 * 1024;
-}
+/// label 线上为 MEDIUMTEXT(16MB)，代码留 8MB 防线；20000 张约 3.6MB，峰值可控。
+constexpr std::size_t kMaxLabelBytes = 8 * 1024 * 1024;
+} // namespace
 
 LabelGenServiceFac labelGenServiceFac;
 
-bool LabelGenService::genLabel(const std::string& userId, const std::string& woId, const std::string& pkgType, int batchQty, const std::string& prodDate, const std::string& inputPn, std::string& errMsg, std::string& labelJson)
+bool LabelGenService::genLabel(const std::string& userId, const std::string& woId, const std::string& pkgType,
+                               int batchQty, const std::string& prodDate, std::string& errMsg, std::string& labelJson)
 {
 	// 入口先清空出参，避免上一次错误信息残留
 	errMsg.clear();
@@ -74,7 +81,8 @@ bool LabelGenService::genLabel(const std::string& userId, const std::string& woI
 
 	auto srv = IocContainer::Obj<WoDetailService>();
 	MESWoInfo woInfo = srv->getWodetail(woId, errMsg);
-	if (!errMsg.empty()) return false;
+	if (!errMsg.empty())
+		return false;
 
 	auto custGroupSrv = IocContainer::Obj<CustomerGroupService>();
 	woInfo.CustomerGroup = custGroupSrv->getCustomerGroup(woInfo.CustomerId);
@@ -126,7 +134,7 @@ bool LabelGenService::genLabel(const std::string& userId, const std::string& woI
 		errMsg = "开启事务失败";
 		return false;
 	}
-	TxGuard txGuard{ conn.get() };
+	TxGuard txGuard{conn.get()};
 
 	auto snSrv = IocContainer::Obj<SerialNoService>();
 
@@ -177,14 +185,13 @@ bool LabelGenService::genLabel(const std::string& userId, const std::string& woI
 	const long long labelCount = (static_cast<long long>(batchQty) + packageType.Qty - 1) / packageType.Qty;
 	if (labelCount > MAX_LABEL_COUNT)
 	{
-		errMsg = "本次标签张数过多(" + std::to_string(labelCount) + " 张，上限 "
-			+ std::to_string(MAX_LABEL_COUNT) + ")，请减小 BatchQty 或分批处理";
+		errMsg = "本次标签张数过多(" + std::to_string(labelCount) + " 张，上限 " + std::to_string(MAX_LABEL_COUNT) +
+		         ")，请减小 BatchQty 或分批处理";
 		return false;
 	}
 
 	GenLabelData genLabelData(woInfo);
 	genLabelData.packageType = packageType;
-	genLabelData.inputPn = inputPn;
 	genLabelData.prodDate = prodDate;
 	genLabelData.batchQty = batchQty;
 	genLabelData.isLastBatch = nextPkgType.isEmpty();
@@ -194,7 +201,8 @@ bool LabelGenService::genLabel(const std::string& userId, const std::string& woI
 
 	QJsonArray jsonArr = labelGen->genLabel(genLabelData, errMsg);
 
-	if (!errMsg.empty()) return false;
+	if (!errMsg.empty())
+		return false;
 
 	QJsonDocument doc(jsonArr);
 	QString jsonStr = doc.toJson(QJsonDocument::Compact);
@@ -204,8 +212,7 @@ bool LabelGenService::genLabel(const std::string& userId, const std::string& woI
 	// 字节数兜底：超长会被 MySQL 非严格模式静默截断（数据损坏），写入前拦截。
 	if (labelJson.size() > kMaxLabelBytes)
 	{
-		errMsg = "本次标签数据过大(" + std::to_string(labelJson.size())
-			+ " 字节)，请减小 BatchQty 或分批处理";
+		errMsg = "本次标签数据过大(" + std::to_string(labelJson.size()) + " 字节)，请减小 BatchQty 或分批处理";
 		return false;
 	}
 
@@ -267,10 +274,11 @@ QStringList LabelGenService::_getPkgRule(const std::string& custId, const QStrin
 	for (const auto& rule : vec)
 	{
 		QStringList rulePkgTypes = QString::fromStdString(rule.pkgType).split("#", Qt::SkipEmptyParts);
-		if (rulePkgTypes.size() <= best.size()) continue;
+		if (rulePkgTypes.size() <= best.size())
+			continue;
 
 		if (std::all_of(rulePkgTypes.begin(), rulePkgTypes.end(),
-			[&mesSet](const QString& t) { return mesSet.contains(t); }))
+		                [&mesSet](const QString& t) { return mesSet.contains(t); }))
 		{
 			best = rulePkgTypes;
 			snCmt = rule.snCmt;
@@ -280,9 +288,12 @@ QStringList LabelGenService::_getPkgRule(const std::string& custId, const QStrin
 	return best;
 }
 
-bool LabelGenService::_checkPkgType(const std::shared_ptr<ormpp::dbng<ormpp::mysql>>& conn, const std::string& custId, const std::string& udePn, const QStringList& pkgRules, QString& curPkgType, QString& nextPkgType, QString& lastUserId)
+bool LabelGenService::_checkPkgType(const std::shared_ptr<ormpp::dbng<ormpp::mysql>>& conn, const std::string& custId,
+                                    const std::string& udePn, const QStringList& pkgRules, QString& curPkgType,
+                                    QString& nextPkgType, QString& lastUserId)
 {
-	if (pkgRules.isEmpty()) return false;
+	if (pkgRules.isEmpty())
+		return false;
 
 	auto genedSrv = IocContainer::Obj<GeneratedLabelService>();
 	GeneratedLabelProgress genedLabel = genedSrv->getNextPkgTypeForUpdate(conn, custId, udePn);
@@ -301,16 +312,18 @@ bool LabelGenService::_checkPkgType(const std::shared_ptr<ormpp::dbng<ormpp::mys
 		curPkgType = genNextPkgType;
 		return false;
 	}
-	
+
 	int idx = pkgRules.indexOf(curPkgType);
-	if (-1 == idx) return false;
+	if (-1 == idx)
+		return false;
 
 	nextPkgType = idx == pkgRules.size() - 1 ? "" : pkgRules.at(idx + 1);
 
 	return true;
 }
 
-bool LabelGenService::_saveGenedLabel(const std::shared_ptr<ormpp::dbng<ormpp::mysql>>& conn, const GeneratedLabel& genLabel)
+bool LabelGenService::_saveGenedLabel(const std::shared_ptr<ormpp::dbng<ormpp::mysql>>& conn,
+                                      const GeneratedLabel& genLabel)
 {
 	auto genedSrv = IocContainer::Obj<GeneratedLabelService>();
 	return genedSrv->insertGeneratedLabel(conn, genLabel);

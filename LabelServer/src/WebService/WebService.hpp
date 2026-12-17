@@ -62,10 +62,9 @@ public slots:
 		}
 
 		QEventLoop eventLoop;
-		const QMetaObject::Connection timerConn =
-			connect(&timer, &QTimer::timeout, &eventLoop, &QEventLoop::quit);
+		const QMetaObject::Connection timerConn = connect(&timer, &QTimer::timeout, &eventLoop, &QEventLoop::quit);
 		const QMetaObject::Connection doneConn =
-			connect(reply, &QNetworkReply::finished, &eventLoop, &QEventLoop::quit);
+		    connect(reply, &QNetworkReply::finished, &eventLoop, &QEventLoop::quit);
 		timer.start();
 		eventLoop.exec();
 		disconnect(timerConn);
@@ -120,8 +119,7 @@ public:
 	~WebService()
 	{
 		// m_worker 及其 QNetworkAccessManager 归属 m_thread，须在 worker 线程内清理后再停线程
-		QMetaObject::invokeMethod(&m_worker, [this]() { m_worker.resetManager(); },
-			Qt::BlockingQueuedConnection);
+		QMetaObject::invokeMethod(&m_worker, [this]() { m_worker.resetManager(); }, Qt::BlockingQueuedConnection);
 		m_thread.quit();
 		m_thread.wait();
 	}
@@ -138,24 +136,23 @@ public:
 	/// @brief 请求 WMS 接口详情（同步）。失败时 errMsg 非空、返回空。
 	QByteArray requestWoInfo(const QString& url, const QString& body, const std::string& woId, QString& errMsg)
 	{
-		const QJsonObject obj{ { "WoId", QString::fromStdString(woId) } };
+		const QJsonObject obj{{"WoId", QString::fromStdString(woId)}};
 		const QString strJson = QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact));
 		return request(url, body, strJson, errMsg);
 	}
 
-	QByteArray requestOpenWoList(const QString& url, const QString& body, const std::string& oriLineId, const std::string& customerPo, QString& errMsg)
+	QByteArray requestOpenWoList(const QString& url, const QString& body, const std::string& oriLineId,
+	                             const std::string& customerPo, QString& errMsg)
 	{
-		const QJsonObject obj{
-			{ "OriLineId", QString::fromStdString(oriLineId) },
-			{ "CustomerPo", QString::fromStdString(customerPo) }
-		};
+		const QJsonObject obj{{"OriLineId", QString::fromStdString(oriLineId)},
+		                      {"CustomerPo", QString::fromStdString(customerPo)}};
 		const QString strJson = QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact));
 		return request(url, body, strJson, errMsg);
 	}
 
 	QByteArray requestOpenWoPO(const QString& url, const QString& body, const std::string& oriLineId, QString& errMsg)
 	{
-		const QJsonObject obj{ { "OriLineId", QString::fromStdString(oriLineId) } };
+		const QJsonObject obj{{"OriLineId", QString::fromStdString(oriLineId)}};
 		const QString strJson = QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact));
 		return request(url, body, strJson, errMsg);
 	}
@@ -182,9 +179,8 @@ private:
 		// 清空 result 到读取结果须在同一把锁内（否则并发互相覆盖）；持锁等待 worker（最长 30s 超时）。
 		std::lock_guard<std::mutex> lock(m_reqMutex);
 		const QString postBody = body.arg(escapeXml(strJson));
-		const bool invoked = QMetaObject::invokeMethod(&m_worker, "doRequest",
-			Qt::BlockingQueuedConnection,
-			Q_ARG(QString, url), Q_ARG(QString, postBody));
+		const bool invoked = QMetaObject::invokeMethod(&m_worker, "doRequest", Qt::BlockingQueuedConnection,
+		                                               Q_ARG(QString, url), Q_ARG(QString, postBody));
 		if (!invoked)
 		{
 			// 线程未运行/槽未注册时静默返回 false，这里给出明确原因。
@@ -221,8 +217,7 @@ public:
 		Lease(const Lease&) = delete;
 		Lease& operator=(const Lease&) = delete;
 
-		Lease(Lease&& other) noexcept
-			: m_pool(other.m_pool), m_index(other.m_index)
+		Lease(Lease&& other) noexcept : m_pool(other.m_pool), m_index(other.m_index)
 		{
 			other.m_pool = nullptr;
 			other.m_index = 0;
@@ -254,7 +249,8 @@ public:
 		/// 提前归还（幂等）；一般不必手动调用，析构会自动归还。
 		void release()
 		{
-			if (!m_pool) return;
+			if (!m_pool)
+				return;
 			WebServicePool* const pool = m_pool;
 			const size_t index = m_index;
 			m_pool = nullptr;
@@ -265,15 +261,9 @@ public:
 	private:
 		friend class WebServicePool;
 
-		Lease(WebServicePool* pool, size_t index)
-			: m_pool(pool), m_index(index)
-		{
-		}
+		Lease(WebServicePool* pool, size_t index) : m_pool(pool), m_index(index) {}
 
-		WebService* instance() const
-		{
-			return m_pool ? m_pool->m_instances[m_index].get() : nullptr;
-		}
+		WebService* instance() const { return m_pool ? m_pool->m_instances[m_index].get() : nullptr; }
 
 		WebServicePool* m_pool = nullptr; ///< 池常驻，指针始终有效
 		size_t m_index = 0;
@@ -282,17 +272,16 @@ public:
 	/// @brief 借用实例；池内无空闲时最多等待 waitMs 毫秒。
 	/// @param waitMs 等待上限（毫秒），<=0 表示不等待、立即失败。
 	/// @return 超时返回无效 Lease（valid()==false），调用方应转为「MES 繁忙」错误。
-	static Lease acquire(int waitMs = Config::wsWaitTimeoutMs)
-	{
-		return pool().doAcquire(waitMs);
-	}
+	static Lease acquire(int waitMs = Config::wsWaitTimeoutMs) { return pool().doAcquire(waitMs); }
 
 private:
 	WebServicePool()
 	{
 		int n = Config::wsPoolSize;
-		if (n < 1) n = 1;
-		if (n > 32) n = 32;
+		if (n < 1)
+			n = 1;
+		if (n > 32)
+			n = 32;
 		m_instances.reserve(static_cast<size_t>(n));
 		for (int i = 0; i < n; ++i)
 		{

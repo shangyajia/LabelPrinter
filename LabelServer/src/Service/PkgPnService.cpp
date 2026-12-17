@@ -8,8 +8,5 @@ PkgPnServiceFac pkgPnServiceFac;
 std::vector<PkgPn> PkgPnService::getPkgPn(const std::string& pkgType)
 {
 	return fetchOrEmpty<PkgPn>(
-		[&](std::shared_ptr<dbng<mysql>> conn) {
-			return conn->query_s<PkgPn>(
-				"pkgType = ?", pkgType);
-		});
+	    [&](std::shared_ptr<dbng<mysql>> conn) { return conn->query_s<PkgPn>("pkgType = ?", pkgType); });
 }

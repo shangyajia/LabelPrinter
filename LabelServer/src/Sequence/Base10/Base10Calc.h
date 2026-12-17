@@ -6,8 +6,5 @@
 class Base10Calc : public CommonBaseCalc
 {
 public:
-	Base10Calc()
-		: CommonBaseCalc("0123456789")
-	{
-	}
+	Base10Calc() : CommonBaseCalc("0123456789") {}
 };

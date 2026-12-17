@@ -10,7 +10,7 @@
  * 手柄矩形（其中 6 个是空矩形）。现在线段由 updateContent() 维护、手柄也只在
  * 尺寸变化时重建一次。
  */
-class PrintLineItem :public PrintItem
+class PrintLineItem : public PrintItem
 {
 public:
 	explicit PrintLineItem(QGraphicsItem* parent = nullptr);
@@ -20,7 +20,7 @@ public:
 	void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget = nullptr) override;
 	QRectF boundingRect() const override;
 	void updateContent() override;
-	void setRect(const QRectF& rect) override;	// 拖拽过程中同步线段，保证实时预览
+	void setRect(const QRectF& rect) override; // 拖拽过程中同步线段，保证实时预览
 
 	/// @brief 线条本来就允许退化：0 高=水平线、0 宽=垂直线，不受最小尺寸约束
 	QSizeF minSize() const override { return QSizeF(); }

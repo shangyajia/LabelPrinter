@@ -1,10 +1,7 @@
 ﻿#include "PrintLineItem.h"
 #include <QPainter>
 
-PrintLineItem::PrintLineItem(QGraphicsItem* parent)
-	: PrintItem(ItemCate::LINE, parent)
-{
-}
+PrintLineItem::PrintLineItem(QGraphicsItem* parent) : PrintItem(ItemCate::LINE, parent) {}
 
 void PrintLineItem::_paintContent(QPainter* painter)
 {
@@ -21,15 +18,18 @@ void PrintLineItem::_syncLine()
 	const QPointF offset(_cursorSize.width() / 2, _cursorSize.height() / 2);
 
 	_cursorRects.clear();
-	_cursorRects.push_back(QRectF(rect.topLeft() - offset, _cursorSize));	// 0
-	for (int i = 1; i < 4; ++i) _cursorRects.push_back(QRectF());			// 1~3
-	_cursorRects.push_back(QRectF(rect.bottomRight() - offset, _cursorSize));// 4
-	for (int i = 5; i < 8; ++i) _cursorRects.push_back(QRectF());			// 5~7
+	_cursorRects.push_back(QRectF(rect.topLeft() - offset, _cursorSize)); // 0
+	for (int i = 1; i < 4; ++i)
+		_cursorRects.push_back(QRectF());                                     // 1~3
+	_cursorRects.push_back(QRectF(rect.bottomRight() - offset, _cursorSize)); // 4
+	for (int i = 5; i < 8; ++i)
+		_cursorRects.push_back(QRectF()); // 5~7
 }
 
 void PrintLineItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget)
 {
-	Q_UNUSED(option); Q_UNUSED(widget);
+	Q_UNUSED(option);
+	Q_UNUSED(widget);
 
 	painter->save();
 	QPen pen;
@@ -46,16 +46,15 @@ void PrintLineItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* opt
 		painter->save();
 		painter->setPen(_selectedPen);
 		painter->setBrush(_cursorBrush);
-		painter->drawRects(_cursorRects);	// 空矩形不产生输出
+		painter->drawRects(_cursorRects); // 空矩形不产生输出
 		painter->restore();
 	}
 }
 
 QRectF PrintLineItem::boundingRect() const
 {
-	return _printItemDataPtr->boundingRect.adjusted(
-		-_cursorSize.width() / 2, -_cursorSize.height() / 2,
-		_cursorSize.width() / 2, _cursorSize.height() / 2);
+	return _printItemDataPtr->boundingRect.adjusted(-_cursorSize.width() / 2, -_cursorSize.height() / 2,
+	                                                _cursorSize.width() / 2, _cursorSize.height() / 2);
 }
 
 void PrintLineItem::setRect(const QRectF& rect)
@@ -86,9 +85,10 @@ void PrintLineItem::getPixmap(QPainter& painter)
 	painter.restore();
 }
 
-void  PrintLineItem::_drawItem2Painter(QPainter& painter, double xRate, double yRate)
+void PrintLineItem::_drawItem2Painter(QPainter& painter, double xRate, double yRate)
 {
-	if (_line.isNull()) return;
+	if (_line.isNull())
+		return;
 
 	// _line 已是设计像素，直接乘 rate 换打印点，无需先除 zoom
 	const QLineF line = _line;

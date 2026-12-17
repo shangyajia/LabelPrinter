@@ -17,10 +17,11 @@ public:
 	{
 		_localVer = ver;
 		QFileInfo info(verUrl.path());
-		//解析URL文件名，以改文件名作为接收文件名
+		// 解析URL文件名，以改文件名作为接收文件名
 		_localVerFilePath = info.fileName();
 		int nRet = _download(verUrl, Utils::resourcePath(_localVerFilePath));
-		if (1 != nRet) return -1;
+		if (1 != nRet)
+			return -1;
 
 		return _checkVer() ? 1 : 0;
 	}
@@ -50,7 +51,7 @@ private:
 		connect(&httpDownload, &HttpDownload::downloadError, &eventLoop, [&]() {
 			eventLoop.quit();
 			bErr = true;
-			});
+		});
 
 		timer.start();
 		eventLoop.exec();
@@ -76,14 +77,14 @@ private:
 		_downloadFileUrl = QUrl(settings.value("/DownLoad/DownLoad").toString());
 		bool bRet = _localVer != settings.value("/Ver/ver").toString();
 		QFile file(filePath);
-		file.remove();//删除
+		file.remove(); // 删除
 		return bRet;
 	}
 
 private:
-	QString _localVer;//本地当前版本
-	QString _localVerFilePath;//下载的文件版本文件路径
-	QUrl _downloadFileUrl;//需要更新的文件url
+	QString _localVer;         // 本地当前版本
+	QString _localVerFilePath; // 下载的文件版本文件路径
+	QUrl _downloadFileUrl;     // 需要更新的文件url
 
 signals:
 	void updateFinish(bool hasNewVer);

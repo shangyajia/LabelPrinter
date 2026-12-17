@@ -2,8 +2,8 @@
 #include <string>
 #include "IDateCode.h"
 
-//datecode MES
-class MESDateCode :public IDateCode
+// datecode MES
+class MESDateCode : public IDateCode
 {
 public:
 	MESDateCode() = default;

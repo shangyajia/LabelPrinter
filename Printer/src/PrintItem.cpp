@@ -15,12 +15,9 @@
 #include <functional>
 
 PrintItem::PrintItem(ItemCate _itemCate, QGraphicsItem* parent)
-	: QAbstractGraphicsShapeItem(parent)
-	, _printItemDataPtr(new PrintItemData())
-	, _selectedPen(QPen(Qt::red, 1, Qt::PenStyle::DashLine))
-	, _cursorBrush(QBrush(QColor(0, 0, 255)))
-	, _itemStatus(ItemStatus::Drawing)
-	, _stretchDir(-1)
+    : QAbstractGraphicsShapeItem(parent), _printItemDataPtr(new PrintItemData()),
+      _selectedPen(QPen(Qt::red, 1, Qt::PenStyle::DashLine)), _cursorBrush(QBrush(QColor(0, 0, 255))),
+      _itemStatus(ItemStatus::Drawing), _stretchDir(-1)
 {
 	_printItemDataPtr->itemCate = _itemCate;
 	setFlags(QGraphicsItem::ItemIsSelectable | QGraphicsItem::ItemIsMovable | QGraphicsItem::ItemIsFocusable);
@@ -41,7 +38,8 @@ double PrintItem::_designPxPerMM()
 			ReleaseDC(nullptr, dc);
 		}
 
-		if (dpi <= 0) dpi = 96;
+		if (dpi <= 0)
+			dpi = 96;
 
 		return dpi / 25.4;
 	}();
@@ -58,10 +56,12 @@ int PrintItem::_printerDpi()
 
 int PrintItem::_baseModules(const QPixmap& base, int encodedWidth)
 {
-	if (base.isNull()) return qMax(1, encodedWidth);
+	if (base.isNull())
+		return qMax(1, encodedWidth);
 
 	// 基图固定 2 像素/模块；宽度是奇数说明口径变了，退回 encodedWidth 兜底
-	if (0 == base.width() % 2) return qMax(1, base.width() / 2);
+	if (0 == base.width() % 2)
+		return qMax(1, base.width() / 2);
 
 	return qMax(1, encodedWidth);
 }
@@ -69,7 +69,8 @@ int PrintItem::_baseModules(const QPixmap& base, int encodedWidth)
 double PrintItem::_dotsToDesignPx(double dots)
 {
 	const int dpi = _printerDpi();
-	if (dpi <= 0) return dots;
+	if (dpi <= 0)
+		return dots;
 
 	// dot → 毫米 → 设计像素
 	return dots * _designPxPerMM() * 25.4 / dpi;
@@ -96,7 +97,7 @@ QVariant PrintItem::itemChange(GraphicsItemChange change, const QVariant& value)
 		}
 		else if (!_items.contains(this))
 		{
-			_items.push_back(this);	// 追加到末尾 = 保持“先建先画”的顺序
+			_items.push_back(this); // 追加到末尾 = 保持“先建先画”的顺序
 		}
 	}
 
@@ -122,7 +123,7 @@ void PrintItem::mousePressEvent(QGraphicsSceneMouseEvent* event)
 	// 保存当前的一些信息
 	m_pressedPos = event->scenePos();
 
-	//判断 Ctrl 是否按下
+	// 判断 Ctrl 是否按下
 	if (event->modifiers() & Qt::ControlModifier)
 	{
 		this->setSelected(!this->isSelected());
@@ -135,7 +136,7 @@ void PrintItem::mousePressEvent(QGraphicsSceneMouseEvent* event)
 
 void PrintItem::mouseMoveEvent(QGraphicsSceneMouseEvent* event)
 {
-	//prepareGeometryChange();
+	// prepareGeometryChange();
 
 	if (_itemStatus != ItemStatus::Drawing)
 	{
@@ -159,21 +160,21 @@ void PrintItem::mouseMoveEvent(QGraphicsSceneMouseEvent* event)
 		{
 			QRectF rect = _printItemDataPtr->boundingRect;
 			static const std::array<std::function<void(QRectF&, qreal, qreal)>, 8> _stretchHandlers = {
-				[](QRectF& r, qreal x, qreal y) { r.setTopLeft(r.topLeft() + QPointF(x, y)); },
-				[](QRectF& r, qreal x, qreal y) { r.setTop(r.top() + y); },
-				[](QRectF& r, qreal x, qreal y) { r.setTopRight(r.topRight() + QPointF(x, y)); },
-				[](QRectF& r, qreal x, qreal y) { r.setRight(r.right() + x); },
-				[](QRectF& r, qreal x, qreal y) { r.setBottomRight(r.bottomRight() + QPointF(x, y)); },
-				[](QRectF& r, qreal x, qreal y) { r.setBottom(r.bottom() + y); },
-				[](QRectF& r, qreal x, qreal y) { r.setBottomLeft(r.bottomLeft() + QPointF(x, y)); },
-				[](QRectF& r, qreal x, qreal y) { r.setLeft(r.left() + x); },
+			    [](QRectF& r, qreal x, qreal y) { r.setTopLeft(r.topLeft() + QPointF(x, y)); },
+			    [](QRectF& r, qreal x, qreal y) { r.setTop(r.top() + y); },
+			    [](QRectF& r, qreal x, qreal y) { r.setTopRight(r.topRight() + QPointF(x, y)); },
+			    [](QRectF& r, qreal x, qreal y) { r.setRight(r.right() + x); },
+			    [](QRectF& r, qreal x, qreal y) { r.setBottomRight(r.bottomRight() + QPointF(x, y)); },
+			    [](QRectF& r, qreal x, qreal y) { r.setBottom(r.bottom() + y); },
+			    [](QRectF& r, qreal x, qreal y) { r.setBottomLeft(r.bottomLeft() + QPointF(x, y)); },
+			    [](QRectF& r, qreal x, qreal y) { r.setLeft(r.left() + x); },
 			};
 			if (_stretchDir >= 0 && _stretchDir < (int)_stretchHandlers.size())
 				_stretchHandlers[_stretchDir](rect, xInterval, yInterval);
 
 			m_pressedPos = scenePos;
 			setRect(rect);
-			//resizing();
+			// resizing();
 			_isModify = true;
 		}
 	}
@@ -188,7 +189,7 @@ void PrintItem::mouseMoveEvent(QGraphicsSceneMouseEvent* event)
 
 void PrintItem::mouseReleaseEvent(QGraphicsSceneMouseEvent* event)
 {
-	//9-18修改
+	// 9-18修改
 	if (_itemStatus == ItemStatus::Resizing)
 	{
 		resizing();
@@ -203,13 +204,9 @@ void PrintItem::mouseReleaseEvent(QGraphicsSceneMouseEvent* event)
 	this->setCursor(Qt::ArrowCursor);
 }
 
-void PrintItem::resizing()
-{
-}
+void PrintItem::resizing() {}
 
-void PrintItem::moving()
-{
-}
+void PrintItem::moving() {}
 
 void PrintItem::updateContent()
 {
@@ -226,14 +223,14 @@ void PrintItem::hoverMoveEvent(QGraphicsSceneHoverEvent* event)
 
 		_stretchDir = _mousePosInCursorRects(pt);
 		static const std::array<Qt::CursorShape, 8> _stretchCursors = {
-			Qt::SizeFDiagCursor, // 0
-			Qt::SizeVerCursor,   // 1
-			Qt::SizeBDiagCursor, // 2
-			Qt::SizeHorCursor,   // 3
-			Qt::SizeFDiagCursor, // 4
-			Qt::SizeVerCursor,   // 5
-			Qt::SizeBDiagCursor, // 6
-			Qt::SizeHorCursor,   // 7
+		    Qt::SizeFDiagCursor, // 0
+		    Qt::SizeVerCursor,   // 1
+		    Qt::SizeBDiagCursor, // 2
+		    Qt::SizeHorCursor,   // 3
+		    Qt::SizeFDiagCursor, // 4
+		    Qt::SizeVerCursor,   // 5
+		    Qt::SizeBDiagCursor, // 6
+		    Qt::SizeHorCursor,   // 7
 		};
 		if (_stretchDir >= 0 && _stretchDir < (int)_stretchCursors.size())
 			this->setCursor(_stretchCursors[_stretchDir]);
@@ -242,13 +239,13 @@ void PrintItem::hoverMoveEvent(QGraphicsSceneHoverEvent* event)
 	}
 }
 
-void  PrintItem::hoverLeaveEvent(QGraphicsSceneHoverEvent* event)
+void PrintItem::hoverLeaveEvent(QGraphicsSceneHoverEvent* event)
 {
 	_stretchDir = -1;
 	this->setCursor(Qt::ArrowCursor);
 }
 
-void  PrintItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event)
+void PrintItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event)
 {
 	emit printItemDbClickSignal(this);
 
@@ -265,7 +262,7 @@ const int PrintItem::getId() const
 	return _printItemDataPtr->id;
 }
 
-//void PrintItem::setRelationalId(int id)
+// void PrintItem::setRelationalId(int id)
 //{
 //	_printItemDataPtr->relationalId = id;
 //
@@ -276,16 +273,17 @@ const int PrintItem::getId() const
 //			setContent(item->getPrintItemData()->content);
 //		}
 //	}
-//}
+// }
 //
-//const int PrintItem::getRelationalId() const
+// const int PrintItem::getRelationalId() const
 //{
 //	return _printItemDataPtr->relationalId;
-//}
+// }
 
 void PrintItem::setContent(const QString& content)
 {
-	if (_printItemDataPtr->content == content) return;
+	if (_printItemDataPtr->content == content)
+		return;
 	_printItemDataPtr->content = content;
 
 	SubStr sub;
@@ -315,8 +313,7 @@ bool PrintItem::updateDataFrmSource(const QJsonObject& json, QString& err)
 	_printItemDataPtr->updateSubStrDataFrmSource(json, err);
 	updateBarcodeAndDisplayContent();
 
-	return _printItemDataPtr->content != oldBarcode
-		|| _printItemDataPtr->txtDisplay.content != oldDisplay;
+	return _printItemDataPtr->content != oldBarcode || _printItemDataPtr->txtDisplay.content != oldDisplay;
 }
 
 void PrintItem::updateBarcodeAndDisplayContent()
@@ -420,7 +417,7 @@ void PrintItem::setPrintItemData(PrintItemData* printItemData)
 	_keepStoredGeometry = false;
 
 	_itemStatus = ItemStatus::NUL;
-	//updateContent();
+	// updateContent();
 }
 
 PrintItemData* PrintItem::getPrintItemData()
@@ -449,7 +446,7 @@ void PrintItem::rotatePainter(QPainter* painter)
 	QPointF center = boundingRect().center(); // 获取矩形的中心点
 	painter->translate(center.x(), center.y());
 	painter->rotate(this->rotation());
-	painter->translate(-center.x(), -center.y());// 原点移回原位
+	painter->translate(-center.x(), -center.y()); // 原点移回原位
 }
 
 void PrintItem::_drawCursorRects(QPainter* painter)
@@ -461,13 +458,29 @@ void PrintItem::_drawCursorRects(QPainter* painter)
 	{
 		QPoint offset(_cursorSize.width() / 2, _cursorSize.height() / 2);
 		_cursorRects.push_back(QRectF(_printItemDataPtr->boundingRect.topLeft() - offset, _cursorSize));
-		_cursorRects.push_back(QRectF(QPoint(_printItemDataPtr->boundingRect.left() + _printItemDataPtr->boundingRect.width() / 2, _printItemDataPtr->boundingRect.top()) - offset, _cursorSize));
+		_cursorRects.push_back(
+		    QRectF(QPoint(_printItemDataPtr->boundingRect.left() + _printItemDataPtr->boundingRect.width() / 2,
+		                  _printItemDataPtr->boundingRect.top()) -
+		               offset,
+		           _cursorSize));
 		_cursorRects.push_back(QRectF(_printItemDataPtr->boundingRect.topRight() - offset, _cursorSize));
-		_cursorRects.push_back(QRectF(QPoint(_printItemDataPtr->boundingRect.right(), _printItemDataPtr->boundingRect.top() + _printItemDataPtr->boundingRect.height() / 2) - offset, _cursorSize));
+		_cursorRects.push_back(
+		    QRectF(QPoint(_printItemDataPtr->boundingRect.right(),
+		                  _printItemDataPtr->boundingRect.top() + _printItemDataPtr->boundingRect.height() / 2) -
+		               offset,
+		           _cursorSize));
 		_cursorRects.push_back(QRectF(_printItemDataPtr->boundingRect.bottomRight() - offset, _cursorSize));
-		_cursorRects.push_back(QRectF(QPoint(_printItemDataPtr->boundingRect.left() + _printItemDataPtr->boundingRect.width() / 2, _printItemDataPtr->boundingRect.bottom()) - offset, _cursorSize));
+		_cursorRects.push_back(
+		    QRectF(QPoint(_printItemDataPtr->boundingRect.left() + _printItemDataPtr->boundingRect.width() / 2,
+		                  _printItemDataPtr->boundingRect.bottom()) -
+		               offset,
+		           _cursorSize));
 		_cursorRects.push_back(QRectF(_printItemDataPtr->boundingRect.bottomLeft() - offset, _cursorSize));
-		_cursorRects.push_back(QRectF(QPoint(_printItemDataPtr->boundingRect.left(), _printItemDataPtr->boundingRect.top() + _printItemDataPtr->boundingRect.height() / 2) - offset, _cursorSize));
+		_cursorRects.push_back(
+		    QRectF(QPoint(_printItemDataPtr->boundingRect.left(),
+		                  _printItemDataPtr->boundingRect.top() + _printItemDataPtr->boundingRect.height() / 2) -
+		               offset,
+		           _cursorSize));
 	}
 
 	painter->drawRects(_cursorRects);
@@ -496,12 +509,12 @@ QRectF PrintItem::clampToMinSize(const QRectF& rect, const QSizeF& minSize)
 
 	if (ret.width() < minSize.width())
 	{
-		ret.setWidth(minSize.width());	// 左边界不动
+		ret.setWidth(minSize.width()); // 左边界不动
 	}
 
 	if (ret.height() < minSize.height())
 	{
-		ret.setHeight(minSize.height());	// 上边界不动
+		ret.setHeight(minSize.height()); // 上边界不动
 	}
 
 	return ret;
@@ -515,7 +528,8 @@ void PrintItem::setRect(const QRectF& rect)
 	prepareGeometryChange();
 	_cursorRects.clear();
 	_printItemDataPtr->boundingRect = fixedRect;
-	_rect = _printItemDataPtr->boundingRect.adjusted(-_cursorSize.width() / 2, -_cursorSize.height() / 2, _cursorSize.width() / 2, _cursorSize.height() / 2);
+	_rect = _printItemDataPtr->boundingRect.adjusted(-_cursorSize.width() / 2, -_cursorSize.height() / 2,
+	                                                 _cursorSize.width() / 2, _cursorSize.height() / 2);
 }
 
 inline void PrintItem::setRect(qreal x, qreal y, qreal w, qreal h)
@@ -537,10 +551,11 @@ QSize PrintItem::getTxtSize(const QFont& font) const
 QPixmap PrintItem::getPixmap(int width, int height)
 {
 	// 纸张尺寸异常时（模板解析失败等）会传进 0 或负值，QPixmap 会告警且后续绘画无意义
-	if (width <= 0 || height <= 0) return QPixmap();
+	if (width <= 0 || height <= 0)
+		return QPixmap();
 
 	QPixmap pixmap(width, height);
-	//pixmap.fill(Qt::transparent);
+	// pixmap.fill(Qt::transparent);
 	pixmap.fill(Qt::white);
 
 	QPainter painter(&pixmap);
@@ -579,10 +594,11 @@ QFont PrintItem::toPrintFont(const QFont& font, double yRate)
 	return ft;
 }
 
-void PrintItem::drawPrintText(QPainter& painter, const QFont& font,
-	const QRectF& rect, Qt::Alignment alignment, const QString& text)
+void PrintItem::drawPrintText(QPainter& painter, const QFont& font, const QRectF& rect, Qt::Alignment alignment,
+                              const QString& text)
 {
-	if (text.isEmpty()) return;
+	if (text.isEmpty())
+		return;
 
 	painter.setFont(font);
 	QFontMetricsF fm(font);
@@ -649,7 +665,7 @@ void PrintItem::drawItem2Painter(QPainter& painter, double xRate, double yRate)
 	}
 }
 
-const QList<PrintItem*>  PrintItem::getPrintItems()
+const QList<PrintItem*> PrintItem::getPrintItems()
 {
 	// 双保险：_items 只在入场景时登记，这里再按 scene() 过滤一次，
 	// 保证"删掉的元素不会被打印"
@@ -670,17 +686,18 @@ const QList<PrintItem*>  PrintItem::getPrintItems()
 QList<PrintItem*> PrintItem::printItemsInScene(QGraphicsScene* scene)
 {
 	QList<PrintItem*> ret;
-	if (nullptr == scene) return ret;
+	if (nullptr == scene)
+		return ret;
 
 	// AscendingOrder = 自下而上，即元素加入场景的先后顺序（与绘制顺序一致）
 	for (auto* item : scene->items(Qt::AscendingOrder))
 	{
 		auto* printItem = dynamic_cast<PrintItem*>(item);
-		if (nullptr == printItem) continue;	// 选择框等非打印元素
+		if (nullptr == printItem)
+			continue; // 选择框等非打印元素
 
 		ret.push_back(printItem);
 	}
 
 	return ret;
 }
-

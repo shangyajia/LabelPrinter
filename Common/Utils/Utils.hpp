@@ -5,7 +5,7 @@
 #include <QDir>
 #include <QDateTime>
 
-class  Utils
+class Utils
 {
 public:
 	static QString applicationDirPath(char* arg = nullptr)
@@ -31,10 +31,11 @@ public:
 		return QDateTime::currentDateTime().toString(format);
 	}
 
-	static double timeDiffSec(const QString& startTime, const QString& endTime, const QString& format = "yyyy-MM-dd hh:mm:ss")
+	static double timeDiffSec(const QString& startTime, const QString& endTime,
+	                          const QString& format = "yyyy-MM-dd hh:mm:ss")
 	{
-		QDateTime dt1 = QDateTime::fromString(startTime,format);
-		QDateTime dt2 = QDateTime::fromString(endTime,format);
+		QDateTime dt1 = QDateTime::fromString(startTime, format);
+		QDateTime dt2 = QDateTime::fromString(endTime, format);
 
 		return dt1.secsTo(dt2);
 	}

@@ -11,23 +11,23 @@
 #include <QPageSetupDialog>
 #include <memory>
 
-class PRINTERPLUGIN_EXPORT PrinterPlugin :public QObject, public IPrinter
+class PRINTERPLUGIN_EXPORT PrinterPlugin : public QObject, public IPrinter
 {
 	Q_OBJECT
-		Q_PLUGIN_METADATA(IID "com.yaj.printerplugin")
-		Q_INTERFACES(IPrinter)
+	Q_PLUGIN_METADATA(IID "com.yaj.printerplugin")
+	Q_INTERFACES(IPrinter)
 
 public:
 	PrinterPlugin();
 	~PrinterPlugin();
 
-	void  print(QImage& image) override;
+	void print(QImage& image) override;
 
 	void printerSet(QImage& image) override;
 
 	void printerPageSet() override;
 
-	void  printPreview(QImage& image) override;
+	void printPreview(QImage& image) override;
 
 	const PrinterParam& getPrinterParams() const override;
 

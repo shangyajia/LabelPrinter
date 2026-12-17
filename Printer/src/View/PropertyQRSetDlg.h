@@ -4,7 +4,7 @@
 class PropertyQRWidget;
 class PrinterPrivate;
 
-class PropertyQRSetDlg :public PropertySetDlg
+class PropertyQRSetDlg : public PropertySetDlg
 {
 public:
 	PropertyQRSetDlg(PrintItem* printItem, PrinterPrivate* pp, QWidget* parent = nullptr);

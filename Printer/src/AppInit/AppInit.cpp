@@ -1,13 +1,17 @@
 ﻿#include "AppInit.h"
 #include <QString>
 #include <QDir>
+#include <QMessageBox>
+#include <QDebug>
+#include <exception>
+#include <cstdlib>
 #include "Utils.hpp"
 #include <QSettings>
 #include <QTextCodec>
 #include "AppData/AppData.h"
 
 #include "Config/Config.h"
-#include "Service/ServiceHeader.h"
+#include "ConfigEnv.h"
 #include "Service/LabelFieldService.h"
 #include "Service/PkgTypeService.h"
 
@@ -19,33 +23,39 @@ AppInit::AppInit()
 	std::call_once(flag, [&]() {
 		createDir();
 		loadCfg();
-		initDB();		
-		initFromDB();
-		});
-}
+		try
+		{
+			Config::validate();
+		}
+		catch (const std::exception& e)
+		{
+			QMessageBox::critical(nullptr, "配置错误", QString::fromUtf8(e.what()));
+			std::exit(1);
+		}
+		if (Config::authToken.empty())
+			qWarning("WARNING: LABEL_AUTH_TOKEN 未配置且 LABEL_AUTH_REQUIRED=0，调用 LabelServer 的鉴权已关闭");
 
-void AppInit::initDB()
-{
-	ConnectionPool<dbng<mysql>>::instance().init(5, Config::dbIP.c_str(), Config::dbUser, Config::dbPwd, Config::dbName, Config::timeout, Config::port);
+		initFromDB();
+	});
 }
 
 void AppInit::initFromDB()
 {
-	AppData::instance().labelFieldZHMapper["固定"] = { 0,"固定","fixed" };
+	AppData::instance().labelFieldZHMapper["固定"] = {"固定", "fixed"};
 
 	LabelFieldService srv;
 	const auto& vec = srv.getLabelField();
 	for (const auto& f : vec)
 	{
-		AppData::instance().labelFieldZHMapper[QString::fromUtf8(f.fieldZH.c_str())] = f;
-		AppData::instance().labelFieldENMapper[QString::fromUtf8(f.fieldEN.c_str())] = f;
+		AppData::instance().labelFieldZHMapper[f.fieldZH] = f;
+		AppData::instance().labelFieldENMapper[f.fieldEN] = f;
 	}
 
 	PkgTypeService pkgSrv;
 	const auto& pkgTypes = pkgSrv.getPkgType();
 	for (const auto& t : pkgTypes)
 	{
-		AppData::instance().pkgTypeMapper[QString::fromUtf8(t.pkgTypeZH.c_str())] = QString::fromUtf8(t.pkgTypeEN.c_str());
+		AppData::instance().pkgTypeMapper[t.pkgTypeZH] = t.pkgTypeEN;
 	}
 }
 
@@ -57,7 +67,7 @@ void AppInit::createDir()
 	dir.mkpath(Utils::resourcePath("record"));
 }
 
-void  AppInit::loadCfg()
+void AppInit::loadCfg()
 {
 	QString filePath = Utils::resourcePath("cfg.ini");
 	QSettings settings(filePath, QSettings::Format::IniFormat);
@@ -67,42 +77,57 @@ void  AppInit::loadCfg()
 	for (int i = 0, length = lst.size(); i < length; i++)
 	{
 		QStringList l = lst.at(i).split(":", Qt::SkipEmptyParts);
-		if (l.size() < 3) continue;
-		AppData::instance().lineLabels.push_back({ std::string(l[0].toUtf8()),std::string(l[1].toUtf8()),std::string(l[2].toUtf8()) });
+		if (l.size() < 3)
+			continue;
+		AppData::instance().lineLabels.push_back(
+		    {std::string(l[0].toUtf8()), std::string(l[1].toUtf8()), std::string(l[2].toUtf8())});
 	}
 
 	AppData::instance().printEmptyPage = settings.value("/PRINT_EMPTY_PAGE", true).toBool();
 	AppData::instance().printSample = settings.value("/PRINT_SAMPLE", true).toBool();
 	AppData::instance().savePrintContent = settings.value("/PRINT_CONTENT", true).toBool();
 	AppData::instance().remoteDataFrm = settings.value("/REMOTE_DATA_FRM", "MES").toString();
-	 
-	QString db = settings.value("/DB_IP", "").toString();
-	if (db.isEmpty())
+
+	// 优先级：环境变量 > cfg.ini；兼容旧配置键 DB_IP，新键为 LABEL_SERVER_HOST
+	if (!ConfigEnv::exists("LABEL_SERVER_HOST") && !ConfigEnv::exists("DB_IP"))
 	{
-		Config::dbIP = "10.31.11.200";
-		settings.setValue("/DB_IP", QString(Config::dbIP.c_str()));
-	}
-	else
-	{
-		Config::dbIP = std::string(db.toUtf8());
+		QString host = settings.value("/LABEL_SERVER_HOST", "").toString().trimmed();
+		if (host.isEmpty())
+			host = settings.value("/DB_IP", "").toString().trimmed();
+		if (!host.isEmpty())
+			Config::serverHost = std::string(host.toUtf8());
 	}
 
-	if (settings.contains("/LABEL_SRV_PORT"))
+	// 鉴权 token：优先环境变量 LABEL_AUTH_TOKEN，其次 cfg.ini
+	if (!ConfigEnv::exists("LABEL_AUTH_TOKEN"))
 	{
-		Config::srvPort = settings.value("/LABEL_SRV_PORT", Config::srvPort).toInt();
-	}
-	else
-	{
-		settings.setValue("/LABEL_SRV_PORT", Config::srvPort);
+		const QString token = settings.value("/LABEL_AUTH_TOKEN", "").toString().trimmed();
+		if (!token.isEmpty())
+			Config::authToken = std::string(token.toUtf8());
 	}
 
-	if (settings.contains("/HTTP_TIMEOUT_MS"))
+	if (!ConfigEnv::exists("LABEL_SRV_PORT"))
 	{
-		Config::httpTimeoutMs = settings.value("/HTTP_TIMEOUT_MS", Config::httpTimeoutMs).toInt();
+		if (settings.contains("/LABEL_SRV_PORT"))
+		{
+			Config::srvPort = settings.value("/LABEL_SRV_PORT", Config::srvPort).toInt();
+		}
+		else
+		{
+			settings.setValue("/LABEL_SRV_PORT", Config::srvPort);
+		}
 	}
-	else
+
+	if (!ConfigEnv::exists("HTTP_TIMEOUT_MS"))
 	{
-		settings.setValue("/HTTP_TIMEOUT_MS", Config::httpTimeoutMs);
+		if (settings.contains("/HTTP_TIMEOUT_MS"))
+		{
+			Config::httpTimeoutMs = settings.value("/HTTP_TIMEOUT_MS", Config::httpTimeoutMs).toInt();
+		}
+		else
+		{
+			settings.setValue("/HTTP_TIMEOUT_MS", Config::httpTimeoutMs);
+		}
 	}
 }
 

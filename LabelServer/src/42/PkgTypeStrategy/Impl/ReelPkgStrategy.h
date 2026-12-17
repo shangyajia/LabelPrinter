@@ -1,6 +1,5 @@
 #pragma once
 
-#include <algorithm>
 #include "../IPkgTypeStrategy.h"
 
 /// 卷盘：Pn 以 ZPK-3 开头且单位为 PCS。

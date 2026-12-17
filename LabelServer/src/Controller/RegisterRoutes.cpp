@@ -4,6 +4,11 @@
 #include "Controller/OpenWoListController.hpp"
 #include "Controller/OpenWoPOController.hpp"
 #include "Controller/WoDetailController.hpp"
+#include "Controller/LabelPwdController.hpp"
+#include "Controller/LabelFieldController.hpp"
+#include "Controller/PkgTypeController.hpp"
+#include "Controller/LabelPrintRecordController.hpp"
+#include "Controller/LabelFmtController.hpp"
 
 void registerHttpRoutes()
 {
@@ -13,9 +18,19 @@ void registerHttpRoutes()
 	static OpenWoListController openWoList;
 	static OpenWoPOController openWoPO;
 	static WoDetailController woDetail;
+	static LabelPwdController labelPwdController;
+	static LabelFieldController labelFieldController;
+	static PkgTypeController pkgTypeController;
+	static LabelPrintRecordController labelPrintRecordController;
+	static LabelFmtController labelFmtController;
 
 	(void)labelGen;
 	(void)openWoList;
 	(void)openWoPO;
 	(void)woDetail;
+	(void)labelPwdController;
+	(void)labelFieldController;
+	(void)pkgTypeController;
+	(void)labelPrintRecordController;
+	(void)labelFmtController;
 }

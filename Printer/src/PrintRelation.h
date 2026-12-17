@@ -29,11 +29,11 @@ class DepGraph
 public:
 	struct Edge
 	{
-		int to;    // 引用方（下游）在 _item 中的下标
-		int sub;   // 值要写入引用方的第几条子串
+		int to;  // 引用方（下游）在 _item 中的下标
+		int sub; // 值要写入引用方的第几条子串
 	};
 
-	static constexpr int kMaxRounds = 32;   // 兜底：正常模板 1~3 轮收敛
+	static constexpr int kMaxRounds = 32; // 兜底：正常模板 1~3 轮收敛
 
 public:
 	void build();
@@ -44,11 +44,11 @@ public:
 	bool isEmpty() const { return _item.isEmpty(); }
 
 private:
-	QVector<PrintItem*>       _item;      // 下标 -> 项目
-	QVector<QVector<Edge>>    _out;       // 源下标 -> 下游边
-	QHash<int, int>           _index;     // id -> 下标
-	QVector<int>              _seeds;     // 本轮起点（内容已变）
-	QVector<char>             _seedMark;  // 种子去重
+	QVector<PrintItem*> _item;   // 下标 -> 项目
+	QVector<QVector<Edge>> _out; // 源下标 -> 下游边
+	QHash<int, int> _index;      // id -> 下标
+	QVector<int> _seeds;         // 本轮起点（内容已变）
+	QVector<char> _seedMark;     // 种子去重
 };
 
 inline void DepGraph::build()
@@ -77,13 +77,16 @@ inline void DepGraph::build()
 		{
 			const int src = data->subStr.at(s).relationalId;
 
-			if (src <= 0)                     continue;   // 未关联
-			if (src == data->id)              continue;   // 自引用
+			if (src <= 0)
+				continue; // 未关联
+			if (src == data->id)
+				continue; // 自引用
 
 			const auto it = _index.constFind(src);
-			if (it == _index.constEnd())      continue;   // 悬空引用：模板里已无此 id
+			if (it == _index.constEnd())
+				continue; // 悬空引用：模板里已无此 id
 
-			_out[it.value()].push_back({ i, s });
+			_out[it.value()].push_back({i, s});
 		}
 	}
 }
@@ -119,7 +122,7 @@ inline void DepGraph::propagate()
 
 	QVector<int> cur = _seeds;
 	QVector<int> next;
-	QVector<int> stamp(_item.size(), -1);   // 同一层里一个项目只入队一次
+	QVector<int> stamp(_item.size(), -1); // 同一层里一个项目只入队一次
 
 	for (int round = 0; !cur.isEmpty() && round < kMaxRounds; ++round)
 	{
@@ -134,20 +137,22 @@ inline void DepGraph::propagate()
 			{
 				PrintItem* dst = _item.at(e.to);
 				PrintItemData* dstData = dst ? dst->getPrintItemData() : nullptr;
-				if (nullptr == dstData)                continue;
-				if (e.sub < 0 || e.sub >= dstData->subStr.size()) continue;	// 边与数据不同步时别越界
+				if (nullptr == dstData)
+					continue;
+				if (e.sub < 0 || e.sub >= dstData->subStr.size())
+					continue; // 边与数据不同步时别越界
 
 				SubStr& sub = dstData->subStr[e.sub];
 
 				if (sub.content == val)
-					continue;                  // 值没变：剪枝，环也在这里收敛
+					continue; // 值没变：剪枝，环也在这里收敛
 
 				sub.content = val;
 
 				const QString before = dst->getContent();
 				dst->updateBarcodeAndDisplayContent();
 				if (dst->getContent() == before)
-					continue;                  // 聚合结果没变，下游不必动
+					continue; // 聚合结果没变，下游不必动
 
 				if (stamp.at(e.to) == round)
 					continue;

@@ -19,10 +19,9 @@ public:
 	/// 实现内部只使用该连接读写，不得自行 begin/commit/rollback。
 	virtual QJsonArray genLabel(GenLabelData& genLabelData, std::string& error) = 0;
 
-	//获取工单包装方式
+	// 获取工单包装方式
 	virtual QStringList getWoPackageTypes(std::vector<PackageType>& PackageTypes) = 0;
 };
-
 
 class LabelGenFac
 {

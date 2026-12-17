@@ -28,10 +28,12 @@ public:
 	static void saveLog(const QString& msg, Level level = Level::INFO)
 	{
 #ifndef LOG_INFO
-		if (level == Level::INFO) return;
+		if (level == Level::INFO)
+			return;
 #endif
 #ifndef LOG_ERR
-		if (level == Level::ERR) return;
+		if (level == Level::ERR)
+			return;
 #endif
 		const QString logFileName = logDir() + "/log.txt";
 
@@ -48,8 +50,8 @@ public:
 		if (!file.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text))
 			return;
 
-		const QString line = "[" + QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss")
-			+ (level == Level::ERR ? " Error" : " INFO") + "]: " + msg;
+		const QString line = "[" + QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss") +
+		                     (level == Level::ERR ? " Error" : " INFO") + "]: " + msg;
 
 		// 显式 UTF-8（QTextStream 默认 GBK 会改写中文）；Text 模式自动把 \n 转 \r\n，故只写 \n。
 		QTextStream ts(&file);
@@ -66,12 +68,14 @@ public:
 
 		std::lock_guard locker(_mutex);
 		QFile fileOld(logFileName);
-		if (!fileOld.open(QIODevice::ReadOnly | QIODevice::Text)) return;
+		if (!fileOld.open(QIODevice::ReadOnly | QIODevice::Text))
+			return;
 
 		const QString fileNewPath = logFileName + ".new";
 		QFile::remove(fileNewPath); // 清掉上次中断留下的残留
 		QFile fileNew(fileNewPath);
-		if (!fileNew.open(QIODevice::WriteOnly | QIODevice::Text)) return;
+		if (!fileNew.open(QIODevice::WriteOnly | QIODevice::Text))
+			return;
 
 		QTextStream streamOld(&fileOld);
 		QTextStream streamNew(&fileNew);
@@ -92,8 +96,7 @@ public:
 			}
 
 			// 连时间一起解析，避免只按日期(00:00:00)比较时误删保留期当天的记录
-			const QDateTime dt = QDateTime::fromString(lst.at(0) + " " + lst.at(1),
-				"yyyy-MM-dd HH:mm:ss");
+			const QDateTime dt = QDateTime::fromString(lst.at(0) + " " + lst.at(1), "yyyy-MM-dd HH:mm:ss");
 			const QString level = lst.at(2);
 			if (level == "Error" || !dt.isValid() || dt >= cutoff)
 				streamNew << line << "\n";

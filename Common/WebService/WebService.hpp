@@ -11,29 +11,25 @@
 
 #pragma execution_character_set("utf-8")
 
-class WebService :public QObject
+class WebService : public QObject
 {
 	Q_OBJECT
 
 public:
-	WebService()
-	{
-	}
-	~WebService()
-	{
-	}
+	WebService() {}
+	~WebService() {}
 
 	bool request(const QString& url, const QString& body, const QString& input, QString& responseMsg)
 	{
 		bool ret = false;
-		//std::string strJson;
-		//iguana::to_json(pojo,strJson);
+		// std::string strJson;
+		// iguana::to_json(pojo,strJson);
 
 		QString postBody = body.arg(input);
 
 		QByteArray postData = postBody.toUtf8();
 
-		//Log::saveLog("WS Request:\n" + QString::fromStdString(strJson), Log::Level::ERR);
+		// Log::saveLog("WS Request:\n" + QString::fromStdString(strJson), Log::Level::ERR);
 
 		QTimer timer;
 		timer.setInterval(10000);

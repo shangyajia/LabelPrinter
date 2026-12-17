@@ -14,8 +14,7 @@ class CommonBaseCalc : public IBaseCalc
 {
 public:
 	/// @param digits 字符表，长度即基数（10 / 36 / ...）
-	explicit CommonBaseCalc(std::string digits)
-		: _digits(std::move(digits))
+	explicit CommonBaseCalc(std::string digits) : _digits(std::move(digits))
 	{
 		// 预建 O(1) 查表：逐字符 -> 数值，大小写不敏感
 		_digitTable.fill(-1);
@@ -62,10 +61,7 @@ public:
 
 protected:
 	/// 字符 -> 数值；非法返回 -1。预建查表 O(1)。
-	int _digitValue(char c) const
-	{
-		return _digitTable[static_cast<unsigned char>(c)];
-	}
+	int _digitValue(char c) const { return _digitTable[static_cast<unsigned char>(c)]; }
 
 	std::string _digits;
 	std::array<int, 256> _digitTable;

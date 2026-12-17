@@ -1,6 +1,5 @@
 ﻿#pragma once
-#include "ServiceHeader.h"
-
+#include <vector>
 #include "Struct/PkgType.h"
 
 class PkgTypeService

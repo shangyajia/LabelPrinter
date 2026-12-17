@@ -12,13 +12,13 @@
 #include "PrinterDevice.h"
 #include "PrintTextItem.h"
 
-#include "Struct/MESTrx.h"
-
 #include <QUndoStack>
 
-enum class Direction { H, V };
-
-
+enum class Direction
+{
+	H,
+	V
+};
 
 class IRemotePrint;
 class QPainter;
@@ -36,7 +36,7 @@ struct ItemRect
  * 持有场景、打印方向、撤销栈等核心状态。
  * 所有修改操作设置 _isModify = true，触发关闭时的保存提示。
  */
-class PrinterPrivate :public QObject
+class PrinterPrivate : public QObject
 {
 	Q_OBJECT
 
@@ -109,19 +109,19 @@ public:
 
 	void printRemote();
 
-	//打印标签不更新数据
+	// 打印标签不更新数据
 	bool print();
 
-	//补打标签 返回ErrorMsg
+	// 补打标签 返回ErrorMsg
 	QString printById(int id);
 
-	//批量补打标签 返回ErrorMsg
+	// 批量补打标签 返回ErrorMsg
 	QString printByTrxGuid(const QString& trxGuid);
 
-	//打印标签，并更新数据 返回ErrorMsg
-	//QString printCreate(const QString& CustomerId, const QString& PackageType, bool isCombinedBox);
+	// 打印标签，并更新数据 返回ErrorMsg
+	// QString printCreate(const QString& CustomerId, const QString& PackageType, bool isCombinedBox);
 
-	//打印结束标签
+	// 打印结束标签
 	void printEndLabel(const QString& lineID, const QString& pkgType, const QString& woID);
 
 	QVector<QRectF> selectedRects() const;
@@ -137,7 +137,8 @@ public:
 	void alignBottom();
 	void hDistribute();
 	void vDistribute();
-	void distribute(std::function<void(QVector<ItemRect>&)> fnSort, std::function<void(QRectF& currRect, const QRectF& prevRect)> fnPos);
+	void distribute(std::function<void(QVector<ItemRect>&)> fnSort,
+	                std::function<void(QRectF& currRect, const QRectF& prevRect)> fnPos);
 
 	void rectPos(std::function<void(QRectF& rect)> func);
 	void setLeftPos(double pos);
@@ -153,10 +154,8 @@ public:
 	bool isModify() const;
 
 	bool getCustPolByWo(const QString& woId, QString& customId, QString& pol);
-	
 
 private:
-	
 	QString _printByRecord(const QString& strJson);
 
 	/// @brief 用一条记录刷新元素内容并传播依赖；数据为空返回 false（err 已填）
@@ -166,22 +165,22 @@ private:
 	bool _applyPrintPageSize();
 
 	/// @brief 把当前场景画到 painter 上（坐标换算集中在这里）
-	void _drawCurrentPage(QPainter& painter);	
+	void _drawCurrentPage(QPainter& painter);
 
 public:
 	PaperSize _paperSize;
 
-	//打印方向
+	// 打印方向
 	QPrinter::Orientation _orientation = QPrinter::Portrait;
 
 	QGraphicsScene* _scene;
-	QGraphicsView* _fullView; //观察整个Scene
+	QGraphicsView* _fullView; // 观察整个Scene
 
 	PrintItem* _currentPrintItem;
 
 	QString _appDir;
 	ItemCate _state;
-	double _fXRatio = 0.0, _fYRatio = 0.0;	// 构造里才赋值，先给 0 防未初始化
+	double _fXRatio = 0.0, _fYRatio = 0.0; // 构造里才赋值，先给 0 防未初始化
 
 	PrinterDevice _printerDevice;
 
@@ -198,5 +197,4 @@ public:
 	bool _isModify = false;
 
 	std::unique_ptr<IRemotePrint> _remotePrintPtr = nullptr;
-
 };

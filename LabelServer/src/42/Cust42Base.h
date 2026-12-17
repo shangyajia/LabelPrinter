@@ -33,10 +33,11 @@ public:
 	QStringList getWoPackageTypes(std::vector<PackageType>& PackageTypes) override;
 
 private:
-	bool oddLot(GenLabelData& genLabelData,int curPkgQty, int printPkgQty,int lessThanQty,const std::string& printPkgType, OddLotQty& result);
+	bool oddLot(GenLabelData& genLabelData, int curPkgQty, int printPkgQty, int lessThanQty,
+	            const std::string& printPkgType, OddLotQty& result);
 
-	//获取包装数量
-	std::vector<int> _printPkgQty(GenLabelData& genLabelData,std::string& error);
+	// 获取包装数量
+	std::vector<int> _printPkgQty(GenLabelData& genLabelData, std::string& error);
 
 	// 写回流水号（真空包装等未更新时直接返回 true）
 	bool _writeBackSn(GenLabelData& genLabelData, std::string& error);

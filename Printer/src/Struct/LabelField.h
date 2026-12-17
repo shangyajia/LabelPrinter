@@ -1,16 +1,8 @@
 ﻿#pragma once
-#include <string>
-#include "Service/ServiceHeader.h"
+#include <QString>
 
 struct LabelField
 {
-	int64_t id = 0;
-	std::string fieldZH;
-	std::string fieldEN;
+	QString fieldZH;
+	QString fieldEN;
 };
-
-REFLECTION_WITH_NAME(LabelField, "label_field",
-	id,
-	fieldZH,
-	fieldEN
-)

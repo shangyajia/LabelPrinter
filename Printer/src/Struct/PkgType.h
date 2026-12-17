@@ -1,14 +1,8 @@
 ﻿#pragma once
-#include <string>
-#include "Service/ServiceHeader.h"
+#include <QString>
 
 struct PkgType
 {
-	std::string pkgTypeZH;
-	std::string pkgTypeEN;
+	QString pkgTypeZH;
+	QString pkgTypeEN;
 };
-
-REFLECTION_WITH_NAME(PkgType, "label_package_type",
-	pkgTypeZH,
-	pkgTypeEN
-)

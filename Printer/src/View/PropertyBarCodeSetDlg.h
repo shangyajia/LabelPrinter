@@ -3,7 +3,7 @@
 
 class PropertyBarCodeWidget;
 
-class PropertyBarCodeSetDlg :public PropertySetDlg
+class PropertyBarCodeSetDlg : public PropertySetDlg
 {
 public:
 	PropertyBarCodeSetDlg(PrintItem* printItem, QWidget* parent = nullptr);

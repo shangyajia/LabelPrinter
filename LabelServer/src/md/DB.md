@@ -2,7 +2,7 @@
 
 ## 一、Database
 
-SERVICE: `10.31.11.200`
+SERVICE: 通过环境变量 `DB_IP` 配置
 DATABASE: `label`
 MySQL: `5.5.61`
 字符集: `utf8`

@@ -11,26 +11,44 @@
 
 namespace
 {
-	// 服务端地址跟随 cfg.ini 的 DB_IP，避免出现"数据库连新机、接口还打老机"
-	QString baseUrl()
-	{
-		return QString("http://%1:%2").arg(QString::fromUtf8(Config::dbIP.c_str())).arg(Config::srvPort);
-	}
-
-	// 服务端全站鉴权(LABEL_AUTH_TOKEN)，GET/POST 均需携带；token 从 Config.h 读取（已 gitignore）
-	static QByteArray kAuthToken()
-	{
-		return QByteArray("Bearer ") + QByteArray(Config::authToken);
-	}
-}
-
-HttpService::HttpService(QObject* parent)
-	:QObject(parent)
+// LabelServer 地址：环境变量 LABEL_SERVER_HOST（兼容 DB_IP）> cfg.ini
+// 兼容 host、host:port、带 http(s):// 前缀或误带尾部空白/斜杠的写法，避免拼出非法请求头
+QString baseUrl()
 {
+	QString host = QString::fromUtf8(Config::serverHost.c_str()).trimmed();
+	if (host.startsWith("http://", Qt::CaseInsensitive))
+		host.remove(0, 7);
+	else if (host.startsWith("https://", Qt::CaseInsensitive))
+		host.remove(0, 8);
+	while (host.endsWith('/'))
+		host.chop(1);
 
+	int port = Config::srvPort;
+	const int colon = host.lastIndexOf(':');
+	if (colon > 0 && host.indexOf(':') == colon)
+	{
+		bool ok = false;
+		const int parsedPort = host.mid(colon + 1).toInt(&ok);
+		if (ok && parsedPort > 0 && parsedPort <= 65535)
+		{
+			port = parsedPort;
+			host = host.left(colon);
+		}
+	}
+	return QString("http://%1:%2").arg(host).arg(port);
 }
 
-QByteArray HttpService::genLabel(const QString& userId,const QString& woId, const QString& packageType, int batchQty, const QString& prodDate, const QString& inputPn, QString& err)
+// 服务端全站鉴权(LABEL_AUTH_TOKEN)，GET/POST 均需携带；token 从 Config.h 读取（已 gitignore）
+static QByteArray kAuthToken()
+{
+	return QByteArray("Bearer ") + QByteArray::fromStdString(Config::authToken);
+}
+} // namespace
+
+HttpService::HttpService(QObject* parent) : QObject(parent) {}
+
+QByteArray HttpService::genLabel(const QString& userId, const QString& woId, const QString& packageType, int batchQty,
+                                 const QString& prodDate, QString& err)
 {
 	QUrl url(baseUrl() + "/genLabel");
 	QUrlQuery query;
@@ -39,7 +57,6 @@ QByteArray HttpService::genLabel(const QString& userId,const QString& woId, cons
 	query.addQueryItem("PackageType", packageType);
 	query.addQueryItem("BatchQty", QString::number(batchQty));
 	query.addQueryItem("ProdDate", prodDate);
-	query.addQueryItem("InputPn", inputPn);
 
 	// 参数放 POST body（form-urlencoded），工单号等敏感信息不再出现在 URL 中
 	return _doPost(url, query.toString(QUrl::FullyEncoded).toUtf8(), err);
@@ -54,7 +71,6 @@ QByteArray HttpService::getOpenWoPO(const QString& oriLineId, QString& err)
 	return _doGet(url, err);
 }
 
-
 QByteArray HttpService::genOPenWoList(const QString& oriLineId, const QString& customerPo, QString& err)
 {
 	QUrl url(baseUrl() + "/openWoList");
@@ -64,6 +80,151 @@ QByteArray HttpService::genOPenWoList(const QString& oriLineId, const QString& c
 	url.setQuery(query);
 
 	return _doGet(url, err);
+}
+
+QByteArray HttpService::getUserPermission(const QString& userId, const QString& pwd, QString& err)
+{
+	QUrl url(baseUrl() + "/userPwd");
+	QUrlQuery query;
+	query.addQueryItem("userId", userId);
+	query.addQueryItem("pwd", pwd);
+
+	// 账号密码放 POST body（form-urlencoded），避免 URL/请求头中出现特殊字符导致解析失败，也避免密码进入访问日志
+	return _doPost(url, query.toString(QUrl::FullyEncoded).toUtf8(), err);
+}
+
+QByteArray HttpService::getLabelField(QString& err)
+{
+	QUrl url(baseUrl() + "/labelField");
+	return _doGet(url, err);
+}
+
+QByteArray HttpService::getPkgType(QString& err)
+{
+	QUrl url(baseUrl() + "/pkgType");
+	return _doGet(url, err);
+}
+
+QByteArray HttpService::getAllCustomerPOL(QString& err)
+{
+	QUrl url(baseUrl() + "/labelFmtCustomerPOL");
+	return _doGet(url, err);
+}
+
+QByteArray HttpService::getLabelFmt(const QString& customerCode, const QString& pol, const QString& labelType,
+                                    QString& err)
+{
+	QUrl url(baseUrl() + "/labelFmt");
+	QUrlQuery query;
+	query.addQueryItem("customerCode", customerCode);
+	query.addQueryItem("pol", pol);
+	query.addQueryItem("labelType", labelType);
+	url.setQuery(query);
+
+	return _doGet(url, err);
+}
+
+bool HttpService::saveLabelFmt(const LabelFmt& fmt, QString& err)
+{
+	QUrl url(baseUrl() + "/insLabelFmt");
+	QUrlQuery query;
+	query.addQueryItem("customerCode", fmt.customerCode);
+	query.addQueryItem("pol", fmt.pol);
+	query.addQueryItem("labelType", fmt.labelType);
+	query.addQueryItem("fmt", fmt.fmt);
+	query.addQueryItem("lastModifyUser", fmt.lastModifyUser);
+	query.addQueryItem("lastModifyTime", fmt.lastModifyTime);
+
+	// 参数放 POST body（form-urlencoded），工单号等敏感信息不再出现在 URL 中
+	const QByteArray byteArr = _doPost(url, query.toString(QUrl::FullyEncoded).toUtf8(), err);
+	if (byteArr.isEmpty())
+		return false;
+
+	QJsonParseError parseErr;
+	const QJsonDocument doc = QJsonDocument::fromJson(byteArr, &parseErr);
+	if (QJsonParseError::NoError != parseErr.error || !doc.isObject())
+	{
+		if (err.isEmpty())
+			err = QString("服务端返回内容无法解析：%1").arg(parseErr.errorString());
+		return false;
+	}
+
+	const QJsonObject obj = doc.object();
+	const int type = obj.value("type").toInt(-1);
+	if (0 != type)
+	{
+		const QString msg = obj.value("message").toString();
+		err = msg.isEmpty() ? QString("服务端返回失败（type=%1）").arg(type) : msg;
+		return false;
+	}
+	return true;
+}
+
+QByteArray HttpService::getPrintRecord(const QString& woId, QString& err)
+{
+	QUrl url(baseUrl() + "/labelPrintRecordByWoId");
+	QUrlQuery query;
+	query.addQueryItem("woId", woId);
+	url.setQuery(query);
+
+	return _doGet(url, err);
+}
+
+QByteArray HttpService::getPrintRecordById(int id, QString& err)
+{
+	QUrl url(baseUrl() + "/labelPrintRecordById");
+	QUrlQuery query;
+	query.addQueryItem("id", QString::number(id));
+	url.setQuery(query);
+
+	return _doGet(url, err);
+}
+
+QByteArray HttpService::getPrintRecordByTrxGuid(const QString& trxGuid, QString& err)
+{
+	QUrl url(baseUrl() + "/getPrintRecordByTrxGuid");
+	QUrlQuery query;
+	query.addQueryItem("trxGuid", trxGuid);
+	url.setQuery(query);
+
+	return _doGet(url, err);
+}
+
+bool HttpService::savePrintRecord(const LabelPrintRecord& record, QString& err)
+{
+	QUrl url(baseUrl() + "/insPrintRecord");
+	QUrlQuery query;
+	query.addQueryItem("customerCode", record.customerCode);
+	query.addQueryItem("label", record.label);
+	query.addQueryItem("labelType", record.labelType);
+	query.addQueryItem("lineId", record.lineId);
+	query.addQueryItem("pol", record.pol);
+	query.addQueryItem("trxGuid", record.trxGuid);
+	query.addQueryItem("woID", record.woID);
+
+	// 参数放 POST body（form-urlencoded），工单号等敏感信息不再出现在 URL 中
+	const QByteArray byteArr = _doPost(url, query.toString(QUrl::FullyEncoded).toUtf8(), err);
+	if (byteArr.isEmpty())
+		return false;
+
+	QJsonParseError parseErr;
+	const QJsonDocument doc = QJsonDocument::fromJson(byteArr, &parseErr);
+	if (QJsonParseError::NoError != parseErr.error || !doc.isObject())
+	{
+		if (err.isEmpty())
+			err = QString("服务端返回内容无法解析：%1").arg(parseErr.errorString());
+		return false;
+	}
+
+	const QJsonObject obj = doc.object();
+	const int type = obj.value("type").toInt(-1);
+	if (0 != type)
+	{
+		const QString msg = obj.value("message").toString();
+		err = msg.isEmpty() ? QString("服务端返回失败（type=%1）").arg(type) : msg;
+		return false;
+	}
+	return true;
 }
 
 QByteArray HttpService::_doGet(const QUrl& url, QString& error)
@@ -125,4 +286,3 @@ QByteArray HttpService::_execRequest(QNetworkAccessManager& manager, QNetworkRep
 
 	return byteArray;
 }
-

@@ -136,12 +136,6 @@
     <ClCompile Include="src\View\Printer.cpp">
       <Filter>View</Filter>
     </ClCompile>
-    <ClCompile Include="src\Service\MESTrxService.cpp">
-      <Filter>Service</Filter>
-    </ClCompile>
-    <ClCompile Include="src\Service\PESCreateLabelService.cpp">
-      <Filter>Service</Filter>
-    </ClCompile>
     <ClCompile Include="src\AppInit\AppInit.cpp">
       <Filter>AppInit</Filter>
     </ClCompile>
@@ -252,16 +246,10 @@
     <ClInclude Include="src\Service\LabelService.h">
       <Filter>Service</Filter>
     </ClInclude>
-    <ClInclude Include="src\Service\ServiceHeader.h">
-      <Filter>Service</Filter>
-    </ClInclude>
     <ClInclude Include="src\Service\PkgTypeService.h">
       <Filter>Service</Filter>
     </ClInclude>
     <ClInclude Include="src\Struct\PkgType.h">
-      <Filter>Struct</Filter>
-    </ClInclude>
-    <ClInclude Include="src\Struct\WebservicePOJO.h">
       <Filter>Struct</Filter>
     </ClInclude>
     <ClInclude Include="src\Config\Config.h">
@@ -276,17 +264,8 @@
     <ClInclude Include="src\View\PropertyQRSetDlg.h">
       <Filter>View</Filter>
     </ClInclude>
-    <ClInclude Include="src\Struct\MESTrx.h">
-      <Filter>Struct</Filter>
-    </ClInclude>
-    <ClInclude Include="src\Service\MESTrxService.h">
-      <Filter>Service</Filter>
-    </ClInclude>
     <ClInclude Include="src\Struct\PESCreateLabel.h">
       <Filter>Struct</Filter>
-    </ClInclude>
-    <ClInclude Include="src\Service\PESCreateLabelService.h">
-      <Filter>Service</Filter>
     </ClInclude>
     <ClInclude Include="src\AppInit\AppInit.h">
       <Filter>AppInit</Filter>

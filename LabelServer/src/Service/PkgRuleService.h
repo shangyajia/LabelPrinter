@@ -6,16 +6,11 @@
 class PkgRuleService
 {
 public:
-    std::vector<PkgRule> getPkgRule(const std::string& custId);
-	
-
+	std::vector<PkgRule> getPkgRule(const std::string& custId);
 };
 
 class PkgRuleServiceFac
 {
 public:
-	PkgRuleServiceFac()
-	{
-		IocContainer::RegisterSimple<PkgRuleService>();
-	}
+	PkgRuleServiceFac() { IocContainer::RegisterSimple<PkgRuleService>(); }
 };

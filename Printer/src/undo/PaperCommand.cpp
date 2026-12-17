@@ -3,10 +3,7 @@
 #include "../View/Printer.h"
 
 PaperCommand::PaperCommand(Printer* printer, const QSizeF& oldSize, const QSizeF& newSize, QUndoCommand* parent)
-	:QUndoCommand(parent)
-	, _printer(printer)
-	, _oldSize(oldSize)
-	, _newSize(newSize)
+    : QUndoCommand(parent), _printer(printer), _oldSize(oldSize), _newSize(newSize)
 {
 }
 

@@ -6,9 +6,7 @@
 #include <QScreen>
 
 PrintImageItem::PrintImageItem(ItemCate cate, QGraphicsItem* parent)
-	: PrintItem(cate, parent)
-	, _bPaintTxt(false)
-	, _textHeight(0)
+    : PrintItem(cate, parent), _bPaintTxt(false), _textHeight(0)
 {
 }
 
@@ -52,7 +50,8 @@ void PrintImageItem::_paintContent(QPainter* painter)
 
 void PrintImageItem::_paint(QPainter* painter)
 {
-	if (_displayPixmap.isNull()) return;
+	if (_displayPixmap.isNull())
+		return;
 
 	const QRectF full = _printItemDataPtr->boundingRect;
 
@@ -63,8 +62,7 @@ void PrintImageItem::_paint(QPainter* painter)
 	if (_hasOwnText())
 	{
 		painter->setFont(_printItemDataPtr->txtDisplay.font);
-		painter->drawText(textRect, _printItemDataPtr->txtDisplay.alignment,
-			_printItemDataPtr->txtDisplay.content);
+		painter->drawText(textRect, _printItemDataPtr->txtDisplay.alignment, _printItemDataPtr->txtDisplay.content);
 	}
 
 	painter->drawPixmap(contentRect, _displayPixmap, QRectF(_displayPixmap.rect()));
@@ -74,9 +72,8 @@ QRectF PrintImageItem::boundingRect() const
 {
 	// 直接由数据算，不依赖 _rect 是否已同步：加载模板时 setPrintItemData 只改数据、
 	// 不调 setRect，用 _rect 会拿到空矩形导致元素不可见
-	return _printItemDataPtr->boundingRect.adjusted(
-		-_cursorSize.width() / 2, -_cursorSize.height() / 2,
-		_cursorSize.width() / 2, _cursorSize.height() / 2);
+	return _printItemDataPtr->boundingRect.adjusted(-_cursorSize.width() / 2, -_cursorSize.height() / 2,
+	                                                _cursorSize.width() / 2, _cursorSize.height() / 2);
 }
 
 void PrintImageItem::updateContent()
@@ -106,8 +103,8 @@ void PrintImageItem::updateContent()
 	{
 		QRectF rect = _printItemDataPtr->boundingRect;
 		rect.setWidth(display.width());
-		rect.setBottom(rect.top() + display.height()
-			+ (_bPaintTxt && _printItemDataPtr->txtDisplay.txtPos != TextPos::NUL ? _textHeight : 0));
+		rect.setBottom(rect.top() + display.height() +
+		               (_bPaintTxt && _printItemDataPtr->txtDisplay.txtPos != TextPos::NUL ? _textHeight : 0));
 
 		setRect(rect);
 	}
@@ -124,7 +121,10 @@ void PrintImageItem::updateContent()
 
 QPixmap PrintImageItem::printPixmap(double rectW, double rectH, double xRate, double yRate)
 {
-	Q_UNUSED(rectW); Q_UNUSED(rectH); Q_UNUSED(xRate); Q_UNUSED(yRate);
+	Q_UNUSED(rectW);
+	Q_UNUSED(rectH);
+	Q_UNUSED(xRate);
+	Q_UNUSED(yRate);
 	return _displayPixmap;
 }
 
@@ -152,9 +152,10 @@ void PrintImageItem::getPixmap(QPainter& painter)
 	painter.restore();
 }
 
-void  PrintImageItem::_drawItem2Painter(QPainter& painter, double xRate, double yRate)
+void PrintImageItem::_drawItem2Painter(QPainter& painter, double xRate, double yRate)
 {
-	if (_displayPixmap.isNull()) return;
+	if (_displayPixmap.isNull())
+		return;
 
 	// boundingRect 已是设计像素，直接乘 rate 换打印点，无需先除 zoom
 	const QRectF full = _printItemDataPtr->boundingRect;
@@ -170,9 +171,9 @@ void  PrintImageItem::_drawItem2Painter(QPainter& painter, double xRate, double 
 	{
 		painter.setFont(toPrintFont(_printItemDataPtr->txtDisplay.font, yRate));
 		drawPrintText(painter, toPrintFont(_printItemDataPtr->txtDisplay.font, yRate),
-			QRectF(textRect.left() * xRate, textRect.top() * yRate,
-				textRect.width() * xRate, textRect.height() * yRate),
-			_printItemDataPtr->txtDisplay.alignment, _printItemDataPtr->txtDisplay.content);
+		              QRectF(textRect.left() * xRate, textRect.top() * yRate, textRect.width() * xRate,
+		                     textRect.height() * yRate),
+		              _printItemDataPtr->txtDisplay.alignment, _printItemDataPtr->txtDisplay.content);
 	}
 
 	// 打印位图由 printPixmap 决定尺寸（条码/QR 是整数倍模块），按原尺寸放置。

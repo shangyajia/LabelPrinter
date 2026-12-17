@@ -12,23 +12,21 @@
 
 #pragma execution_character_set("utf-8")
 
-EdgecorePrint::EdgecorePrint(PrinterPrivate* pp)
-	:IRemotePrint(pp)
-{
-}
+EdgecorePrint::EdgecorePrint(PrinterPrivate* pp) : IRemotePrint(pp) {}
 
 void EdgecorePrint::print()
 {
-	Property_t udePn{ "UDE成品料號","" };
-	Property_t sn{ "开始流水号","" };
-	Property_t printCnt{ "打印数量","1" };
+	Property_t udePn{"UDE成品料號", ""};
+	Property_t sn{"开始流水号", ""};
+	Property_t printCnt{"打印数量", "1"};
 
-	std::vector<Property_t*> props{ &udePn ,&sn,&printCnt };	
+	std::vector<Property_t*> props{&udePn, &sn, &printCnt};
 
-	ComDlg dlg(props,AppData::instance().mainWidget);
+	ComDlg dlg(props, AppData::instance().mainWidget);
 	dlg.exec();
 
-	if (udePn.val.isEmpty()) return;
+	if (udePn.val.isEmpty())
+		return;
 
 	if (12 != sn.val.length())
 	{
@@ -90,11 +88,10 @@ QString EdgecorePrint::_printRemote(const QString& udePn, const QString& startSN
 	if (proc.exitStatus() != QProcess::NormalExit || 0 != proc.exitCode())
 	{
 		QString errStr = QString::fromLocal8Bit(stderrBytes).trimmed();
-		if (errStr.isEmpty()) errStr = QString::fromLocal8Bit(stdoutBytes).trimmed();
+		if (errStr.isEmpty())
+			errStr = QString::fromLocal8Bit(stdoutBytes).trimmed();
 
-		return errStr.isEmpty()
-			? QString("EdgeCore.exe 执行失败（退出码 %1）").arg(proc.exitCode())
-			: errStr;
+		return errStr.isEmpty() ? QString("EdgeCore.exe 执行失败（退出码 %1）").arg(proc.exitCode()) : errStr;
 	}
 
 	QString JsonStr = QString::fromLocal8Bit(stdoutBytes);
@@ -169,9 +166,5 @@ QString EdgecorePrint::_printRemote(const QString& udePn, const QString& startSN
 		}
 	}
 
-	
-
 	return "";
 }
-
-

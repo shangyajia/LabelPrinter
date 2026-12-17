@@ -8,14 +8,11 @@
 #include "SqlUtil.h"
 #include "Struct/SerialNoUpdatePerBatch.h"
 
-
-
 class SerialNoUpdatePerBatchService
 {
 public:
-
-	template<typename C>
-	std::vector<SerialNoUpdatePerBatch>  getSerialNo(const C& c, const std::string& custId, const std::string& woId)
+	template <typename C>
+	std::vector<SerialNoUpdatePerBatch> getSerialNo(const C& c, const std::string& custId, const std::string& woId)
 	{
 		// 等值命中唯一行，FOR UPDATE 行锁随外层事务持有到 COMMIT；首批无行返回空，由 insertSerialNo 建行。
 		std::string sql = "customerCode = ? AND woId = ? FOR UPDATE";
@@ -25,15 +22,12 @@ public:
 
 	/// 写回批次流水号：行存在 UPDATE，首批无行 INSERT。
 	/// WHERE 值先过 isPlainIdentifier 校验（同 SerialNoService），杜绝注入。
-	template<typename C>
-	bool insertSerialNo(const C& c, const SerialNoUpdatePerBatch& sn)
+	template <typename C> bool insertSerialNo(const C& c, const SerialNoUpdatePerBatch& sn)
 	{
-		if (!sqlutil::isPlainIdentifier(sn.customerCode)
-			|| !sqlutil::isPlainIdentifier(sn.woId))
+		if (!sqlutil::isPlainIdentifier(sn.customerCode) || !sqlutil::isPlainIdentifier(sn.woId))
 			throw std::runtime_error("insertSerialNo(batch): 非法标识字符, customerCode=" + sn.customerCode);
 
-		const std::string where = "customerCode = '" + sn.customerCode + "'"
-			+ " AND woId = '" + sn.woId + "'";
+		const std::string where = "customerCode = '" + sn.customerCode + "'" + " AND woId = '" + sn.woId + "'";
 
 		if (c->template update_s<&SerialNoUpdatePerBatch::sn, &SerialNoUpdatePerBatch::pkgType>(sn, where) > 0)
 		{
@@ -48,8 +42,5 @@ public:
 class SerialNoUpdatePerBatchServiceFac
 {
 public:
-	SerialNoUpdatePerBatchServiceFac()
-	{
-		IocContainer::RegisterSimple<SerialNoUpdatePerBatchService>();
-	}
+	SerialNoUpdatePerBatchServiceFac() { IocContainer::RegisterSimple<SerialNoUpdatePerBatchService>(); }
 };

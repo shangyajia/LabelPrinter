@@ -1,42 +1,19 @@
 ﻿#pragma once
-#include <string>
-#include "Service/ServiceHeader.h"
+#include <QString>
 
 struct LabelPrintRecord
 {
-	std::string lineId;
-	std::string woID;
-	std::string customerCode;
-	std::string pol;
-	std::string labelType;
-	std::string label;
-	std::string trxGuid;
+	QString lineId;
+	QString woID;
+	QString customerCode;
+	QString pol;
+	QString labelType;
+	QString label;
+	QString trxGuid;
 };
 
-REFLECTION_WITH_NAME(LabelPrintRecord, "label_print_record",
-	lineId,
-	woID,
-	customerCode,
-	pol,
-	labelType,
-	label,
-	trxGuid
-)
-
-struct LabelPrintRecord_t :public LabelPrintRecord
+struct LabelPrintRecord_t : public LabelPrintRecord
 {
 	int64_t id = 0;
-	std::string recordTime;
+	QString recordTime;
 };
-
-REFLECTION_WITH_NAME(LabelPrintRecord_t, "label_print_record",
-	id,
-	recordTime,
-	lineId,
-	woID,
-	customerCode,
-	pol,
-	labelType,
-	label,
-	trxGuid
-)

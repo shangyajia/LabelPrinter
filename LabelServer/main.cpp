@@ -3,6 +3,7 @@
 #include <iostream>
 #include <exception>
 #include "AppData/AppData.h"
+#include "Config/WSConfig.h"
 #include "Controller/RegisterRoutes.h"
 #include "Log.hpp"
 
@@ -25,19 +26,23 @@ static void logFatal(const std::string& msg)
 	}
 }
 
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
 	try
 	{
-		const char* VERSION = "1.0.6";
+		const char* VERSION = "1.0.7";
 
 		// Qt 同步网络请求(QEventLoop/QTimer/QNetworkAccessManager)依赖 QCoreApplication
 		QCoreApplication app(argc, argv);
 
-		//初始化DB
-		connection_pool<dbng<mysql>>::instance().init(AppData::maxThreadNum(),
-			Config::dbIP.c_str(), Config::dbUser.c_str(), Config::dbPwd.c_str(),
-			Config::dbName.c_str(), Config::timeout, Config::port);
+		// 启动校验：缺少必需配置（数据库凭据 / 鉴权 token / MES 地址）直接拒绝启动
+		Config::validate();
+		WSConfig::validate();
+
+		// 初始化DB
+		connection_pool<dbng<mysql>>::instance().init(AppData::maxThreadNum(), Config::dbIP.c_str(),
+		                                              Config::dbUser.c_str(), Config::dbPwd.c_str(),
+		                                              Config::dbName.c_str(), Config::timeout, Config::port);
 
 		std::cout << "App version " << VERSION << std::endl;
 		std::cout << "Serve start on " << Config::SERVER_PORT << std::endl;
@@ -50,15 +55,21 @@ int main(int argc, char *argv[])
 
 		Log::clearLog(7); // 按保留期清理历史日志，保留所有 Error
 		Log::saveLog(QString("LabelServer start on port %1, threads=%2, wsPool=%3, wsWaitMs=%4, metrics=%5, gzip=%6")
-			.arg(Config::SERVER_PORT).arg(AppData::maxThreadNum())
-			.arg(Config::wsPoolSize).arg(Config::wsWaitTimeoutMs)
-			.arg(Config::enableMetrics ? "on" : "off")
-			.arg(QString::fromStdString(Config::gzipMode)),
-			Log::Level::INFO);
+		                 .arg(Config::SERVER_PORT)
+		                 .arg(AppData::maxThreadNum())
+		                 .arg(Config::wsPoolSize)
+		                 .arg(Config::wsWaitTimeoutMs)
+		                 .arg(Config::enableMetrics ? "on" : "off")
+		                 .arg(QString::fromStdString(Config::gzipMode)),
+		             Log::Level::INFO);
 
-		if (Config::enableMetrics && !Config::authToken.empty())
-			Log::saveLog("WARNING: /metrics is enabled but NOT protected by LABEL_AUTH_TOKEN; restrict it at the network layer",
-				Log::Level::ERR);
+		if (Config::authToken.empty())
+			Log::saveLog("WARNING: LABEL_AUTH_TOKEN 未配置且 LABEL_AUTH_REQUIRED=0，全站鉴权已关闭", Log::Level::ERR);
+
+		if (Config::enableMetrics)
+			Log::saveLog(
+			    "WARNING: /metrics is enabled but NOT protected by LABEL_AUTH_TOKEN; restrict it at the network layer",
+			    Log::Level::ERR);
 
 		AppData::server().sync_start();
 

@@ -12,14 +12,10 @@ public:
 
 private:
 	bool _getMESWoInfo(const QByteArray& byteArr, MESWoInfo& mesWoInfo, std::string& err);
-
 };
 
 class WoDetailServiceFac
 {
 public:
-	WoDetailServiceFac()
-	{
-		IocContainer::RegisterSimple<WoDetailService>();
-	}
+	WoDetailServiceFac() { IocContainer::RegisterSimple<WoDetailService>(); }
 };

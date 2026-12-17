@@ -11,8 +11,5 @@ public:
 class CustomerGroupServiceFac
 {
 public:
-	CustomerGroupServiceFac()
-	{
-		IocContainer::RegisterSimple<CustomerGroupService>();
-	}
+	CustomerGroupServiceFac() { IocContainer::RegisterSimple<CustomerGroupService>(); }
 };

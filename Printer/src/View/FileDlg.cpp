@@ -7,8 +7,7 @@
 
 #pragma execution_character_set("utf-8")
 
-FileDlg::FileDlg(bool isSave, QWidget* parent)
-	: QDialog(parent)
+FileDlg::FileDlg(bool isSave, QWidget* parent) : QDialog(parent)
 {
 	ui.setupUi(this);
 
@@ -19,16 +18,17 @@ FileDlg::FileDlg(bool isSave, QWidget* parent)
 	setWindowTitle(isSave ? "保存" : "打开");
 
 	connect(ui.comboBox_customer, &QComboBox::currentTextChanged, this, [=](const QString& text) {
-		if (isSave) return;
+		if (isSave)
+			return;
 
 		ui.comboBox_pol->clear();
-		
+
 		if (_customerPolMap.contains(text))
 		{
 			QStringList lst;
 			for (const auto& l : _customerPolMap[text])
 			{
-				QString pol = QString::fromUtf8(l.pol.c_str());
+				QString pol = l.pol;
 				if (!lst.contains(pol))
 				{
 					lst << pol;
@@ -36,7 +36,7 @@ FileDlg::FileDlg(bool isSave, QWidget* parent)
 			}
 			ui.comboBox_pol->addItems(lst);
 		}
-		});
+	});
 
 	ui.comboBox_labelType->addItems(AppData::instance().pkgTypeMapper.keys());
 	if (isSave)
@@ -52,7 +52,7 @@ FileDlg::FileDlg(bool isSave, QWidget* parent)
 		QString customerCode;
 		for (const auto& l : ret)
 		{
-			customerCode = QString::fromUtf8(l.customerCode.c_str());
+			customerCode = l.customerCode;
 			if (_customerPolMap.contains(customerCode))
 			{
 				_customerPolMap[customerCode].push_back(l);
@@ -79,9 +79,7 @@ FileDlg::FileDlg(bool isSave, QWidget* parent)
 	}
 }
 
-FileDlg::~FileDlg()
-{
-}
+FileDlg::~FileDlg() {}
 
 void FileDlg::on_btn_ok_clicked()
 {

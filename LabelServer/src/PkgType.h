@@ -25,24 +25,21 @@ enum class PkgType
 
 namespace detail
 {
-	/// 枚举 -> 英文串 -> 中文名 的唯一映射表，避免三处并行映射漏改。
-	struct PkgTypeInfo
-	{
-		PkgType type;
-		const char* en;
-		const char* zh;
-	};
+/// 枚举 -> 英文串 -> 中文名 的唯一映射表，避免三处并行映射漏改。
+struct PkgTypeInfo
+{
+	PkgType type;
+	const char* en;
+	const char* zh;
+};
 
-	inline constexpr PkgTypeInfo kPkgTypeInfos[] = {
-		{ PkgType::LargeBox,	"LargeBox",		"大箱" },
-		{ PkgType::SmallBox,	"SmallBox",		"小箱" },
-		{ PkgType::Reel,		"Reel",			"卷盘" },
-		{ PkgType::Tray,		"Tray",			"硬Tray" },
-		{ PkgType::SoftTray,	"SoftTray",		"软Tray" },
-		{ PkgType::VacuumPack,	"VacuumPack",	"真空包装" },
-		{ PkgType::PEBag,		"PEBag",		"防水袋" },
-	};
-}
+inline constexpr PkgTypeInfo kPkgTypeInfos[] = {
+    {PkgType::LargeBox, "LargeBox", "大箱"},   {PkgType::SmallBox, "SmallBox", "小箱"},
+    {PkgType::Reel, "Reel", "卷盘"},           {PkgType::Tray, "Tray", "硬Tray"},
+    {PkgType::SoftTray, "SoftTray", "软Tray"}, {PkgType::VacuumPack, "VacuumPack", "真空包装"},
+    {PkgType::PEBag, "PEBag", "防水袋"},
+};
+} // namespace detail
 
 inline const char* toStr(PkgType pkg)
 {

@@ -21,7 +21,8 @@ public:
 				pkgZPK2 = pkg;
 		}
 
-		if (pkgZPK1.isEmpty()) return;
+		if (pkgZPK1.isEmpty())
+			return;
 
 		PackageType tray = pkgZPK1;
 		if (!pkgZPK2.isEmpty())

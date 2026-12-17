@@ -122,6 +122,10 @@
     <ClCompile Include="src\Sequence\SnGen\SnGen.cpp" />
     <ClCompile Include="src\Service\CustomerGroupService.cpp" />
     <ClCompile Include="src\Service\GeneratedLabelService.cpp" />
+    <ClCompile Include="src\Service\LabelFieldService.cpp" />
+    <ClCompile Include="src\Service\LabelFmtService.cpp" />
+    <ClCompile Include="src\Service\LabelPrintRecordService.cpp" />
+    <ClCompile Include="src\Service\LabelPwdService.cpp" />
     <ClCompile Include="src\Service\LotBaseService.cpp" />
     <ClCompile Include="src\Service\LotNoService.cpp" />
     <ClCompile Include="src\Service\LotUpdateRuleService.cpp" />
@@ -133,6 +137,7 @@
     <ClCompile Include="src\Service\OpenWoListService.cpp" />
     <ClCompile Include="src\Service\OpenWoPOService.cpp" />
     <ClCompile Include="src\Service\PkgPnService.cpp" />
+    <ClCompile Include="src\Service\PkgTypeService.cpp" />
     <ClCompile Include="src\Service\PrintedQtyRecService.cpp" />
     <ClCompile Include="src\Service\SerialNoService.cpp" />
     <ClCompile Include="src\Service\SerialNoUpdatePerBatchService.cpp" />
@@ -151,7 +156,6 @@
     <ClCompile Include="src\Strategy\Sn\ISn.cpp" />
     <ClCompile Include="src\Strategy\Sn\SupplierCodeYY3602.cpp" />
     <ClCompile Include="src\Strategy\UdePn\MESUdePn.cpp" />
-    <ClCompile Include="src\Strategy\UdePn\UdePn.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\42\Cust42Const.h" />
@@ -170,9 +174,14 @@
     <ClInclude Include="src\Config\WSConfig.h" />
     <ClInclude Include="src\Const.h" />
     <ClInclude Include="src\Controller\Controller.hpp" />
+    <ClInclude Include="src\Controller\LabelFieldController.hpp" />
+    <ClInclude Include="src\Controller\LabelFmtController.hpp" />
     <ClInclude Include="src\Controller\LabelGenController.hpp" />
+    <ClInclude Include="src\Controller\LabelPrintRecordController.hpp" />
+    <ClInclude Include="src\Controller\LabelPwdController.hpp" />
     <ClInclude Include="src\Controller\OpenWoListController.hpp" />
     <ClInclude Include="src\Controller\OpenWoPOController.hpp" />
+    <ClInclude Include="src\Controller\PkgTypeController.hpp" />
     <ClInclude Include="src\Controller\WoDetailController.hpp" />
     <ClInclude Include="src\Controller\ResponseTemplate.h" />
     <ClInclude Include="src\Controller\RegisterRoutes.h" />
@@ -195,6 +204,10 @@
     <ClInclude Include="src\Service\CustomerGroupService.h" />
     <ClInclude Include="src\Service\DbUtil.h" />
     <ClInclude Include="src\Service\GeneratedLabelService.h" />
+    <ClInclude Include="src\Service\LabelFieldService.h" />
+    <ClInclude Include="src\Service\LabelFmtService.h" />
+    <ClInclude Include="src\Service\LabelPrintRecordService.h" />
+    <ClInclude Include="src\Service\LabelPwdService.h" />
     <ClInclude Include="src\Service\LotBaseService.h" />
     <ClInclude Include="src\Service\LotNoService.h" />
     <ClInclude Include="src\Service\LotUpdateRuleService.h" />
@@ -206,6 +219,7 @@
     <ClInclude Include="src\Service\OpenWoListService.h" />
     <ClInclude Include="src\Service\OpenWoPOService.h" />
     <ClInclude Include="src\Service\PkgPnService.h" />
+    <ClInclude Include="src\Service\PkgTypeService.h" />
     <ClInclude Include="src\Service\PrintedQtyRecService.h" />
     <ClInclude Include="src\Service\SerialNoService.h" />
     <ClInclude Include="src\Service\SqlUtil.h" />
@@ -243,9 +257,12 @@
     <ClInclude Include="src\Strategy\StrategyBundle.h" />
     <ClInclude Include="src\Strategy\UdePn\IUdePn.h" />
     <ClInclude Include="src\Strategy\UdePn\MESUdePn.h" />
-    <ClInclude Include="src\Strategy\UdePn\UdePn.h" />
     <ClInclude Include="src\Struct\GeneratedLabel.h" />
     <ClInclude Include="src\Struct\GenLabelData.h" />
+    <ClInclude Include="src\Struct\LabelField.h" />
+    <ClInclude Include="src\Struct\LabelFmt.h" />
+    <ClInclude Include="src\Struct\LabelPrintRecord.h" />
+    <ClInclude Include="src\Struct\LabelPwd.h" />
     <ClInclude Include="src\Struct\LabelVar.h" />
     <ClInclude Include="src\Struct\LotBase.h" />
     <ClInclude Include="src\Struct\LotNo.h" />
@@ -255,6 +272,7 @@
     <ClInclude Include="src\Struct\OpenWoInfo.h" />
     <ClInclude Include="src\Struct\PkgPn.h" />
     <ClInclude Include="src\Struct\PkgRule.h" />
+    <ClInclude Include="src\Struct\PkgType.h" />
     <ClInclude Include="src\Struct\PrintedQtyRec.h" />
     <ClInclude Include="src\Struct\ResponseData.h" />
     <ClInclude Include="src\Struct\SerialNo.h" />

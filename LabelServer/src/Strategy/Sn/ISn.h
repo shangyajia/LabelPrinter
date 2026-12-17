@@ -21,6 +21,6 @@ protected:
 	/// 初始化失败时抛 std::runtime_error，由 genLabel 的统一 catch 接住。
 	static void ensureSnGen(GenLabelData* pGenData);
 
-	//加在客户代码
+	// 加在客户代码
 	static void ensureSupplier(GenLabelData* pGenData);
 };

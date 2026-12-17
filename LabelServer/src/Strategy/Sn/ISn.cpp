@@ -12,9 +12,8 @@ void ISn::ensureSnGen(GenLabelData* pGenData)
 		return;
 
 	pGenData->snGenPtr = std::make_unique<SnGen>();
-	if (!pGenData->snGenPtr->init(pGenData->conn, pGenData->custCode(),
-								  pGenData->packageType.pkgType, pGenData->UdePn,
-								  pGenData->prodDate, pGenData->snRule))
+	if (!pGenData->snGenPtr->init(pGenData->conn, pGenData->custCode(), pGenData->packageType.pkgType, pGenData->UdePn,
+	                              pGenData->prodDate, pGenData->snRule))
 		throw std::runtime_error(pGenData->snGenPtr->getLastErr());
 	pGenData->sn = pGenData->snGenPtr->getSequence();
 }

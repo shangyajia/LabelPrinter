@@ -8,11 +8,8 @@ struct LotBase
 {
 	int base = 0;
 	int lotLength = 0;
-
 };
 
-REFLECTION_WITH_NAME(LotBase, "lot_base",
-	base,
-	lotLength
+REFLECTION_WITH_NAME(LotBase, "lot_base", base, lotLength
 
 )

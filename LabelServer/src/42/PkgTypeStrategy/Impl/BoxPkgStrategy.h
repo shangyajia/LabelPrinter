@@ -1,8 +1,8 @@
 #pragma once
 
-#include <algorithm>
-#include "Log.hpp"
 #include "../IPkgTypeStrategy.h"
+#include "Log.hpp"
+#include <algorithm>
 
 /// 大小箱：Pn 以 ZPK-6 开头，按数量降序，前两个分别为大箱/小箱。
 class BoxPkgStrategy : public IPkgTypeStrategy
@@ -14,14 +14,15 @@ public:
 
 		// 按数量降序；数量相同时保持 MES 返回顺序，大小箱分配确定
 		std::stable_sort(boxes.begin(), boxes.end(),
-			[](const PackageType& a, const PackageType& b) { return a.Qty > b.Qty; });
+		                 [](const PackageType& a, const PackageType& b) { return a.Qty > b.Qty; });
 
 		// MES 返回 3 个以上 ZPK-6 属数据异常，仅前两个生效
 		if (boxes.size() > 2)
 		{
 			Log::saveLog(QString("%1 工单解析出 %2 个 ZPK-6 包装，仅前两个生效（大小箱）")
-				.arg(QString::fromStdString(ctx.customerId))
-				.arg(boxes.size()), Log::Level::ERR);
+			                 .arg(QString::fromStdString(ctx.customerId))
+			                 .arg(boxes.size()),
+			             Log::Level::ERR);
 			boxes.resize(2);
 		}
 

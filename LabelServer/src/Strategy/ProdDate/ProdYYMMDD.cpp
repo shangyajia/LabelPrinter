@@ -8,7 +8,8 @@
 std::string ProdYYMMDD::gen(GenLabelData* pGenData)
 {
 	ensureGenLabelData(pGenData);
-	if (pGenData->prodDate.empty()) return "";
+	if (pGenData->prodDate.empty())
+		return "";
 
 	return Utils::formatDate(pGenData->prodDate, "yyMMdd");
 }

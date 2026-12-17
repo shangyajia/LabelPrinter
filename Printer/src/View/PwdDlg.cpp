@@ -2,8 +2,7 @@
 #include "Service/LabelPwdService.h"
 #include "AppData/AppData.h"
 
-PwdDlg::PwdDlg(QWidget* parent)
-	: QDialog(parent)
+PwdDlg::PwdDlg(QWidget* parent) : QDialog(parent)
 {
 	ui.setupUi(this);
 
@@ -11,21 +10,16 @@ PwdDlg::PwdDlg(QWidget* parent)
 	_init();
 }
 
-PwdDlg::~PwdDlg()
-{
-}
+PwdDlg::~PwdDlg() {}
 
 void PwdDlg::_init()
 {
 	// 第三个参数必须是 this：不带 context 的 connect 在对话框销毁后仍会回调，
 	// lambda 里的 this 已经析构
-	connect(ui.lineEdit_userID, &QLineEdit::textChanged, this, [this](const QString&) {
-		ui.label_status->setText("");
-		});
+	connect(ui.lineEdit_userID, &QLineEdit::textChanged, this,
+	        [this](const QString&) { ui.label_status->setText(""); });
 
-	connect(ui.lineEdit_pwd, &QLineEdit::textChanged, this, [this](const QString&) {
-		ui.label_status->setText("");
-		});
+	connect(ui.lineEdit_pwd, &QLineEdit::textChanged, this, [this](const QString&) { ui.label_status->setText(""); });
 }
 
 void PwdDlg::on_btn_ok_clicked()
@@ -40,7 +34,14 @@ void PwdDlg::on_btn_ok_clicked()
 	}
 
 	LabelPwdService srv;
-	const auto& ret = srv.getUserPermission(std::string(userID.toUtf8()), std::string(pwd.toUtf8()));
+	QString err;
+	const auto& ret = srv.getUserPermission(userID, pwd, &err);
+	if (ret.permission == -1 && !err.isEmpty())
+	{
+		// 连接失败/服务端异常与密码错误区分开，避免误报"账号或密码错误"并消耗重试次数
+		ui.label_status->setText(QString("无法连接服务器：%1").arg(err));
+		return;
+	}
 	if (ret.permission == -1)
 	{
 		// 客户端只做基础限次，真正的口令校验/锁定应在服务端完成
@@ -51,8 +52,7 @@ void PwdDlg::on_btn_ok_clicked()
 			return;
 		}
 
-		ui.label_status->setText(QString("账号或密码错误!（第 %1/%2 次）")
-			.arg(_failedCount).arg(kMaxFailedCount));
+		ui.label_status->setText(QString("账号或密码错误!（第 %1/%2 次）").arg(_failedCount).arg(kMaxFailedCount));
 		return;
 	}
 

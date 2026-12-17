@@ -2,7 +2,7 @@
 
 #include "PrintImageItem.h"
 
-class PrintQRItem :public PrintImageItem
+class PrintQRItem : public PrintImageItem
 {
 public:
 	PrintQRItem(QGraphicsItem* parent = nullptr);

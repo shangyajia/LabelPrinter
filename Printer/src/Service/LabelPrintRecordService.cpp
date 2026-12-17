@@ -1,39 +1,67 @@
 ﻿#include "LabelPrintRecordService.h"
+#include "HttpService.h"
 
 #pragma execution_character_set("utf-8")
 
-bool LabelPrintRecordService::insPrintRecord(const LabelPrintRecord& trx)
+bool LabelPrintRecordService::insPrintRecord(const LabelPrintRecord& record)
 {
-	ConnectionGuard<dbng<mysql>> guard;
-	auto conn = guard.getConnection();
-	if (nullptr == conn) return false;
-
-	return conn->insert(trx) > 0;
+	QString err;
+	HttpService http;
+	return http.savePrintRecord(record, err);
 }
 
-std::vector<LabelPrintRecord_t> LabelPrintRecordService::getPrintRecord(const std::string& woId)
+std::vector<LabelPrintRecord_t> LabelPrintRecordService::getPrintRecord(const QString& woId)
 {
-	ConnectionGuard<dbng<mysql>> guard;
-	auto conn = guard.getConnection();
-	if (nullptr == conn) return std::vector<LabelPrintRecord_t>();
-	return conn->query_s<LabelPrintRecord_t>("where woID = ? order by recordTime desc", woId);
+	QString err;
+	HttpService http;
+	QByteArray byteArr = http.getPrintRecord(woId, err);
+	return _fillRecord(byteArr, err);
 }
 
-LabelPrintRecord_t LabelPrintRecordService::getPrintRecordId(int  id)
+LabelPrintRecord_t LabelPrintRecordService::getPrintRecordId(int id)
 {
-	ConnectionGuard<dbng<mysql>> guard;
-	auto conn = guard.getConnection();
-	if (nullptr == conn) return LabelPrintRecord_t();
-	const auto& ret = conn->query_s<LabelPrintRecord_t>("id = ?", id);
-	if (ret.empty()) return LabelPrintRecord_t();
-	return ret.front();
+
+	QString err;
+	HttpService http;
+	QByteArray byteArr = http.getPrintRecordById(id, err);
+	const auto& vec = _fillRecord(byteArr, err);
+	if (vec.empty())
+		return LabelPrintRecord_t();
+
+	return vec.front();
 }
 
-
-std::vector<LabelPrintRecord_t> LabelPrintRecordService::getPrintRecordByTrxGuid(const std::string& trxGuid)
+std::vector<LabelPrintRecord_t> LabelPrintRecordService::getPrintRecordByTrxGuid(const QString& trxGuid)
 {
-	ConnectionGuard<dbng<mysql>> guard;
-	auto conn = guard.getConnection();
-	if (nullptr == conn) return std::vector<LabelPrintRecord_t>();
-	return conn->query_s<LabelPrintRecord_t>("where trxGuid = ? order by recordTime,id", trxGuid);
+	QString err;
+	HttpService http;
+	QByteArray byteArr = http.getPrintRecordByTrxGuid(trxGuid, err);
+	return _fillRecord(byteArr, err);
+}
+
+std::vector<LabelPrintRecord_t> LabelPrintRecordService::_fillRecord(const QByteArray& byteArr, QString& err)
+{
+
+	std::vector<LabelPrintRecord_t> result;
+	if (byteArr.isEmpty())
+		return result;
+
+	const QJsonArray jsonArr = HttpServiceHelper::parse(byteArr, err);
+
+	for (const QJsonValue& value : jsonArr)
+	{
+		const QJsonObject obj = value.toObject();
+		LabelPrintRecord_t record;
+		record.customerCode = obj.value("customerCode").toString();
+		record.label = obj.value("label").toString();
+		record.labelType = obj.value("labelType").toString();
+		record.lineId = obj.value("lineId").toString();
+		record.pol = obj.value("pol").toString();
+		record.recordTime = obj.value("recordTime").toString();
+		record.trxGuid = obj.value("trxGuid").toString();
+		record.woID = obj.value("woID").toString();
+		record.id = obj.value("id").toInt();
+		result.push_back(record);
+	}
+	return result;
 }

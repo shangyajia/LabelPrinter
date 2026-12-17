@@ -3,7 +3,7 @@
 #include <QLineEdit>
 #include <QTimer>
 
-class DebouncerLineEdit :public QLineEdit
+class DebouncerLineEdit : public QLineEdit
 {
 	Q_OBJECT
 public:

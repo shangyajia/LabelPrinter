@@ -9,16 +9,11 @@
 
 #pragma execution_character_set("utf-8")
 
-PrintLogModel::PrintLogModel(QObject* parent)
-	: QAbstractItemModel(parent)
-{
-}
+PrintLogModel::PrintLogModel(QObject* parent) : QAbstractItemModel(parent) {}
 
-PrintLogModel::~PrintLogModel()
-{
-}
+PrintLogModel::~PrintLogModel() {}
 
-//设置标题
+// 设置标题
 void PrintLogModel::setHeaderList(const QStringList& lst)
 {
 	// 列数会随查询字段变化：必须先清空，否则每次查询都往后面追加一遍，
@@ -29,14 +24,14 @@ void PrintLogModel::setHeaderList(const QStringList& lst)
 	endResetModel();
 }
 
-void PrintLogModel::setData(const QJsonArray& jsonArr) //设置数据
+void PrintLogModel::setData(const QJsonArray& jsonArr) // 设置数据
 {
 	beginResetModel();
 	_data = jsonArr;
 	endResetModel();
 }
 
-Qt::ItemFlags  PrintLogModel::flags(const QModelIndex& index) const
+Qt::ItemFlags PrintLogModel::flags(const QModelIndex& index) const
 {
 	return QAbstractItemModel::flags(index) & ~Qt::ItemIsEditable;
 }
@@ -106,7 +101,7 @@ QVariant PrintLogModel::headerData(int section, Qt::Orientation orientation, int
 			QString header = headerList.at(section);
 			if (AppData::instance().labelFieldENMapper.contains(header))
 			{
-				return QString::fromUtf8(AppData::instance().labelFieldENMapper[header].fieldZH.c_str());
+				return AppData::instance().labelFieldENMapper[header].fieldZH;
 			}
 			return header;
 		}
@@ -116,31 +111,36 @@ QVariant PrintLogModel::headerData(int section, Qt::Orientation orientation, int
 
 QString PrintLogModel::getTrxGuid(int row)
 {
-	if (row < 0 || row >= _data.size()) return {};
+	if (row < 0 || row >= _data.size())
+		return {};
 	return _data.at(row).toObject().value("TrxGuid").toString();
 }
 
 QString PrintLogModel::getId(int row)
 {
-	if (row < 0 || row >= _data.size()) return {};
+	if (row < 0 || row >= _data.size())
+		return {};
 	return _data.at(row).toObject().value("Id").toString();
 }
 
 QString PrintLogModel::getCustomerId(int row)
 {
-	if (row < 0 || row >= _data.size()) return {};
+	if (row < 0 || row >= _data.size())
+		return {};
 	return _data.at(row).toObject().value("CustomerId").toString();
 }
 
 QString PrintLogModel::getPol(int row)
 {
-	if (row < 0 || row >= _data.size()) return {};
+	if (row < 0 || row >= _data.size())
+		return {};
 	return _data.at(row).toObject().value("ShipTo").toString();
 }
 
 QString PrintLogModel::getPkgType(int row)
 {
-	if (row < 0 || row >= _data.size()) return {};
+	if (row < 0 || row >= _data.size())
+		return {};
 	return _data.at(row).toObject().value("PackageType").toString();
 }
 

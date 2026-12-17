@@ -1,11 +1,8 @@
 ﻿#include "PropertyBarCodeWidget.h"
 
-PropertyBarCodeWidget::PropertyBarCodeWidget(QWidget* parent)
-	: QWidget(parent)
+PropertyBarCodeWidget::PropertyBarCodeWidget(QWidget* parent) : QWidget(parent)
 {
 	ui.setupUi(this);
 }
 
-PropertyBarCodeWidget::~PropertyBarCodeWidget()
-{
-}
+PropertyBarCodeWidget::~PropertyBarCodeWidget() {}

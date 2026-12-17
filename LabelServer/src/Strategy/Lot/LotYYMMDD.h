@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "LotDateBase.h"
 
-//2位年 2位月 2位天
+// 2位年 2位月 2位天
 class LotYYMMDD : public LotDateBase
 {
 public:

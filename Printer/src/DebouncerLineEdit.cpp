@@ -1,14 +1,13 @@
 ﻿#include "DebouncerLineEdit.h"
 
-DebouncerLineEdit::DebouncerLineEdit(QWidget* parent)
-	: QLineEdit(parent)
+DebouncerLineEdit::DebouncerLineEdit(QWidget* parent) : QLineEdit(parent)
 {
 	connect(this, &QLineEdit::textChanged, this, &DebouncerLineEdit::onTextChanged);
 
 	connect(&_timer, &QTimer::timeout, this, [this]() {
 		_timer.stop();
 		emit txtChanged(_text);
-		});
+	});
 
 	_timer.setInterval(500);
 }

@@ -5,7 +5,6 @@
 /// 全局兜底行标识：udePn/pkgType 为 "ALL" 时表示该客户走全局兜底模式。
 inline constexpr std::string_view ALL = "ALL";
 
-
 /// snRule=SELF 时每张标签从 1 开始，不读库。与 GenLabelData::snRule 注释一致。
 inline constexpr const char* SEQ_INIT_SELF = "SELF";
 

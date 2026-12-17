@@ -25,7 +25,7 @@ std::vector<std::string> OpenWoPOService::getWoPO(const std::string& oriLineId, 
 			err = "MES 服务繁忙(等待空闲连接超时)";
 			return std::vector<std::string>();
 		}
-		byteArr = lease->requestOpenWoPO(WSConfig::OPEN_WO_PO_URL, WSConfig::OPEN_WO_PO_BODY, oriLineId, errMsg);
+		byteArr = lease->requestOpenWoPO(WSConfig::openWoPoUrl(), WSConfig::OPEN_WO_PO_BODY, oriLineId, errMsg);
 	}
 
 	if (!errMsg.isEmpty())
@@ -35,8 +35,8 @@ std::vector<std::string> OpenWoPOService::getWoPO(const std::string& oriLineId, 
 	}
 	QString resData = WebService::analysisResponseXml(byteArr, WSConfig::OPEN_WO_PO_RES_TAG);
 
-	//说明：不再用 replace("null","") 兜底——它会把字符串值里合法的 "null" 一起改写。
-	//改为剔除 null 键后再交给 iguana（字段缺失时 iguana 保持默认值）。
+	// 说明：不再用 replace("null","") 兜底——它会把字符串值里合法的 "null" 一起改写。
+	// 改为剔除 null 键后再交给 iguana（字段缺失时 iguana 保持默认值）。
 	MesResponse resp = parseMesResponse(resData);
 	if (!resp.ok)
 	{
@@ -47,9 +47,7 @@ std::vector<std::string> OpenWoPOService::getWoPO(const std::string& oriLineId, 
 	// 避免把失败响应里的残留数据当成正常结果返回。
 	if (0 != resp.type)
 	{
-		err = resp.message.empty()
-			? ("查询PO失败,Type=" + std::to_string(resp.type))
-			: resp.message;
+		err = resp.message.empty() ? ("查询PO失败,Type=" + std::to_string(resp.type)) : resp.message;
 		return std::vector<std::string>();
 	}
 	if (!resp.hasData)
@@ -58,7 +56,7 @@ std::vector<std::string> OpenWoPOService::getWoPO(const std::string& oriLineId, 
 	std::vector<std::string> poList;
 	try
 	{
-		//Data 节点是 PO 数组，直接反序列化，无需再套一层响应外壳
+		// Data 节点是 PO 数组，直接反序列化，无需再套一层响应外壳
 		iguana::from_json(poList, toCompactJsonNoNull(resp.data));
 	}
 	catch (const std::exception& e)

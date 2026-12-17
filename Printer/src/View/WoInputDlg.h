@@ -23,12 +23,10 @@ private slots:
 
 public:
 	QString woId;
-	//QString pkgTypeEN;
 	QString pkgTypeZH;
 	QString prodDate;
-	QString inputPn;
 
-	int  batchQty = 0;
+	int batchQty = 0;
 
 private:
 	Ui::WoInputDlgClass ui;

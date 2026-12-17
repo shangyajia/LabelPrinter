@@ -6,8 +6,7 @@
 
 #pragma execution_character_set("utf-8")
 
-KeyMapDlg::KeyMapDlg(QWidget *parent)
-	: QDialog(parent)
+KeyMapDlg::KeyMapDlg(QWidget* parent) : QDialog(parent)
 {
 	ui.setupUi(this);
 
@@ -17,9 +16,7 @@ KeyMapDlg::KeyMapDlg(QWidget *parent)
 	initTable();
 }
 
-KeyMapDlg::~KeyMapDlg()
-{}
-
+KeyMapDlg::~KeyMapDlg() {}
 
 void KeyMapDlg::initStyle()
 {
@@ -36,24 +33,17 @@ void KeyMapDlg::initStyle()
 
 void KeyMapDlg::initTable()
 {
-	
 
 	keyMaps = {
-	QStringList() << "ctrl+A" << "全选",
-	QStringList() << "ctrl+C" << "复制",
-	QStringList() << "ctrl+V" << "粘贴",
-	QStringList() << "ctrl+Z" << "撤消",
-	QStringList() << "ctrl+Y" << "恢复",
-	QStringList() << "ctrl+S" << "保存",
-	QStringList() << "ctrl+单选" << "选中/取消",
-	QStringList() << "Del" << "删除",
-	QStringList() << "Esc" << "取消选择",
-	QStringList() << "方向键" << "移动",
+	    QStringList() << "ctrl+A" << "全选",         QStringList() << "ctrl+C" << "复制",
+	    QStringList() << "ctrl+V" << "粘贴",         QStringList() << "ctrl+Z" << "撤消",
+	    QStringList() << "ctrl+Y" << "恢复",         QStringList() << "ctrl+S" << "保存",
+	    QStringList() << "ctrl+单选" << "选中/取消", QStringList() << "Del" << "删除",
+	    QStringList() << "Esc" << "取消选择",        QStringList() << "方向键" << "移动",
 
 	};
 
-
-	QStringList header{ "序号", "快捷键","说明" };
+	QStringList header{"序号", "快捷键", "说明"};
 	int nRow = keyMaps.size();
 	int nCol = header.size();
 	ui.tableWidget->setRowCount(nRow);

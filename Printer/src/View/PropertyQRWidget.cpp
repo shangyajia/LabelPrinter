@@ -1,11 +1,8 @@
 ﻿#include "PropertyQRWidget.h"
 
-PropertyQRWidget::PropertyQRWidget(QWidget* parent)
-	: QWidget(parent)
+PropertyQRWidget::PropertyQRWidget(QWidget* parent) : QWidget(parent)
 {
 	ui.setupUi(this);
 }
 
-PropertyQRWidget::~PropertyQRWidget()
-{
-}
+PropertyQRWidget::~PropertyQRWidget() {}

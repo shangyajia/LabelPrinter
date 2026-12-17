@@ -2,28 +2,22 @@
 #include <QPainter>
 #include <QDebug>
 
-PrintTextItem::PrintTextItem(QGraphicsItem* parent)
-	: PrintItem(ItemCate::TXT, parent)
-{
-}
+PrintTextItem::PrintTextItem(QGraphicsItem* parent) : PrintItem(ItemCate::TXT, parent) {}
 
-PrintTextItem::~PrintTextItem()
-{
-}
+PrintTextItem::~PrintTextItem() {}
 
 void PrintTextItem::_paintContent(QPainter* painter)
 {
 	painter->setFont(_printItemDataPtr->txtDisplay.font);
 	painter->drawText(_printItemDataPtr->boundingRect, _printItemDataPtr->txtDisplay.alignment,
-		_printItemDataPtr->txtDisplay.content);
+	                  _printItemDataPtr->txtDisplay.content);
 }
 
 QRectF PrintTextItem::boundingRect() const
 {
 	// 和其他元素一致：外扩 _cursorSize/2 给选中手柄留位置，否则手柄被裁掉
-	return _printItemDataPtr->boundingRect.adjusted(
-		-_cursorSize.width() / 2, -_cursorSize.height() / 2,
-		_cursorSize.width() / 2, _cursorSize.height() / 2);
+	return _printItemDataPtr->boundingRect.adjusted(-_cursorSize.width() / 2, -_cursorSize.height() / 2,
+	                                                _cursorSize.width() / 2, _cursorSize.height() / 2);
 }
 
 void PrintTextItem::updateContent()
@@ -35,15 +29,15 @@ void PrintTextItem::updateContent()
 	QSize sz = getTxtSize(_printItemDataPtr->txtDisplay.font);
 
 	QRectF rect(_printItemDataPtr->boundingRect.topLeft(),
-		QPointF(_printItemDataPtr->boundingRect.left() + sz.width(),
-			_printItemDataPtr->boundingRect.top() + sz.height()));
+	            QPointF(_printItemDataPtr->boundingRect.left() + sz.width(),
+	                    _printItemDataPtr->boundingRect.top() + sz.height()));
 
 	setRect(rect);
 
 	PrintItem::updateContent();
 }
 
-void  PrintTextItem::getPixmap(QPainter& painter)
+void PrintTextItem::getPixmap(QPainter& painter)
 {
 	painter.save();
 	rotatePainter(&painter);
@@ -51,12 +45,12 @@ void  PrintTextItem::getPixmap(QPainter& painter)
 	painter.restore();
 }
 
-void  PrintTextItem::_drawItem2Painter(QPainter& painter, double xRate, double yRate)
+void PrintTextItem::_drawItem2Painter(QPainter& painter, double xRate, double yRate)
 {
 	// boundingRect 已是设计像素，直接乘 rate 换打印点，无需先除 zoom
 	const QRectF textRect = _printItemDataPtr->boundingRect;
-	const QRectF printRect(textRect.left() * xRate, textRect.top() * yRate,
-		textRect.width() * xRate, textRect.height() * yRate);
+	const QRectF printRect(textRect.left() * xRate, textRect.top() * yRate, textRect.width() * xRate,
+	                       textRect.height() * yRate);
 
 	painter.save();
 	rotatePainter(&painter);
@@ -64,9 +58,8 @@ void  PrintTextItem::_drawItem2Painter(QPainter& painter, double xRate, double y
 	// 不用 drawText(rect, ...)：首字 leftBearing / 尾字 rightBearing 可能超出
 	// 设计 rect（TrueType hinting 设备相关），300dpi 下就是 0.2mm 级别——首尾字被裁。
 	// drawPrintText 会度量实际 ink bounds 后正确定位，完全避开 rect 裁剪。
-	drawPrintText(painter, toPrintFont(_printItemDataPtr->txtDisplay.font, yRate),
-		printRect, _printItemDataPtr->txtDisplay.alignment,
-		_printItemDataPtr->txtDisplay.content);
+	drawPrintText(painter, toPrintFont(_printItemDataPtr->txtDisplay.font, yRate), printRect,
+	              _printItemDataPtr->txtDisplay.alignment, _printItemDataPtr->txtDisplay.content);
 
 	painter.restore();
 }

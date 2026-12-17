@@ -21,10 +21,8 @@ public:
 	/// @param udePn     料号（可能是 ALL 兜底行）
 	/// @param prodDate  生产日期（用于计算 Y/M/D 周期键）
 	/// @param seqInitRule 初始规则（SELF=每张从 1 开始）
-	virtual bool init(std::shared_ptr<dbng<mysql>> conn,
-		const std::string& customerCode, const std::string& pkgType,
-		const std::string& udePn, const std::string& prodDate,
-		const std::string& seqInitRule) = 0;
+	virtual bool init(std::shared_ptr<dbng<mysql>> conn, const std::string& customerCode, const std::string& pkgType,
+	                  const std::string& udePn, const std::string& prodDate, const std::string& seqInitRule) = 0;
 
 	/// @brief 获取起始序列号（init 后调用）。
 	virtual std::string getSequence() = 0;

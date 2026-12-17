@@ -7,19 +7,16 @@
 #include "Service/OddLotService.h"
 #include "Service/OddLotRuleService.h"
 #include "IOC/IOC.hpp"
-#include "Sequence/LotGen/LotGen.h"
-
 
 #include "Strategy/StrategyBundle.h"
 #include "Strategy/CustomerPn/MESCustomerPn.h"
 #include "Strategy/CustomerPo/MESCustomerPo.h"
 #include "Strategy/DateCode/MESDateCode.h"
 #include "Strategy/Lot/LotYYYYMMDD.h"
-#include "Strategy/UdePn/UdePn.h"
+#include "Strategy/UdePn/MESUdePn.h"
 #include "Strategy/Qty/MESQty.h"
 #include "Strategy/Sn/SupplierCodeYYMM36.h"
 #include "Strategy/ProdDate/ProdYYMMDD.h"
-#include "Utils.hpp"
 #include "Const.h"
 
 #include <QJsonObject>
@@ -32,29 +29,29 @@
 
 namespace
 {
-	/// 按配置组装策略包：标准组合打底，配置填了哪个槽就替换哪个槽。
-	std::shared_ptr<StrategyBundle> makeBundle(const PkgStrategies& cfg)
-	{
-		auto bundle = std::make_shared<StrategyBundle>(StrategyBundle{
-			std::make_unique<MESCustomerPn>(),
-			std::make_unique<MESCustomerPo>(),
-			std::make_unique<MESDateCode>(),
-			std::make_unique<LotYYYYMMDD>(),
-			std::make_unique<UdePn>(),
-			std::make_unique<MESQty>(),
-			std::make_unique<ProdYYMMDD>(),
-			cfg.makeSn ? cfg.makeSn() : std::unique_ptr<ISn>(std::make_unique<SupplierCodeYYMM36>()),
-			});
+/// 按配置组装策略包：标准组合打底，配置填了哪个槽就替换哪个槽。
+std::shared_ptr<StrategyBundle> makeBundle(const PkgStrategies& cfg)
+{
+	auto bundle = std::make_shared<StrategyBundle>(StrategyBundle{
+	    std::make_unique<MESCustomerPn>(),
+	    std::make_unique<MESCustomerPo>(),
+	    std::make_unique<MESDateCode>(),
+	    std::make_unique<LotYYYYMMDD>(),
+	    std::make_unique<MESUdePn>(),
+	    std::make_unique<MESQty>(),
+	    std::make_unique<ProdYYMMDD>(),
+	    cfg.makeSn ? cfg.makeSn() : std::unique_ptr<ISn>(std::make_unique<SupplierCodeYYMM36>()),
+	});
 
-		if (cfg.makeLot)
-			bundle->lotPtr = cfg.makeLot();
+	if (cfg.makeLot)
+		bundle->lotPtr = cfg.makeLot();
 
-		return bundle;
-	}
+	return bundle;
 }
+} // namespace
 
 Cust42Base::Cust42Base(const std::string& customerId, const CustomerProfile& profile)
-	: _pkgTypeParser(std::make_unique<Cust42PkgTypeParserBase>(customerId))
+    : _pkgTypeParser(std::make_unique<Cust42PkgTypeParserBase>(customerId))
 {
 	// 每个包装方式一条配置，逐条装配；重复包装类型会被 Registry::add 拒绝。
 	for (const auto& cfg : profile)
@@ -69,17 +66,21 @@ QStringList Cust42Base::getWoPackageTypes(std::vector<PackageType>& PackageTypes
 	return _pkgTypeParser->getWoPackageTypes(PackageTypes);
 }
 
-bool Cust42Base::oddLot(GenLabelData& genLabelData, int curPkgQty, int printPkgQty, int lessThanQty, const std::string& printPkgType, OddLotQty& result)
+bool Cust42Base::oddLot(GenLabelData& genLabelData, int curPkgQty, int printPkgQty, int lessThanQty,
+                        const std::string& printPkgType, OddLotQty& result)
 {
 	// 规则指向自身属配置错误（尾数行会被立即读回消费、双重扣减），视为无尾数
-	if (printPkgType == genLabelData.packageType.pkgType) return true;
+	if (printPkgType == genLabelData.packageType.pkgType)
+		return true;
 
-	//打印数量大于收容数才有尾数
-	const int oddLotQty = genLabelData.batchQty < printPkgQty ? genLabelData.batchQty : genLabelData.batchQty % printPkgQty;
+	// 打印数量大于收容数才有尾数
+	const int oddLotQty =
+	    genLabelData.batchQty < printPkgQty ? genLabelData.batchQty : genLabelData.batchQty % printPkgQty;
 
-	//向上取整，避免浮点精度问题
+	// 向上取整，避免浮点精度问题
 	const int qty = static_cast<int>(std::ceil(static_cast<double>(oddLotQty) / static_cast<double>(curPkgQty)));
-	if (0 == qty || qty >= lessThanQty) return true;
+	if (0 == qty || qty >= lessThanQty)
+		return true;
 
 	const int labelQty = oddLotQty / curPkgQty;
 	const int remainQty = oddLotQty % curPkgQty;
@@ -103,7 +104,6 @@ bool Cust42Base::oddLot(GenLabelData& genLabelData, int curPkgQty, int printPkgQ
 
 	auto srv = IocContainer::Obj<OddLotService>();
 	return srv->insertOddLot(genLabelData.conn, oddLots);
-
 }
 
 std::vector<int> Cust42Base::_printPkgQty(GenLabelData& genLabelData, std::string& error)
@@ -162,7 +162,8 @@ std::vector<int> Cust42Base::_printPkgQty(GenLabelData& genLabelData, std::strin
 	// 加载未打印尾数并在同事务内锁定标记，防止并发/重打重复消费
 	const auto oddLots = oddLotSrv->getOddLot(genLabelData.conn, genLabelData.WoId, genLabelData.packageType.pkgType);
 
-	int sum = std::accumulate(oddLots.begin(), oddLots.end(), 0, [](int sum, const OddLot& o) { return sum + o.capacity; });
+	int sum =
+	    std::accumulate(oddLots.begin(), oddLots.end(), 0, [](int sum, const OddLot& o) { return sum + o.capacity; });
 	normalQty -= sum;
 
 	long long cnt64 = (static_cast<long long>(normalQty) + qty - 1) / qty;
@@ -177,13 +178,13 @@ std::vector<int> Cust42Base::_printPkgQty(GenLabelData& genLabelData, std::strin
 		result.push_back(packageQty);
 	}
 
-	for (const auto& oddLot: oddLots)
+	for (const auto& oddLot : oddLots)
 	{
 		result.push_back(oddLot.capacity);
 	}
 
-	if (!oddLots.empty()
-		&& !oddLotSrv->consumeOddLot(genLabelData.conn, genLabelData.WoId, genLabelData.packageType.pkgType))
+	if (!oddLots.empty() &&
+	    !oddLotSrv->consumeOddLot(genLabelData.conn, genLabelData.WoId, genLabelData.packageType.pkgType))
 	{
 		error = "消费尾数记录失败:" + genLabelData.WoId;
 		return result;
@@ -229,13 +230,14 @@ QJsonArray Cust42Base::genLabel(GenLabelData& genLabelData, std::string& error)
 		return arr;
 	}
 	const auto pkgQtys = _printPkgQty(genLabelData, error);
-	if (!error.empty() || pkgQtys.empty()) return arr;
+	if (!error.empty() || pkgQtys.empty())
+		return arr;
 
 	// 最终上限校验（含尾数行；前置估算不含尾数，极端配置下可能略超）
 	if (pkgQtys.size() > static_cast<std::size_t>(MAX_LABEL_COUNT))
 	{
-		error = "本次标签张数过多(" + std::to_string(pkgQtys.size())
-			+ " 张，上限 " + std::to_string(MAX_LABEL_COUNT) + ")，请减小 BatchQty 或分批处理";
+		error = "本次标签张数过多(" + std::to_string(pkgQtys.size()) + " 张，上限 " + std::to_string(MAX_LABEL_COUNT) +
+		        ")，请减小 BatchQty 或分批处理";
 		return arr;
 	}
 

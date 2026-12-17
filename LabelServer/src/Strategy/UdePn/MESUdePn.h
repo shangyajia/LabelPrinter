@@ -2,8 +2,8 @@
 #include <string>
 #include "IUdePn.h"
 
-//UDE料号来自MES
-class MESUdePn :public IUdePn
+// UDE料号来自MES
+class MESUdePn : public IUdePn
 {
 public:
 	MESUdePn() = default;

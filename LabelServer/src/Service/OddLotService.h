@@ -12,16 +12,15 @@
 // 不能直接从连接池取连接，否则尾数记录脱离事务，生成失败回滚时会留下孤儿数据。
 namespace ormpp
 {
-	class mysql;	// dbng.hpp 已在 Struct/OddLot.h 中引入，此处只需声明 mysql
+class mysql; // dbng.hpp 已在 Struct/OddLot.h 中引入，此处只需声明 mysql
 }
 using OddLotDbConn = std::shared_ptr<ormpp::dbng<ormpp::mysql>>;
 
 class OddLotService
 {
-public: 
+public:
 	std::vector<OddLot> getOddLot(const OddLotDbConn& conn, const std::string& woId, const std::string& printPkgType);
-	
-	
+
 	bool insertOddLot(const OddLotDbConn& conn, const std::vector<OddLot>& oddLots);
 
 	// 消费已读取的未打印尾数：UPDATE isPrinted = 1（软删除，保留历史行便于追溯）。
@@ -33,8 +32,5 @@ public:
 class OddLotServiceFac
 {
 public:
-	OddLotServiceFac()
-	{
-		IocContainer::RegisterSimple<OddLotService>();
-	}
+	OddLotServiceFac() { IocContainer::RegisterSimple<OddLotService>(); }
 };

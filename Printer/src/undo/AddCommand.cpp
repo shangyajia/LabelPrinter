@@ -3,10 +3,7 @@
 #include "../PrintItem.h"
 
 AddCommand::AddCommand(QGraphicsScene* scene, PrintItem* item, QUndoCommand* parent)
-	:QUndoCommand(parent)
-	, _scene(scene)
-	, _printItem(item)
-	, _itemInScene(true)
+    : QUndoCommand(parent), _scene(scene), _printItem(item), _itemInScene(true)
 {
 }
 
@@ -21,7 +18,8 @@ AddCommand::~AddCommand()
 
 void AddCommand::undo()
 {
-	if (nullptr == _scene) return;
+	if (nullptr == _scene)
+		return;
 
 	if (_printItem && _printItem->scene() == _scene)
 	{
@@ -33,7 +31,8 @@ void AddCommand::undo()
 
 void AddCommand::redo()
 {
-	if (nullptr == _scene) return;
+	if (nullptr == _scene)
+		return;
 
 	// 交互式插入的元素在压栈前就已经在场景里了，重复 addItem 只会触发 Qt 警告
 	if (_printItem && _printItem->scene() != _scene)

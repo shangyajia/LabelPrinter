@@ -1,6 +1,5 @@
 ﻿#include "WoDetailService.h"
 
-
 #include "WebService/WebService.hpp"
 #include "WebService/MesResponse.hpp"
 #include "Config/WSConfig.h"
@@ -11,7 +10,6 @@
 #pragma execution_character_set("utf-8")
 
 WoDetailServiceFac woDetailServiceFac;
-
 
 MESWoInfo WoDetailService::getWodetail(const std::string& woId, std::string& errMsg)
 {
@@ -28,7 +26,7 @@ MESWoInfo WoDetailService::getWodetail(const std::string& woId, std::string& err
 			errMsg = "查询MES错误:MES 服务繁忙(等待空闲连接超时)";
 			return woInfo;
 		}
-		byteArr = lease->requestWoInfo(WSConfig::WODETAIL_URL, WSConfig::WODETAIL_BODY, woId, err);
+		byteArr = lease->requestWoInfo(WSConfig::woDetailUrl(), WSConfig::WODETAIL_BODY, woId, err);
 	}
 	if (!err.isEmpty())
 	{
@@ -40,13 +38,12 @@ MESWoInfo WoDetailService::getWodetail(const std::string& woId, std::string& err
 	return woInfo;
 }
 
-
 bool WoDetailService::_getMESWoInfo(const QByteArray& byteArr, MESWoInfo& mesWoInfo, std::string& err)
 {
 	QString resData = WebService::analysisResponseXml(byteArr, WSConfig::WODETAIL_RES_TAG);
 
-	//先用 Qt 解析整包响应：MES 失败时返回 "Data":null，iguana 解析 null 会抛异常，
-	//导致 Type/Message 中的业务错误信息（如"查無此工單。"）丢失。
+	// 先用 Qt 解析整包响应：MES 失败时返回 "Data":null，iguana 解析 null 会抛异常，
+	// 导致 Type/Message 中的业务错误信息（如"查無此工單。"）丢失。
 	MesResponse resp = parseMesResponse(resData);
 	if (!resp.ok)
 	{
@@ -54,12 +51,10 @@ bool WoDetailService::_getMESWoInfo(const QByteArray& byteArr, MESWoInfo& mesWoI
 		return false;
 	}
 
-	//业务失败：返回 MES 的原始描述，而不是 JSON 解析异常信息
+	// 业务失败：返回 MES 的原始描述，而不是 JSON 解析异常信息
 	if (0 != resp.type)
 	{
-		err = resp.message.empty()
-			? ("查询MES失败,Type=" + std::to_string(resp.type))
-			: resp.message;
+		err = resp.message.empty() ? ("查询MES失败,Type=" + std::to_string(resp.type)) : resp.message;
 		return false;
 	}
 

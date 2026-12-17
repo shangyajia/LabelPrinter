@@ -9,19 +9,19 @@
 
 namespace sqlutil
 {
-	/// 仅含安全字符时无需转义（客户代码/料号/流水号均属此类），含其它字符直接拒绝执行。
-	inline bool isPlainIdentifier(std::string_view s)
-	{
-		if (s.empty() || s.size() > 128) return false;
+/// 仅含安全字符时无需转义（客户代码/料号/流水号均属此类），含其它字符直接拒绝执行。
+inline bool isPlainIdentifier(std::string_view s)
+{
+	if (s.empty() || s.size() > 128)
+		return false;
 
-		for (const char c : s)
-		{
-			const bool ok = (c >= '0' && c <= '9')
-				|| (c >= 'a' && c <= 'z')
-				|| (c >= 'A' && c <= 'Z')
-				|| c == '-' || c == '_' || c == '.' || c == '/';
-			if (!ok) return false;
-		}
-		return true;
+	for (const char c : s)
+	{
+		const bool ok = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '-' ||
+		                c == '_' || c == '.' || c == '/';
+		if (!ok)
+			return false;
 	}
+	return true;
 }
+} // namespace sqlutil

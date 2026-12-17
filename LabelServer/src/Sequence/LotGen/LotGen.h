@@ -6,11 +6,11 @@
 class LotGen : public SequenceBase
 {
 protected:
-    std::string name() const override { return "批号"; }
+	std::string name() const override { return "批号"; }
 
-    std::string queryUpdateRule(const std::shared_ptr<dbng<mysql>>& conn) override;
-    SequenceBase::SeqBaseInfo queryBase(const std::shared_ptr<dbng<mysql>>& conn) override;
-    SequenceBase::SeqRecord querySeq(const std::shared_ptr<dbng<mysql>>& conn, const std::string& udePn) override;
+	std::string queryUpdateRule(const std::shared_ptr<dbng<mysql>>& conn) override;
+	SequenceBase::SeqBaseInfo queryBase(const std::shared_ptr<dbng<mysql>>& conn) override;
+	SequenceBase::SeqRecord querySeq(const std::shared_ptr<dbng<mysql>>& conn, const std::string& udePn) override;
 
-    bool saveSequence(const std::shared_ptr<dbng<mysql>>& conn, const std::string& seq) override;
+	bool saveSequence(const std::shared_ptr<dbng<mysql>>& conn, const std::string& seq) override;
 };

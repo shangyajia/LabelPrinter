@@ -7,10 +7,7 @@
 /// zint 的基图是"每模块 2 像素"（实测：21 模块 → 42px），模块数不能拿 base.width()
 /// 直接当模块数，否则二维码尺寸会算成两倍。统一的基图口径见 PrintItem::_baseModules()。
 
-PrintQRItem::PrintQRItem(QGraphicsItem* parent)
-	:PrintImageItem(ItemCate::QR, parent)
-{
-}
+PrintQRItem::PrintQRItem(QGraphicsItem* parent) : PrintImageItem(ItemCate::QR, parent) {}
 
 QPixmap PrintQRItem::_generateCode(float height)
 {
@@ -22,19 +19,18 @@ QPixmap PrintQRItem::_generateCode(float height)
 	// "Error 569: Input too long for selected symbol size"。
 	// 因此用 setOption1() 设 ECC 级别（1=L 2=M 3=Q 4=H），option_2 保持 0 = 版本自动。
 	_zint.setOption1(static_cast<int>(_printItemDataPtr->qrSecurityLevel));
-	_zint.setInputMode(static_cast<int>(_printItemDataPtr->qrInputMode));	
+	_zint.setInputMode(static_cast<int>(_printItemDataPtr->qrInputMode));
 	_zint.setText(_printItemDataPtr->content);
 
 	// 基图：每模块 2 像素的正方形（zint 实测口径，见 modulesOf）。
 	// 原来 render() 到任意尺寸的矩形，模块宽度 = 元素尺寸/模块数，非整数，
 	// 模块边长在 2~3 像素间交替，低端扫码枪常读不出。显示尺寸由 snapDisplaySize()
 	// 吸附到整数模块倍数，打印尺寸由 printPixmap() 按整数打印点/模块放大。
-	QPixmap base = _zint.getBarCodePixmap(0);	// 传 0 → 高度取 zint 自身模高，正方形
+	QPixmap base = _zint.getBarCodePixmap(0); // 传 0 → 高度取 zint 自身模高，正方形
 	if (base.isNull())
 	{
-		qWarning("二维码编码失败：%s（内容=\"%s\"）",
-				 qPrintable(_zint.lastError()),
-				 qPrintable(_printItemDataPtr->content));
+		qWarning("二维码编码失败：%s（内容=\"%s\"）", qPrintable(_zint.lastError()),
+		         qPrintable(_printItemDataPtr->content));
 	}
 	return base;
 }
@@ -75,8 +71,7 @@ QSize PrintQRItem::snapDisplaySize(const QPixmap& base, const QRectF& rect)
 	// 用 floor 不用 round：round 会把边长向上拱（54 → 56），下次保存的就不是设计值
 	const int savedSide = qMax(1, qMin(qRound(rect.width()), qRound(rect.height())));
 	const double sideMM = savedSide / pxPerMM;
-	const int dotsPerModule = qMax(1,
-		static_cast<int>(std::floor(sideMM * dpi / 25.4 / modules)));
+	const int dotsPerModule = qMax(1, static_cast<int>(std::floor(sideMM * dpi / 25.4 / modules)));
 
 	// QR 是正方形，宽高等比吸附
 	const int sidePx = qMax(1, qRound(dotsPerModule * modules * pxPerMM * 25.4 / dpi));
@@ -85,24 +80,24 @@ QSize PrintQRItem::snapDisplaySize(const QPixmap& base, const QRectF& rect)
 
 QPixmap PrintQRItem::printPixmap(double rectW, double rectH, double xRate, double yRate)
 {
-	Q_UNUSED(rectH); Q_UNUSED(yRate);
+	Q_UNUSED(rectH);
+	Q_UNUSED(yRate);
 	const QPixmap& base = _basePixmap;
-	if (base.isNull()) return PrintImageItem::printPixmap(rectW, rectH, xRate, yRate);
+	if (base.isNull())
+		return PrintImageItem::printPixmap(rectW, rectH, xRate, yRate);
 
 	const int modules = _baseModules(base, _zint.encodedWidth());
 
 	// 基图 2px/模块 → 先归一成"1 模块 = 1 像素"，再放大到整数打印点，
 	// 模块才能严格等宽（直接在 2px/模块的基图上放大得不到奇数点数）
-	const QPixmap normalized = (base.width() == modules)
-		? base
-		: base.scaled(modules, modules, Qt::IgnoreAspectRatio, Qt::FastTransformation);
+	const QPixmap normalized =
+	    (base.width() == modules) ? base : base.scaled(modules, modules, Qt::IgnoreAspectRatio, Qt::FastTransformation);
 
 	// 每个模块 = 整数个打印点，宽高同倍，保持正方形
 	const int n = qMax(1, (int)qRound(rectW * xRate / modules));
 
 	// 批量打印时同一元素的模块数与目标边长在整批内不变，位图只需缩放一次
-	if (!_printCache.isNull() && _printCacheKey == base.cacheKey()
-		&& _printCacheSide == modules * n)
+	if (!_printCache.isNull() && _printCacheKey == base.cacheKey() && _printCacheSide == modules * n)
 	{
 		return _printCache;
 	}
@@ -110,11 +105,11 @@ QPixmap PrintQRItem::printPixmap(double rectW, double rectH, double xRate, doubl
 	if (n < 2)
 	{
 		qWarning("二维码打印模块边长仅 %d 个打印点，部分扫码枪可能读不出，"
-				 "建议加大尺寸或降低纠错级别", n);
+		         "建议加大尺寸或降低纠错级别",
+		         n);
 	}
 
-	_printCache = normalized.scaled(modules * n, modules * n,
-					   Qt::IgnoreAspectRatio, Qt::FastTransformation);
+	_printCache = normalized.scaled(modules * n, modules * n, Qt::IgnoreAspectRatio, Qt::FastTransformation);
 	_printCacheKey = base.cacheKey();
 	_printCacheSide = modules * n;
 	return _printCache;

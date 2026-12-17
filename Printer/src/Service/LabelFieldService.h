@@ -1,7 +1,7 @@
 ﻿#pragma once
-#include "ServiceHeader.h"
 
 #include "Struct/LabelField.h"
+#include <vector>
 
 class LabelFieldService
 {

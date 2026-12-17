@@ -368,7 +368,10 @@ FodyWeavers.xsd
 # 本地源码快照备份，不入库
 Printer/_backup/
 
-# 含数据库连接信息的配置文件（本地保留密码，不入库）
-LabelServer/src/Config/Config.h
-LabelServer/src/Config/WSConfig.h
-Printer/src/Config/Config.h
+# 本地运行配置（敏感凭据通过环境变量注入，不入库；模板见 cfg.example.ini / .env.example）
+cfg.ini
+.env
+
+# 本机 IDE / clangd 配置（含本机绝对路径，不入库）
+.vscode/
+.clangd

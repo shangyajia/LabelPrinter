@@ -2,8 +2,8 @@
 #include <string>
 #include "IQty.h"
 
-//数量来自MES
-class MESQty :public IQty
+// 数量来自MES
+class MESQty : public IQty
 {
 public:
 	MESQty() = default;

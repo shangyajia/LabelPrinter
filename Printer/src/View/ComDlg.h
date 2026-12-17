@@ -16,12 +16,12 @@ class ComDlg : public QDialog
 	Q_OBJECT
 
 public:
-	ComDlg(std::vector<Property_t*> props, QWidget *parent = nullptr);
+	ComDlg(std::vector<Property_t*> props, QWidget* parent = nullptr);
 	~ComDlg();
 
 private slots:
 	void on_btn_ok_clicked();
-	
+
 private:
 	std::vector<Property_t*> _prpos;
 	std::vector<QLineEdit*> _lineEdits;
@@ -29,4 +29,3 @@ private:
 private:
 	Ui::ComDlgClass ui;
 };
-

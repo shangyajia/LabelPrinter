@@ -8,21 +8,21 @@ PrinterPlugin::PrinterPlugin()
 	m_pPrinter->setFullPage(true);
 }
 
-PrinterPlugin::~PrinterPlugin()
-{
-}
+PrinterPlugin::~PrinterPlugin() {}
 
 void PrinterPlugin::print(QImage& image)
 {
 	QPainter painter;
 
 	const auto& resolutions = m_pPrinter->supportedResolutions();
-	if (resolutions.isEmpty()) return;
+	if (resolutions.isEmpty())
+		return;
 	int dpi = resolutions[0];
 
 	m_pPrinter->setResolution(dpi);
 
-	if (!painter.begin(m_pPrinter.get())) return;
+	if (!painter.begin(m_pPrinter.get()))
+		return;
 
 	painter.drawImage(0, 0, image);
 
@@ -33,7 +33,8 @@ void PrinterPlugin::printerSet(QImage& img)
 {
 	QPrintDialog printDialog(m_pPrinter.get());
 
-	if (printDialog.exec() == QDialog::Accepted) {
+	if (printDialog.exec() == QDialog::Accepted)
+	{
 		auto layout = m_pPrinter->pageLayout();
 		QRectF rect = layout.fullRect(QPageLayout::Unit::Millimeter);
 		m_params.pageWidth = rect.width();
@@ -58,9 +59,10 @@ void PrinterPlugin::printerPageSet()
 	}
 }
 
-void  PrinterPlugin::printPreview(QImage& image)
+void PrinterPlugin::printPreview(QImage& image)
 {
-	if (image.isNull()) return;
+	if (image.isNull())
+		return;
 
 	_setPrintImage(image);
 	QPrintPreviewDialog previewDialog(m_pPrinter.get());
@@ -71,7 +73,8 @@ void  PrinterPlugin::printPreview(QImage& image)
 void PrinterPlugin::previewSlot(QPrinter* printer)
 {
 	QPainter painterPixmap;
-	if (!painterPixmap.begin(printer)) return;
+	if (!painterPixmap.begin(printer))
+		return;
 	painterPixmap.drawImage(0, 0, m_image);
 	painterPixmap.end();
 }
@@ -88,11 +91,12 @@ const PrinterParam& PrinterPlugin::getPrinterParams() const
 
 int PrinterPlugin::getSupportDpi()
 {
-	if (!m_pPrinter) return 0;
+	if (!m_pPrinter)
+		return 0;
 	return m_pPrinter->supportedResolutions().value(0, 0);
 }
 
-int  PrinterPlugin::getScreenDpi()
+int PrinterPlugin::getScreenDpi()
 {
 	return m_defaultDPi;
 }
@@ -109,19 +113,21 @@ void PrinterPlugin::_setPrinterParams()
 
 	//
 
-	//auto layout = m_pPrinter->pageLayout();
+	// auto layout = m_pPrinter->pageLayout();
 	//
-	//layout.setOrientation(m_params.layoutOrientation == 0 ? QPageLayout::Orientation::Portrait : QPageLayout::Orientation::Landscape);
+	// layout.setOrientation(m_params.layoutOrientation == 0 ? QPageLayout::Orientation::Portrait :
+	// QPageLayout::Orientation::Landscape);
 	//
-	//bool bRet = m_pPrinter->setPageLayout(layout);
+	// bool bRet = m_pPrinter->setPageLayout(layout);
 
-	//m_pPrinter->setOutputFormat(QPrinter::NativeFormat);
+	// m_pPrinter->setOutputFormat(QPrinter::NativeFormat);
 
 	m_pPrinter->setPageSizeMM(QSizeF(m_params.pageWidth, m_params.pageHeight));
 
 	m_pPrinter->setPaperSize(QSizeF(m_params.pageWidth, m_params.pageHeight), QPrinter::Unit::Millimeter);
 
-	m_pPrinter->setPageMargins(m_params.marginLeft, m_params.marginTop, m_params.marginRight, m_params.marginBottom, QPrinter::Unit::Millimeter);
+	m_pPrinter->setPageMargins(m_params.marginLeft, m_params.marginTop, m_params.marginRight, m_params.marginBottom,
+	                           QPrinter::Unit::Millimeter);
 
 	m_pPrinter->setOrientation(m_params.pageOrientation == 0 ? QPrinter::Portrait : QPrinter::Landscape);
 }

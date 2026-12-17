@@ -6,17 +6,14 @@
 #include "View/Printer.h"
 #include "PrinterPrivate.h"
 
-MyPrintView::MyPrintView(QWidget* parent)
-	:QGraphicsView(parent)
-	, _pressMsec(0)
-	, _printer(nullptr)
+MyPrintView::MyPrintView(QWidget* parent) : QGraphicsView(parent), _pressMsec(0), _printer(nullptr)
 {
 	setMouseTracking(true);
 	installEventFilter(this);
 	this->setAlignment(Qt::AlignLeft | Qt::AlignTop);
 }
 
-void  MyPrintView::setPrinter(Printer* printer)
+void MyPrintView::setPrinter(Printer* printer)
 {
 	_printer = printer;
 }
@@ -28,7 +25,7 @@ bool MyPrintView::eventFilter(QObject* obj, QEvent* event)
 		// setPrinter() 之前也可能收到 Enter（控件先创建后注入视图）
 		if (nullptr != _printer && _printer->_printPrivate->_state != ItemCate::NUL)
 		{
-			//setCursor(QCursor(Qt::CrossCursor));
+			// setCursor(QCursor(Qt::CrossCursor));
 			viewport()->setCursor(QCursor(Qt::CrossCursor));
 		}
 	}
@@ -45,13 +42,15 @@ void MyPrintView::mouseMoveEvent(QMouseEvent* event)
 
 void MyPrintView::mousePressEvent(QMouseEvent* event)
 {
-	if (nullptr == _printer) return QGraphicsView::mousePressEvent(event);
+	if (nullptr == _printer)
+		return QGraphicsView::mousePressEvent(event);
 
 	if (_printer->_printPrivate->_state != ItemCate::NUL)
 	{
 		// 先不记撤销：用户可能取消插入，见 Printer::_printViewMouseReleaseEvent
 		PrintItem* printItem = _printer->_printPrivate->addPrintItem(_printer->_printPrivate->_state, false);
-		if (nullptr == printItem) return;
+		if (nullptr == printItem)
+			return;
 
 		const QPointF pt = mapToScene(event->pos());
 		printItem->setRect(QRectF(pt, pt));
@@ -70,7 +69,7 @@ void MyPrintView::mouseReleaseEvent(QMouseEvent* event)
 {
 	if (event->button() == Qt::LeftButton)
 	{
-		//setCursor(QCursor(Qt::ArrowCursor));
+		// setCursor(QCursor(Qt::ArrowCursor));
 		viewport()->setCursor(QCursor(Qt::ArrowCursor));
 		emit mouseReleaseSignal();
 	}
@@ -82,13 +81,10 @@ void MyPrintView::keyPressEvent(QKeyEvent* event)
 {
 	if (event->modifiers() == Qt::ControlModifier)
 	{
-		static const QHash<int, void(MyPrintView::*)()> _ctrlMap = {
-			{Qt::Key_C, &MyPrintView::copySignal},
-			{Qt::Key_V, &MyPrintView::pasteSignal},
-			{Qt::Key_A, &MyPrintView::selectAllSignal},
-			{Qt::Key_Z, &MyPrintView::undoSignal},
-			{Qt::Key_Y, &MyPrintView::redoSignal},
-			{Qt::Key_S, &MyPrintView::saveSignal},
+		static const QHash<int, void (MyPrintView::*)()> _ctrlMap = {
+		    {Qt::Key_C, &MyPrintView::copySignal},      {Qt::Key_V, &MyPrintView::pasteSignal},
+		    {Qt::Key_A, &MyPrintView::selectAllSignal}, {Qt::Key_Z, &MyPrintView::undoSignal},
+		    {Qt::Key_Y, &MyPrintView::redoSignal},      {Qt::Key_S, &MyPrintView::saveSignal},
 		};
 		auto it = _ctrlMap.find(event->key());
 		if (it != _ctrlMap.end())
@@ -96,13 +92,10 @@ void MyPrintView::keyPressEvent(QKeyEvent* event)
 	}
 	else
 	{
-		static const QHash<int, void(MyPrintView::*)()> _keyMap = {
-			{Qt::Key_Delete, &MyPrintView::deleteSignal},
-			{Qt::Key_Escape, &MyPrintView::escSignal},
-			{Qt::Key_Left,   &MyPrintView::keyLeftSignal},
-			{Qt::Key_Up,     &MyPrintView::keyUpSignal},
-			{Qt::Key_Right,  &MyPrintView::keyRightSignal},
-			{Qt::Key_Down,   &MyPrintView::keyDownSignal},
+		static const QHash<int, void (MyPrintView::*)()> _keyMap = {
+		    {Qt::Key_Delete, &MyPrintView::deleteSignal},  {Qt::Key_Escape, &MyPrintView::escSignal},
+		    {Qt::Key_Left, &MyPrintView::keyLeftSignal},   {Qt::Key_Up, &MyPrintView::keyUpSignal},
+		    {Qt::Key_Right, &MyPrintView::keyRightSignal}, {Qt::Key_Down, &MyPrintView::keyDownSignal},
 		};
 		auto it = _keyMap.find(event->key());
 		if (it != _keyMap.end())
@@ -115,6 +108,6 @@ void MyPrintView::keyPressEvent(QKeyEvent* event)
 
 void MyPrintView::keyReleaseEvent(QKeyEvent* event)
 {
-	
+
 	QGraphicsView::keyReleaseEvent(event);
 }

@@ -1,60 +1,71 @@
 ﻿#include "LabelService.h"
 
+#include "HttpService.h"
+
 #pragma execution_character_set("utf-8")
 
 bool LabelService::saveLabelFmt(const LabelFmt& labelFmt)
 {
-	ConnectionGuard<dbng<mysql>> guard;
-	auto conn = guard.getConnection();
-	if (nullptr == conn) return false;
-
-	return conn->replace(labelFmt) > 0;
+	HttpService http;
+	QString err;
+	return http.saveLabelFmt(labelFmt, err);
 }
 
-std::string LabelService::loadLabelFmt(const std::string& customerCode, const std::string& pol, const std::string& labelType)
+QString LabelService::loadLabelFmt(const QString& customerCode, const QString& pol, const QString& labelType)
 {
-	ConnectionGuard<dbng<mysql>> guard;
-	auto conn = guard.getConnection();
-	if (nullptr == conn) return "";
+	HttpService http;
+	QString err;
+	QByteArray byteArr = http.getLabelFmt(customerCode, pol, labelType, err);
 
-	const auto& ret = conn->query_s<std::tuple<std::string>>("select fmt from label_format where customerCode = ? and pol = ? and labelType = ?", customerCode, pol, labelType);
+	if (byteArr.isEmpty())
+		return "";
 
-	if (ret.empty()) return "";
+	const QJsonArray& jsonArr = HttpServiceHelper::parse(byteArr, err);
+	if (jsonArr.isEmpty())
+		return "";
 
-	return  std::get<0>(ret.front());
+	const QJsonObject obj = jsonArr.at(0).toObject();
+	return obj["fmt"].toString();
 }
 
 std::vector<LabelCustomerPOL> LabelService::getAllCustomerPOL()
 {
-	ConnectionGuard<dbng<mysql>> guard;
-	auto conn = guard.getConnection();
-	if (nullptr == conn) return {};
-	return conn->query_s<LabelCustomerPOL>();
+	std::vector<LabelCustomerPOL> result;
+
+	QString err;
+	HttpService http;
+	QByteArray byteArr = http.getAllCustomerPOL(err);
+	if (byteArr.isEmpty())
+		return result;
+
+	const QJsonArray jsonArr = HttpServiceHelper::parse(byteArr, err);
+
+	for (const QJsonValue& value : jsonArr)
+	{
+		const QJsonObject obj = value.toObject();
+		LabelCustomerPOL custPol;
+		custPol.customerCode = obj.value("customerCode").toString();
+		custPol.pol = obj.value("pol").toString();
+		custPol.labelType = obj.value("labelType").toString();
+		result.push_back(custPol);
+	}
+	return result;
 }
 
-void LabelService::loadCustomerPOL(std::map<std::string, std::vector<std::string>>& ret)
+void LabelService::loadCustomerPOL(std::map<QString, std::vector<QString>>& ret)
 {
-	ConnectionGuard<dbng<mysql>> guard;
-	auto conn = guard.getConnection();
-	if (nullptr == conn) return;
 
-	std::string sql = "select customerCode,pol from label_format order by customerCode";
+	const auto& vec = getAllCustomerPOL();
 
-	const auto& vec = conn->query_s<std::tuple<std::string, std::string>>(sql);
-
-	std::string customerCode, pol;
-	for (const auto& t : vec)
+	for (const auto& custPol : vec)
 	{
-		customerCode = std::get<0>(t);
-		pol = std::get<1>(t);
-
-		if (ret.contains(customerCode))
+		if (ret.contains(custPol.customerCode))
 		{
-			ret[customerCode].push_back(pol);
+			ret[custPol.customerCode].push_back(custPol.pol);
 		}
 		else
 		{
-			ret[customerCode] = { pol };
+			ret[custPol.customerCode] = {custPol.pol};
 		}
 	}
 }

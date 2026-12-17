@@ -23,7 +23,6 @@
 #include "View/PrintLogDlg.h"
 #include "View/LineLabelDlg.h"
 #include "AppEvent/AppEvent.hpp"
-#include "Service/PESCreateLabelService.h"
 #include "View/PwdDlg.h"
 #include "Utils.hpp"
 #include <QJsonDocument>
@@ -43,9 +42,7 @@
 
 #pragma execution_character_set("utf-8")
 
-Printer::Printer(QWidget* parent)
-	: QMainWindow(parent)
-	, _printPrivate(std::make_unique<PrinterPrivate>())
+Printer::Printer(QWidget* parent) : QMainWindow(parent), _printPrivate(std::make_unique<PrinterPrivate>())
 {
 	ui.setupUi(this);
 
@@ -85,8 +82,9 @@ void Printer::closeEvent(QCloseEvent* e)
 	{
 		// 三按钮：Yes 保存、No 丢弃、Cancel 取消关闭（原来只有 Yes/No，
 		// 用户想先看看再决定时只能被迫二选一）
-		const auto ret = QMessageBox::question(this, "提示", "文件已修改，是否保存？",
-			QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel, QMessageBox::Yes);
+		const auto ret =
+		    QMessageBox::question(this, "提示", "文件已修改，是否保存？",
+		                          QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel, QMessageBox::Yes);
 
 		if (QMessageBox::Cancel == ret)
 		{
@@ -157,7 +155,7 @@ void Printer::_initConnections()
 	connect(_printPrivate->_undoStack, &QUndoStack::indexChanged, this, [&](int) {
 		ui.action_undo->setEnabled(_printPrivate->_undoStack->canUndo());
 		ui.action_redo->setEnabled(_printPrivate->_undoStack->canRedo());
-		});
+	});
 
 	// AppEvent signals
 	// 第三参必须是 this：AppEvent 是全局单例，不指定接收者的话，本窗口销毁后
@@ -170,10 +168,9 @@ void Printer::_initConnections()
 			return;
 		}
 		_printPrivate->_scene->update();
-		});
-	connect(AppEvent::instance(), &AppEvent::openFile, this, [this](const QString& custID, const QString& pol, const QString& pkgType) {
-		_open(custID, pol, pkgType);
-		});
+	});
+	connect(AppEvent::instance(), &AppEvent::openFile, this,
+	        [this](const QString& custID, const QString& pol, const QString& pkgType) { _open(custID, pol, pkgType); });
 
 	// Orientation
 	connect(ui.radioButton_Portrait, &QRadioButton::clicked, this, [&](bool checked) {
@@ -182,14 +179,14 @@ void Printer::_initConnections()
 			_printPrivate->_orientation = QPrinter::Portrait;
 			_printPrivate->_isModify = true;
 		}
-		});
+	});
 	connect(ui.radioButton_Landscape, &QRadioButton::clicked, this, [&](bool checked) {
 		if (checked)
 		{
 			_printPrivate->_orientation = QPrinter::Landscape;
 			_printPrivate->_isModify = true;
 		}
-		});
+	});
 
 	// 说明：原 _queryUnPrintedTimer 每秒空转一次（函数体已被整段注释，只剩
 	// _isPrinting = false），纯属白耗 CPU，已删除；恢复"自动取未打印标签"功能时
@@ -207,7 +204,9 @@ void Printer::_initStatusBar()
 	ui.statusBar->addWidget(_posStatus);
 
 	_printerStatus = new QLabel(this);
-	_printerStatus->setText(QString(" %1 (%2 dpi) ").arg(_printPrivate->_printerDevice.printerName()).arg(_printPrivate->_printerDevice.dpi()));
+	_printerStatus->setText(QString(" %1 (%2 dpi) ")
+	                            .arg(_printPrivate->_printerDevice.printerName())
+	                            .arg(_printPrivate->_printerDevice.dpi()));
 	ui.statusBar->addWidget(_printerStatus);
 
 	_fileInfo = new QLabel(this);
@@ -249,7 +248,7 @@ void Printer::_initDataSourceMenu()
 {
 	QMenu* dataSourceMenu = new QMenu();
 
-	QActionGroup* group = new QActionGroup(dataSourceMenu);	
+	QActionGroup* group = new QActionGroup(dataSourceMenu);
 
 	QAction* mesDataSourceAct = new QAction("MES");
 	mesDataSourceAct->setCheckable(true);
@@ -268,20 +267,17 @@ void Printer::_initDataSourceMenu()
 	{
 		mesDataSourceAct->setChecked(true);
 	}
-	else if(AppData::instance().remoteDataFrm == "EDGE_CORE")
+	else if (AppData::instance().remoteDataFrm == "EDGE_CORE")
 	{
 		edgecoreDataSourceAct->setChecked(true);
 	}
 
-	
 	connect(dataSourceMenu, &QMenu::triggered, this, [&](QAction* action) {
 		action->setChecked(true);
-		_printPrivate->createRemotePrint(action->text());	
+		_printPrivate->createRemotePrint(action->text());
 		AppData::instance().remoteDataFrm = action->text();
 		AppInit::saveCfg();
-		});
-
-
+	});
 }
 
 void Printer::_initSetToolBar()
@@ -289,23 +285,25 @@ void Printer::_initSetToolBar()
 	ui.toolBar_set->addWidget(ui.widget_set);
 }
 
-void  Printer::_updateUserStatus()
+void Printer::_updateUserStatus()
 {
-	_userStatus->setText(QString(" User: %1 ")
-		.arg(AppData::instance().userID));
+	_userStatus->setText(QString(" User: %1 ").arg(AppData::instance().userID));
 }
 
-void  Printer::_updatePosStatus(const QPointF& scenePos)
+void Printer::_updatePosStatus(const QPointF& scenePos)
 {
 	// 场景坐标就是设计像素，直接换 mm，不再除视图缩放
 	_posStatus->setText(QString(" X=%1 mm  Y=%2 mm ")
-		.arg(QString::number(_printPrivate->pix2mm(scenePos.x(), Direction::H), 'f', 2))
-		.arg(QString::number(_printPrivate->pix2mm(scenePos.y(), Direction::V), 'f', 2)));
+	                        .arg(QString::number(_printPrivate->pix2mm(scenePos.x(), Direction::H), 'f', 2))
+	                        .arg(QString::number(_printPrivate->pix2mm(scenePos.y(), Direction::V), 'f', 2)));
 }
 
-void  Printer::_updateFileInfo()
+void Printer::_updateFileInfo()
 {
-	_fileInfo->setText(QString(" 客户代码:%1 出货地:%2 包装类型:%3 ").arg(AppData::instance().customerId).arg(AppData::instance().pol).arg(AppData::instance().packageType));
+	_fileInfo->setText(QString(" 客户代码:%1 出货地:%2 包装类型:%3 ")
+	                       .arg(AppData::instance().customerId)
+	                       .arg(AppData::instance().pol)
+	                       .arg(AppData::instance().packageType));
 }
 
 void Printer::_loadPrintItem()
@@ -316,8 +314,9 @@ void Printer::_loadPrintItem()
 
 void Printer::_updateSelected(PrintItem* item)
 {
-	bool bEnable = item != nullptr && (_printPrivate->_authority == Authority::Intermediate || _printPrivate->_authority == Authority::Senior);
-	
+	bool bEnable = item != nullptr && (_printPrivate->_authority == Authority::Intermediate ||
+	                                   _printPrivate->_authority == Authority::Senior);
+
 	ui.lineEdit_left->setEnabled(bEnable);
 	ui.lineEdit_top->setEnabled(bEnable);
 	ui.lineEdit_width->setEnabled(bEnable);
@@ -361,7 +360,8 @@ void Printer::on_action_open_triggered()
 {
 	FileDlg dlg(false, this);
 	dlg.setWindowTitle("打开");
-	if (dlg.exec() != QDialog::Accepted)  return;
+	if (dlg.exec() != QDialog::Accepted)
+		return;
 
 	_open(dlg.customer, dlg.pol, dlg.labelType);
 }
@@ -395,25 +395,29 @@ bool Printer::_open(const QString& custID, const QString& pol, const QString& pk
 
 void Printer::on_action_save_triggered()
 {
-	if (_printPrivate->_authority != Authority::Senior) return;
+	if (_printPrivate->_authority != Authority::Senior)
+		return;
 
 	FileDlg dlg(true, this);
-	if (dlg.exec() != QDialog::Accepted)  return;
+	if (dlg.exec() != QDialog::Accepted)
+		return;
 
 	AppData::instance().customerId = dlg.customer;
 	AppData::instance().pol = dlg.pol;
 	AppData::instance().packageType = dlg.labelType;
 
-	if (AppData::instance().customerId.isEmpty() || AppData::instance().pol.isEmpty() || AppData::instance().packageType.isEmpty())
+	if (AppData::instance().customerId.isEmpty() || AppData::instance().pol.isEmpty() ||
+	    AppData::instance().packageType.isEmpty())
 	{
 		QMessageBox::critical(this, "错误", "客户代码、出货地、包装类型不能为空！");
 		return;
 	}
 
-	bool bRet = _printPrivate->saveFile(AppData::instance().customerId, AppData::instance().pol, AppData::instance().packageType);
+	bool bRet = _printPrivate->saveFile(AppData::instance().customerId, AppData::instance().pol,
+	                                    AppData::instance().packageType);
 	if (bRet)
 	{
-		QMessageBox::information(this, "提示", "保存完成!");	
+		QMessageBox::information(this, "提示", "保存完成!");
 	}
 	else
 	{
@@ -467,22 +471,26 @@ void Printer::on_action_print_remote_triggered()
 	// 提交期间禁用打印按钮：一次提交会连续下发上百张标签，
 	// 期间重复点击会再提交一整个批次（同一工单重复出纸）
 	QAction* act = qobject_cast<QAction*>(sender());
-	if (nullptr != act && !act->isEnabled()) return;	// 已在提交中
+	if (nullptr != act && !act->isEnabled())
+		return; // 已在提交中
 
-	if (nullptr != act) act->setEnabled(false);
+	if (nullptr != act)
+		act->setEnabled(false);
 	// 立刻把禁用态画出来；后续 printRemote() 内部的模态对话框也会继续处理事件
 	qApp->processEvents(QEventLoop::ExcludeUserInputEvents);
 
 	_printPrivate->printRemote();
 
-	if (nullptr != act) act->setEnabled(true);
+	if (nullptr != act)
+		act->setEnabled(true);
 }
 
 void Printer::on_action_repaint_triggered()
 {
-	QString  trxGuid = QInputDialog::getText(this, "批量重打", "交易ID:");
+	QString trxGuid = QInputDialog::getText(this, "批量重打", "交易ID:");
 
-	if (trxGuid.isEmpty()) return;
+	if (trxGuid.isEmpty())
+		return;
 
 	QString err = _printPrivate->printByTrxGuid(trxGuid);
 
@@ -609,7 +617,8 @@ void Printer::on_action_key_map_triggered()
 void Printer::on_btn_paperSize_clicked()
 {
 	PaperSizeDlg dlg(_printPrivate->_paperSize.width, _printPrivate->_paperSize.height, this);
-	if (QDialog::Accepted != dlg.exec()) return;
+	if (QDialog::Accepted != dlg.exec())
+		return;
 
 	QSizeF oldSize(_printPrivate->_paperSize.width, _printPrivate->_paperSize.height);
 	QSizeF newSize(dlg.width, dlg.height);
@@ -621,7 +630,8 @@ void Printer::on_btn_paperSize_clicked()
 
 void Printer::_setPaperSize(double width, double height)
 {
-	ui.btn_paperSize->setText(QString(" %1 * %2 ").arg(QString::number(width, 'f', 2)).arg(QString::number(height, 'f', 2)));
+	ui.btn_paperSize->setText(
+	    QString(" %1 * %2 ").arg(QString::number(width, 'f', 2)).arg(QString::number(height, 'f', 2)));
 	_printPrivate->_paperSize.width = width;
 	_printPrivate->_paperSize.height = height;
 	_zoomPaper();
@@ -640,7 +650,8 @@ void Printer::_zoomPaper()
 
 	// 窗口被拖到极小（或纸张极大）时 zoom 会 <= 0 或爆掉，兜成 1
 	double zoom = std::min(fw, fh);
-	if (!(zoom > 0.0) || zoom > 100.0) zoom = 1.0;
+	if (!(zoom > 0.0) || zoom > 100.0)
+		zoom = 1.0;
 
 	// 场景坐标 = 设计像素（mm × 屏幕dpi/25.4），与 zoom 无关；zoom 只作用在视图层。
 	// 原来把 zoom 烙进场景尺寸（进而烙进每个元素的几何），窗口一 resize，
@@ -649,7 +660,7 @@ void Printer::_zoomPaper()
 	// 向上取整：场景按 w*zoom（小数）缩放，若这里四舍五入变矮了，
 	// 可视区就比内容小零点几像素，AsNeeded 会误弹滚动条
 	ui.graphicsView->setFixedSize(qMax(1, static_cast<int>(std::ceil(w * zoom))),
-		qMax(1, static_cast<int>(std::ceil(h * zoom))));
+	                              qMax(1, static_cast<int>(std::ceil(h * zoom))));
 	ui.graphicsView->resetTransform();
 	ui.graphicsView->scale(zoom, zoom);
 
@@ -667,25 +678,29 @@ void Printer::_zoomPaper()
 
 void Printer::on_lineEdit_left_txtChanged(const QString& txt)
 {
-	if (!ui.lineEdit_left->hasFocus()) return;
+	if (!ui.lineEdit_left->hasFocus())
+		return;
 	_printPrivate->setLeftPos(ui.lineEdit_left->text().toDouble());
 }
 
 void Printer::on_lineEdit_top_txtChanged(const QString& txt)
 {
-	if (!ui.lineEdit_top->hasFocus()) return;
+	if (!ui.lineEdit_top->hasFocus())
+		return;
 	_printPrivate->setTopPos(ui.lineEdit_top->text().toDouble());
 }
 
 void Printer::on_lineEdit_width_txtChanged(const QString& txt)
 {
-	if (!ui.lineEdit_width->hasFocus()) return;
+	if (!ui.lineEdit_width->hasFocus())
+		return;
 	_printPrivate->setWidth(ui.lineEdit_width->text().toDouble());
 }
 
 void Printer::on_lineEdit_height_txtChanged(const QString& txt)
 {
-	if (!ui.lineEdit_height->hasFocus()) return;
+	if (!ui.lineEdit_height->hasFocus())
+		return;
 	_printPrivate->setHeight(ui.lineEdit_height->text().toDouble());
 }
 
@@ -704,7 +719,8 @@ void Printer::on_btn_pwd_clicked()
 		}
 	}
 
-	ui.btn_pwd->setIcon(_printPrivate->_authority == Authority::NUL ? QIcon(":/src/res/img/on.png") : QIcon(":/src/res/img/off.png"));
+	ui.btn_pwd->setIcon(_printPrivate->_authority == Authority::NUL ? QIcon(":/src/res/img/on.png")
+	                                                                : QIcon(":/src/res/img/off.png"));
 
 	_updateAuthority();
 
@@ -713,23 +729,24 @@ void Printer::on_btn_pwd_clicked()
 
 void Printer::_updateAuthority()
 {
-	bool bEnable = _printPrivate->_authority == Authority::Intermediate || _printPrivate->_authority == Authority::Senior;
+	bool bEnable =
+	    _printPrivate->_authority == Authority::Intermediate || _printPrivate->_authority == Authority::Senior;
 
 	_updateAuthorityEnableAll(false);
 
-	//初级打开、打印
+	// 初级打开、打印
 	if (_printPrivate->_authority == Authority::Primary)
 	{
 		_updateAuthorityPrimary();
 	}
-	else if(_printPrivate->_authority == Authority::Intermediate)//中级可以调整位置不能修改内容
+	else if (_printPrivate->_authority == Authority::Intermediate) // 中级可以调整位置不能修改内容
 	{
 		_updateAuthorityIntermediate();
 	}
-	else if(_printPrivate->_authority == Authority::Senior)
+	else if (_printPrivate->_authority == Authority::Senior)
 	{
 		_updateAuthorityEnableAll(true);
-	}	
+	}
 
 	ui.btn_pwd->setEnabled(true);
 }
@@ -766,7 +783,7 @@ void Printer::_updateAuthorityPrimary()
 	ui.menuBar->actions()[0]->setEnabled(true);
 	ui.menuBar->actions()[1]->setEnabled(true);
 	ui.menuBar->actions()[2]->setEnabled(true);
-	
+
 	ui.action_open->setEnabled(true);
 	ui.action_print->setEnabled(true);
 	ui.action_print_remote->setEnabled(true);
@@ -808,7 +825,7 @@ void Printer::_printViewMouseMoveEvent(const QPointF& scenePos)
 		{
 			_printPrivate->_scene->addItem(_printPrivate->_selectedRect);
 		}
-		//正选 反选
+		// 正选 反选
 		QRectF rect = _printPrivate->_selectedRect->rect();
 		if (scenePos.x() > rect.left() && scenePos.y() > rect.top())
 		{
@@ -886,7 +903,8 @@ void Printer::_printViewCopy()
 	for (const auto& item : lst)
 	{
 		auto* printItem = dynamic_cast<PrintItem*>(item);
-		if (nullptr == printItem) continue;
+		if (nullptr == printItem)
+			continue;
 
 		_printPrivate->_copyItems.push_back(*printItem->getPrintItemData());
 	}
@@ -898,7 +916,8 @@ void Printer::_printViewPaste()
 	for (auto& item : _printPrivate->_copyItems)
 	{
 		PrintItem* printItem = _printPrivate->addPrintItem(item.itemCate);
-		if (nullptr == printItem) continue;	// 未知元素类型，跳过
+		if (nullptr == printItem)
+			continue; // 未知元素类型，跳过
 
 		PrintItemData itemCopy = item; // 复制一份，避免修改原始数据
 		QRectF rect = itemCopy.boundingRect;
@@ -939,13 +958,13 @@ void Printer::_printViewDelete()
 	{
 		// 场景里可能混入橡皮筋等非打印元素，跳过，别把空指针塞进撤销栈
 		auto* printItem = dynamic_cast<PrintItem*>(item);
-		if (nullptr == printItem) continue;
+		if (nullptr == printItem)
+			continue;
 
 		RemoveCommand* cmd = new RemoveCommand(_printPrivate->_scene, printItem);
 		_printPrivate->_undoStack->push(cmd);
 		_printPrivate->_isModify = true;
 	}
-
 }
 
 void Printer::_printViewKeyLeft()
@@ -972,9 +991,8 @@ void Printer::_itemDbClick(PrintItem* item)
 {
 	if (_printPrivate->_authority != Authority::Senior)
 	{
-		QMessageBox::critical(this,"Error","无编辑权限！");
+		QMessageBox::critical(this, "Error", "无编辑权限！");
 		return;
-		
 	}
 
 	if (PrintItemRegistry::edit(item->itemCate(), item, _printPrivate.get(), this))
@@ -993,7 +1011,8 @@ void Printer::_itemMove(PrintItem* item)
 
 void Printer::_itemDrag(PrintItem* item, qreal dx, qreal dy)
 {
-	if (nullptr == _printPrivate || nullptr == _printPrivate->_scene) return;
+	if (nullptr == _printPrivate || nullptr == _printPrivate->_scene)
+		return;
 
 	if (!_dragActive)
 	{
@@ -1003,15 +1022,16 @@ void Printer::_itemDrag(PrintItem* item, qreal dx, qreal dy)
 		for (const auto& obj : _printPrivate->_scene->selectedItems())
 		{
 			auto* printItem = dynamic_cast<PrintItem*>(obj);
-			if (nullptr == printItem) continue;	// 选框等非打印元素
+			if (nullptr == printItem)
+				continue; // 选框等非打印元素
 
-			_dragItems.push_back({ printItem, printItem->rect(), printItem->rect() });
+			_dragItems.push_back({printItem, printItem->rect(), printItem->rect()});
 		}
 
 		// 兜底：正常按下时 QGraphicsItem 已经把当前项选上，这里再保险一次
 		if (_dragItems.isEmpty() && nullptr != item)
 		{
-			_dragItems.push_back({ item, item->rect(), item->rect() });
+			_dragItems.push_back({item, item->rect(), item->rect()});
 		}
 	}
 
@@ -1030,7 +1050,8 @@ void Printer::_itemDragFinished(PrintItem* item)
 {
 	Q_UNUSED(item);
 
-	if (!_dragActive) return;
+	if (!_dragActive)
+		return;
 	_dragActive = false;
 
 	QVector<RectCommandItem_t> changedItems;
@@ -1042,14 +1063,15 @@ void Printer::_itemDragFinished(PrintItem* item)
 	}
 	_dragItems.clear();
 
-	if (changedItems.isEmpty()) return;
+	if (changedItems.isEmpty())
+		return;
 
 	_printPrivate->_undoStack->push(new RectCommand(_printPrivate->_scene, changedItems));
 	_printPrivate->_isModify = true;
 	ui.graphicsView->update();
 }
 
-void  Printer::_moveSelection(qreal xoffset, qreal yoffset)
+void Printer::_moveSelection(qreal xoffset, qreal yoffset)
 {
 	QRectF oldRect;
 	QRectF newRect;
@@ -1059,13 +1081,14 @@ void  Printer::_moveSelection(qreal xoffset, qreal yoffset)
 	for (const auto& item : _printPrivate->_scene->selectedItems())
 	{
 		auto* printItem = dynamic_cast<PrintItem*>(item);
-		if (nullptr == printItem) continue;
+		if (nullptr == printItem)
+			continue;
 
 		oldRect = newRect = printItem->rect();
 
 		newRect.moveTo(newRect.topLeft() + QPointF(xoffset, yoffset));
 
-		cmdItems.push_back({ printItem,oldRect,newRect });
+		cmdItems.push_back({printItem, oldRect, newRect});
 	}
 
 	if (!cmdItems.isEmpty())
@@ -1080,7 +1103,8 @@ void  Printer::_moveSelection(qreal xoffset, qreal yoffset)
 void Printer::_itemAdd(const PrintItem* item)
 {
 	auto* printItem = const_cast<PrintItem*>(item);
-	if (nullptr == printItem) return;
+	if (nullptr == printItem)
+		return;
 
 	connect(printItem, &PrintItem::printItemDbClickSignal, this, &Printer::_itemDbClick);
 	connect(printItem, &PrintItem::printItemClickSignal, this, &Printer::_itemClick);

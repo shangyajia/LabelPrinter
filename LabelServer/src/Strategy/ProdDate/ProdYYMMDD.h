@@ -3,7 +3,7 @@
 #include "IProdDate.h"
 
 /// 生产日期策略：yyMMdd 格式
-class ProdYYMMDD :public IProdDate
+class ProdYYMMDD : public IProdDate
 {
 public:
 	ProdYYMMDD() = default;

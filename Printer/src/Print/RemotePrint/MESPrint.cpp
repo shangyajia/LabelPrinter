@@ -11,27 +11,26 @@
 
 #pragma execution_character_set("utf-8")
 
-MESPrint::MESPrint(PrinterPrivate* pp)
-	:IRemotePrint(pp)
-{
+MESPrint::MESPrint(PrinterPrivate* pp) : IRemotePrint(pp) {}
 
-}
-
-bool MESPrint::print(const QString& pkgTypeZH, const QString& woId, int batchQty, const QString& prodDate, const QString& inputPn)
+bool MESPrint::print(const QString& pkgTypeZH, const QString& woId, int batchQty, const QString& prodDate)
 {
 	QString customId, pol;
 	bool bRet = _printerPrv->getCustPolByWo(woId, customId, pol);
-	if (!bRet) return false;
-	QString errMsg = _printRemote(customId, pol, pkgTypeZH, woId, batchQty, prodDate, inputPn);
-	if (errMsg.isEmpty()) return true;
+	if (!bRet)
+		return false;
+	QString errMsg = _printRemote(customId, pol, pkgTypeZH, woId, batchQty, prodDate);
+	if (errMsg.isEmpty())
+		return true;
 
 	return false;
 }
 
 void MESPrint::print()
-{	
+{
 	WoInputDlg dlg("", AppData::instance().packageType);
-	if (QDialog::Accepted != dlg.exec()) return;
+	if (QDialog::Accepted != dlg.exec())
+		return;
 
 	if (dlg.woId.isEmpty())
 	{
@@ -39,55 +38,55 @@ void MESPrint::print()
 		return;
 	}
 
-	QString errMsg = _printRemote(AppData::instance().customerId, AppData::instance().pol, dlg.pkgTypeZH, dlg.woId, dlg.batchQty, dlg.prodDate,dlg.inputPn);
+	QString errMsg = _printRemote(AppData::instance().customerId, AppData::instance().pol, dlg.pkgTypeZH, dlg.woId,
+	                              dlg.batchQty, dlg.prodDate);
 	if (!errMsg.isEmpty())
 	{
 		QMessageBox::critical(AppData::instance().mainWidget, "错误", errMsg);
 	}
 }
 
-
-QString MESPrint::_printRemote(const QString& custID, const QString& pol, const QString& pkgTypeZH, const QString& woId, int batchQty, const QString& prodDate,const QString& inputPn)
+QString MESPrint::_printRemote(const QString& custID, const QString& pol, const QString& pkgTypeZH, const QString& woId,
+                               int batchQty, const QString& prodDate)
 {
 	if (pkgTypeZH != AppData::instance().packageType)
 	{
 		bool bRet = _printerPrv->openFile(custID, pol, pkgTypeZH);
-		if (!bRet) return "打开失败 档案失败！";
-
-		
+		if (!bRet)
+			return "打开失败 档案失败！";
 	}
 
 	// 中文包型 → 英文包型：直接查哈希，不用遍历 keys()（那是 O(n) 的假查找）
 	const QString pkgTypeEN = AppData::instance().pkgTypeMapper.value(pkgTypeZH);
 
-	if (pkgTypeEN.isEmpty()) return "未找到对应的包装类型！";
+	if (pkgTypeEN.isEmpty())
+		return "未找到对应的包装类型！";
 
-	QString errMsg = _printCreate(woId, pkgTypeEN, batchQty, prodDate,inputPn);
+	QString errMsg = _printCreate(woId, pkgTypeEN, batchQty, prodDate);
 
 	_printerPrv->_scene->update();
 
-	if (!errMsg.isEmpty()) return errMsg;
+	if (!errMsg.isEmpty())
+		return errMsg;
 
 	return "";
 }
 
-QString MESPrint::_printCreate(const QString& WoId, const QString& PackageType, int batchQty, const QString& prodDate, const QString& inputPn)
+QString MESPrint::_printCreate(const QString& WoId, const QString& PackageType, int batchQty, const QString& prodDate)
 {
 
 	QString errMsg;
 
-	QByteArray byteArray = _httpSrv.genLabel(AppData::instance().userID, WoId, PackageType, batchQty, prodDate, inputPn, errMsg);
+	QByteArray byteArray = _httpSrv.genLabel(AppData::instance().userID, WoId, PackageType, batchQty, prodDate, errMsg);
 	if (!errMsg.isEmpty())
 	{
 		return errMsg;
 	}
 
-
-	return _printByWsRx(WoId, PackageType,QString(byteArray));
+	return _printByWsRx(WoId, PackageType, QString(byteArray));
 }
 
-
-QString MESPrint::_printByWsRx(const QString& WoId, const QString& PackageType,const QString& rxJson)
+QString MESPrint::_printByWsRx(const QString& WoId, const QString& PackageType, const QString& rxJson)
 {
 	// 服务端异常时可能返回 HTML 错误页：不判 parseError 就会得到空对象，
 	// type 默认 0 → 被当成"成功"，接着 arr 为空 → 报"查无可打的条码"
@@ -100,7 +99,7 @@ QString MESPrint::_printByWsRx(const QString& WoId, const QString& PackageType,c
 
 	const QJsonObject jsonObj = doc.object();
 
-	const int type = jsonObj["type"].toInt(-1);	// 缺字段按失败处理
+	const int type = jsonObj["type"].toInt(-1); // 缺字段按失败处理
 
 	if (0 != type)
 	{
@@ -124,7 +123,8 @@ QString MESPrint::_printByWsRx(const QString& WoId, const QString& PackageType,c
 	QString fileName;
 	if (AppData::instance().savePrintContent)
 	{
-		fileName = WoId + "_" + AppData::instance().packageType +"_" + QDateTime::currentDateTime().toString("yyMMddhhmmss") + ".csv";
+		fileName = WoId + "_" + AppData::instance().packageType + "_" +
+		           QDateTime::currentDateTime().toString("yyMMddhhmmss") + ".csv";
 
 		fileName = Utils::resourcePath("record/" + fileName);
 	}
@@ -138,9 +138,8 @@ QString MESPrint::_printByWsRx(const QString& WoId, const QString& PackageType,c
 		printer->setDocName(jobDoc);
 	}
 
-	qInfo("批量打印开始：woID=%s type=%s qty=%d trxGuid=%s 作业=%s",
-		  qPrintable(WoId), qPrintable(PackageType), int(arr.size()),
-		  qPrintable(uuid), qPrintable(jobDoc));
+	qInfo("批量打印开始：woID=%s type=%s qty=%d trxGuid=%s 作业=%s", qPrintable(WoId), qPrintable(PackageType),
+	      int(arr.size()), qPrintable(uuid), qPrintable(jobDoc));
 
 	// 关联关系在一批标签内不会变，建一次图即可；每张标签只重播种、重新传播
 	DepGraph deps;
@@ -165,7 +164,6 @@ QString MESPrint::_printByWsRx(const QString& WoId, const QString& PackageType,c
 		{
 			++seq;
 			QJsonObject obj = it->toObject();
-					
 
 			if (1 == seq && jsonObj.contains("PackageType") && jsonObj.contains("CustomerId"))
 			{
@@ -175,10 +173,9 @@ QString MESPrint::_printByWsRx(const QString& WoId, const QString& PackageType,c
 				QString pkgType = AppData::instance().packageType;
 
 				if (CustomerId != AppData::instance().customerId ||
-					PackageType != AppData::instance().pkgTypeMapper[pkgType])
+				    PackageType != AppData::instance().pkgTypeMapper[pkgType])
 				{
 					return QString("打印标签与模板不符,请打开%1,%2的模板").arg(CustomerId).arg(PackageType);
-					
 				}
 			}
 			QString err;
@@ -206,15 +203,15 @@ QString MESPrint::_printByWsRx(const QString& WoId, const QString& PackageType,c
 			}
 
 			LabelPrintRecord record;
-			record.woID = std::string(WoId.toUtf8());
-			record.customerCode = std::string(AppData::instance().customerId.toUtf8());
-			record.pol = std::string(AppData::instance().pol.toUtf8());
-			record.labelType = std::string(PackageType.toUtf8());
+			record.woID = WoId;
+			record.customerCode = AppData::instance().customerId;
+			record.pol = AppData::instance().pol;
+			record.labelType = PackageType;
 
 			QJsonDocument doc(obj);
 			QString strObj = doc.toJson(QJsonDocument::Compact);
-			record.label = std::string(strObj.toUtf8());
-			record.trxGuid = std::string(uuid.toUtf8());
+			record.label = strObj;
+			record.trxGuid = uuid;
 
 			// 记录落库失败 = 这批标签不能补打，必须让操作员知道，不能静默忽略。
 			// 注意语义是"已提交打印"：此刻作业还在 spooler 里，是否真的出纸由下面 confirmJob 判定
@@ -250,8 +247,7 @@ QString MESPrint::_printByWsRx(const QString& WoId, const QString& PackageType,c
 			break;
 
 		case PrinterDevice::PrintConfirm::StillPrinting:
-			qInfo("出纸确认：作业 %s 仍在打印队列中（已出 %d 张，共 %d 张）",
-				  qPrintable(jobDoc), pages, seq);
+			qInfo("出纸确认：作业 %s 仍在打印队列中（已出 %d 张，共 %d 张）", qPrintable(jobDoc), pages, seq);
 			break;
 
 		case PrinterDevice::PrintConfirm::NotQueued:
@@ -263,10 +259,8 @@ QString MESPrint::_printByWsRx(const QString& WoId, const QString& PackageType,c
 			return QString("已提交 %1 张标签，但无法确认打印结果：%2").arg(seq).arg(detail);
 
 		case PrinterDevice::PrintConfirm::Failed:
-			qCritical("出纸确认：作业 %s 打印失败（已出 %d 张）——%s",
-					  qPrintable(jobDoc), pages, qPrintable(detail));
-			return QString("已提交 %1 张标签，打印机报告异常：%2（作业 %3）")
-				.arg(seq).arg(detail).arg(jobDoc);
+			qCritical("出纸确认：作业 %s 打印失败（已出 %d 张）——%s", qPrintable(jobDoc), pages, qPrintable(detail));
+			return QString("已提交 %1 张标签，打印机报告异常：%2（作业 %3）").arg(seq).arg(detail).arg(jobDoc);
 		}
 	}
 	qInfo("批量打印结束：woID=%s 共 %d 张，作业=%s", qPrintable(WoId), seq, qPrintable(jobDoc));
@@ -274,13 +268,11 @@ QString MESPrint::_printByWsRx(const QString& WoId, const QString& PackageType,c
 	qInfo("调试构建：已导出 %d 张 PNG，未驱动打印机（作业=%s）", seq, qPrintable(jobDoc));
 #endif
 
-	//打印留样
+	// 打印留样
 	if (AppData::instance().printSample)
 	{
 		_printerPrv->print();
 	}
-
-
 
 	if (AppData::instance().printEmptyPage)
 	{

@@ -8,35 +8,34 @@
 #include "Struct/GenLabelData.h"
 #include "Registry.hpp"
 
-
 class IItemGen
 {
 public:
 	IItemGen()
-		: _fnMapper{
-			{"CustomerId",   std::bind(&IItemGen::CustomerId, this)},
-			{"WoId",         std::bind(&IItemGen::WoId, this)},
-			{"PackageType",  std::bind(&IItemGen::PackageType, this)},
-			{"Sn",           std::bind(&IItemGen::Sn, this)},
-			{"UdePn",        std::bind(&IItemGen::UdePn, this)},
-			{"CustomerPn",   std::bind(&IItemGen::CustomerPn, this)},
-			{"DateCode",     std::bind(&IItemGen::DateCode, this)},
-			{"CustomerPo",   std::bind(&IItemGen::CustomerPo, this)},
-			{"Spec",         std::bind(&IItemGen::Spec, this)},
-			{"VendorCode",   std::bind(&IItemGen::VendorCode, this)},
-			{"Qty",          std::bind(&IItemGen::Qty, this)},
-			{"Prod",         std::bind(&IItemGen::Prod, this)},
-			{"Remark",       std::bind(&IItemGen::Remark, this)},
-			{"Coo",          std::bind(&IItemGen::Coo, this)},
-			{"Lot",          std::bind(&IItemGen::Lot, this)},
-			{"ShipTo",       std::bind(&IItemGen::ShipTo, this)},
-		}
+	    : _fnMapper{
+	          {"CustomerId", std::bind(&IItemGen::CustomerId, this)},
+	          {"WoId", std::bind(&IItemGen::WoId, this)},
+	          {"PackageType", std::bind(&IItemGen::PackageType, this)},
+	          {"Sn", std::bind(&IItemGen::Sn, this)},
+	          {"UdePn", std::bind(&IItemGen::UdePn, this)},
+	          {"CustomerPn", std::bind(&IItemGen::CustomerPn, this)},
+	          {"DateCode", std::bind(&IItemGen::DateCode, this)},
+	          {"CustomerPo", std::bind(&IItemGen::CustomerPo, this)},
+	          {"Spec", std::bind(&IItemGen::Spec, this)},
+	          {"VendorCode", std::bind(&IItemGen::VendorCode, this)},
+	          {"Qty", std::bind(&IItemGen::Qty, this)},
+	          {"Prod", std::bind(&IItemGen::Prod, this)},
+	          {"Remark", std::bind(&IItemGen::Remark, this)},
+	          {"Coo", std::bind(&IItemGen::Coo, this)},
+	          {"Lot", std::bind(&IItemGen::Lot, this)},
+	          {"ShipTo", std::bind(&IItemGen::ShipTo, this)},
+	      }
 	{
 	}
 	virtual ~IItemGen() = default;
 
-	//生成标签 
-	virtual std::string genItem( GenLabelData& genLabelData,const std::string& itemCate) = 0;
+	// 生成标签
+	virtual std::string genItem(GenLabelData& genLabelData, const std::string& itemCate) = 0;
 
 protected:
 	virtual std::string CustomerId() { return ""; }
@@ -55,7 +54,6 @@ protected:
 	virtual std::string Coo() { return ""; }
 	virtual std::string Lot() { return ""; }
 	virtual std::string ShipTo() { return ""; }
-
 
 protected:
 	// 标签项名称 -> 对应虚函数；未实现的标签项在 genItem 里报错

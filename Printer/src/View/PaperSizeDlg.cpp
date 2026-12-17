@@ -1,7 +1,6 @@
 ﻿#include "PaperSizeDlg.h"
 
-PaperSizeDlg::PaperSizeDlg(double width, double height, QWidget* parent)
-	: QDialog(parent)
+PaperSizeDlg::PaperSizeDlg(double width, double height, QWidget* parent) : QDialog(parent)
 {
 	ui.setupUi(this);
 
@@ -10,18 +9,12 @@ PaperSizeDlg::PaperSizeDlg(double width, double height, QWidget* parent)
 	ui.lineEdit_width->setText(QString::number(width, 'f', 2));
 	ui.lineEdit_height->setText(QString::number(height, 'f', 2));
 
-	connect(ui.lineEdit_width, &QLineEdit::textChanged, this, [&]() {
-		ui.label_status->setText("");
-		});
+	connect(ui.lineEdit_width, &QLineEdit::textChanged, this, [&]() { ui.label_status->setText(""); });
 
-	connect(ui.lineEdit_height, &QLineEdit::textChanged, this, [&]() {
-		ui.label_status->setText("");
-		});
+	connect(ui.lineEdit_height, &QLineEdit::textChanged, this, [&]() { ui.label_status->setText(""); });
 }
 
-PaperSizeDlg::~PaperSizeDlg()
-{
-}
+PaperSizeDlg::~PaperSizeDlg() {}
 
 void PaperSizeDlg::on_btn_ok_clicked()
 {

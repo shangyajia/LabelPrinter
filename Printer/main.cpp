@@ -24,15 +24,18 @@ static LONG WINAPI AppExceptionCallback(struct _EXCEPTION_POINTERS* ExceptionInf
 	QString logFile = QApplication::applicationDirPath() + "/log";
 
 	// 如果目录不存在，则创建
-	if (!QDir(logFile).exists()) {
+	if (!QDir(logFile).exists())
+	{
 		QDir().mkdir(logFile);
 	}
 
 	// 生成唯一的Dump文件名
-	QString dumpName = QString("%1/%2.dmp").arg(logFile).arg(QDateTime::currentDateTime().toString("yyyy_MM_dd_hh_mm_ss"));
+	QString dumpName =
+	    QString("%1/%2.dmp").arg(logFile).arg(QDateTime::currentDateTime().toString("yyyy_MM_dd_hh_mm_ss"));
 
 	// 创建Dump文件
-	HANDLE hDumpFile = CreateFileW(dumpName.toStdWString().c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_WRITE | FILE_SHARE_READ, 0, CREATE_ALWAYS, 0, 0);
+	HANDLE hDumpFile = CreateFileW(dumpName.toStdWString().c_str(), GENERIC_READ | GENERIC_WRITE,
+	                               FILE_SHARE_WRITE | FILE_SHARE_READ, 0, CREATE_ALWAYS, 0, 0);
 	if (hDumpFile != INVALID_HANDLE_VALUE)
 	{
 		MINIDUMP_EXCEPTION_INFORMATION dumpInfo;
@@ -41,7 +44,8 @@ static LONG WINAPI AppExceptionCallback(struct _EXCEPTION_POINTERS* ExceptionInf
 		dumpInfo.ClientPointers = TRUE;
 
 		// 使用DbgHelp库生成Dump文件
-		MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), hDumpFile, MiniDumpWithDataSegs, ExceptionInfo ? &dumpInfo : nullptr, nullptr, nullptr);
+		MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), hDumpFile, MiniDumpWithDataSegs,
+		                  ExceptionInfo ? &dumpInfo : nullptr, nullptr, nullptr);
 
 		// 关闭文件句柄
 		CloseHandle(hDumpFile);
@@ -60,7 +64,7 @@ static int updateApp()
 	file.remove();
 
 	AppUpdate appUpdate;
-	QUrl url(QString("http://%1/SoftWare/Printer/versions.ini").arg(QString(Config::dbIP.c_str())));
+	QUrl url(QString("http://%1/SoftWare/Printer/versions.ini").arg(QString::fromUtf8(Config::serverHost.c_str())));
 	int bNeedUpdate = appUpdate.checkVer(AppData::instance().AppVer, url);
 	if (-1 == bNeedUpdate)
 	{
@@ -71,7 +75,8 @@ static int updateApp()
 	{
 		QMessageBox::information(nullptr, "Tips", "有新版,点击 是 更新", QMessageBox::StandardButton::Yes);
 		bool updateSuccess = appUpdate.update();
-		QMessageBox::information(nullptr, "Tips", updateSuccess ? "更新成功,点击 是 重启" : "更新失败,点击 是 重启", QMessageBox::StandardButton::Yes);
+		QMessageBox::information(nullptr, "Tips", updateSuccess ? "更新成功,点击 是 重启" : "更新失败,点击 是 重启",
+		                         QMessageBox::StandardButton::Yes);
 		return 1;
 	}
 	return 0;
@@ -96,7 +101,7 @@ int main(int argc, char* argv[])
 		/*HWND hwnd = FindWindowW(NULL, a.applicationName().toStdWString().c_str());
 		if (hwnd)
 		{
-			ShowWindow(hwnd, SW_SHOWMAXIMIZED);
+		    ShowWindow(hwnd, SW_SHOWMAXIMIZED);
 		}*/
 
 		exit(0);
@@ -104,7 +109,8 @@ int main(int argc, char* argv[])
 
 #ifndef DEBUG
 	int bNeedRestart = updateApp();
-	if (0 != bNeedRestart) return 0;
+	if (0 != bNeedRestart)
+		return 0;
 #endif // !_DEBUG
 
 	Printer w;

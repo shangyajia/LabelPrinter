@@ -2,8 +2,8 @@
 #include <string>
 #include "ILot.h"
 
-//带进制批号
-class LotSeq :public ILot
+// 带进制批号
+class LotSeq : public ILot
 {
 public:
 	LotSeq() = default;

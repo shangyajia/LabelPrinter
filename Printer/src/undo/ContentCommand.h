@@ -11,7 +11,8 @@ class PrintItem;
 class ContentCommand : public QUndoCommand
 {
 public:
-	ContentCommand(QGraphicsScene* scene, PrintItem* printItem, const PrintItemData& itemData, QUndoCommand* parent = nullptr);
+	ContentCommand(QGraphicsScene* scene, PrintItem* printItem, const PrintItemData& itemData,
+	               QUndoCommand* parent = nullptr);
 
 	~ContentCommand() = default;
 

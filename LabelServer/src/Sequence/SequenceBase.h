@@ -20,170 +20,160 @@
 class SequenceBase : public ISequence
 {
 public:
+	/// 当前时间戳（INSERT 兜底时显式填 updateAt，严格模式不允许空串）。
+	static std::string nowMs() { return QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss").toStdString(); }
 
-    /// 当前时间戳（INSERT 兜底时显式填 updateAt，严格模式不允许空串）。
-    static std::string nowMs()
-    {
-        return QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss").toStdString();
-    }
+	SequenceBase() = default;
+	~SequenceBase() override = default;
 
-    SequenceBase() = default;
-    ~SequenceBase() override = default;
+	// —— ISequence 公共实现（模板方法）——
+	bool init(std::shared_ptr<dbng<mysql>> conn, const std::string& customerCode, const std::string& pkgType,
+	          const std::string& udePn, const std::string& prodDate, const std::string& seqInitRule) override
+	{
+		_customerCode = customerCode;
+		_pkgType = pkgType;
+		_prodDate = prodDate;
+		_seqInitRule = seqInitRule;
 
-    // —— ISequence 公共实现（模板方法）——
-    bool init(std::shared_ptr<dbng<mysql>> conn,
-                     const std::string& customerCode,
-                     const std::string& pkgType,
-                     const std::string& udePn,
-                     const std::string& prodDate,
-                     const std::string& seqInitRule) override
-    {
-        _customerCode = customerCode;
-        _pkgType = pkgType;
-        _prodDate = prodDate;
-        _seqInitRule = seqInitRule;
+		if (!_validateUpdateTime(conn))
+			return false;
+		if (!_validateBase(conn))
+			return false;
 
-        if (!_validateUpdateTime(conn)) return false;
-        if (!_validateBase(conn)) return false;
+		// find 未命中返回 nullptr，避免 operator[] 插入空 function 抛异常
+		const auto* calcFac = calcMapper().find(_base);
+		if (nullptr == calcFac)
+		{
+			_err = name() + "进制 " + std::to_string(_base) + " 未实现";
+			return false;
+		}
+		_calcPtr = (*calcFac)();
 
-        // find 未命中返回 nullptr，避免 operator[] 插入空 function 抛异常
-        const auto* calcFac = calcMapper().find(_base);
-        if (nullptr == calcFac)
-        {
-            _err = name() + "进制 " + std::to_string(_base) + " 未实现";
-            return false;
-        }
-        _calcPtr = (*calcFac)();
+		return _getStartSequence(conn, udePn);
+	}
 
-        return _getStartSequence(conn, udePn);
-    }
+	std::string getSequence() override { return _startSeq; }
 
-    std::string getSequence() override { return _startSeq; }
+	std::string sequenceInc(const std::string& seq) override { return _calcPtr->sequenceInc(seq); }
 
-    std::string sequenceInc(const std::string& seq) override
-    {
-        return _calcPtr->sequenceInc(seq);
-    }
+	bool updateSequence(std::shared_ptr<dbng<mysql>> conn, const std::string& seq) override
+	{
+		if (!saveSequence(conn, seq))
+		{
+			_err = "更新" + name() + "失败";
+			return false;
+		}
+		return true;
+	}
 
-    bool updateSequence(std::shared_ptr<dbng<mysql>> conn, const std::string& seq) override
-    {
-        if (!saveSequence(conn, seq))
-        {
-            _err = "更新" + name() + "失败";
-            return false;
-        }
-        return true;
-    }
+	std::string getLastErr() override { return _err; }
 
-    std::string getLastErr() override { return _err; }
+	/// 屏蔽 SerialNo/LotNo 结构差异的一条记录。
+	struct SeqRecord
+	{
+		std::string seq; // sn 或 lot
+		std::string udePn;
+		std::string pkgType;
+	};
 
-    /// 屏蔽 SerialNo/LotNo 结构差异的一条记录。
-    struct SeqRecord
-    {
-        std::string seq;    // sn 或 lot
-        std::string udePn;
-        std::string pkgType;
-    };
-
-    /// 进制与序列长度的查询结果，避免 queryBase 通过写成员副作用传长度。
-    struct SeqBaseInfo
-    {
-        int base = 0;
-        int length = 0;
-    };
+	/// 进制与序列长度的查询结果，避免 queryBase 通过写成员副作用传长度。
+	struct SeqBaseInfo
+	{
+		int base = 0;
+		int length = 0;
+	};
 
 protected:
-    // ——差异钩子，由 SnGen / LotGen 实现——
-    virtual std::string name() const = 0;                                         // "流水号" / "批号"
-    virtual std::string queryUpdateRule(const std::shared_ptr<dbng<mysql>>& conn) = 0;
-    virtual SeqBaseInfo queryBase(const std::shared_ptr<dbng<mysql>>& conn) = 0;
-    virtual SeqRecord querySeq(const std::shared_ptr<dbng<mysql>>& conn, const std::string& udePn) = 0;
-    virtual bool saveSequence(const std::shared_ptr<dbng<mysql>>& conn, const std::string& seq) = 0;
+	// ——差异钩子，由 SnGen / LotGen 实现——
+	virtual std::string name() const = 0; // "流水号" / "批号"
+	virtual std::string queryUpdateRule(const std::shared_ptr<dbng<mysql>>& conn) = 0;
+	virtual SeqBaseInfo queryBase(const std::shared_ptr<dbng<mysql>>& conn) = 0;
+	virtual SeqRecord querySeq(const std::shared_ptr<dbng<mysql>>& conn, const std::string& udePn) = 0;
+	virtual bool saveSequence(const std::shared_ptr<dbng<mysql>>& conn, const std::string& seq) = 0;
 
-
-    // 共享状态：派生类钩子读取上下文用
-    std::string _customerCode;
-    std::string _pkgType;
-    std::string _prodDate;
-    std::string _cycleKey;
-    std::string _updateTime;   // 更新规则 Y/M/D
-    std::string _startSeq;
-    std::string _udePn;        // 实际命中行的料号，可能是 ALL
-    std::string _seqInitRule;  // 初始规则
-    int _base = 0;
-    int _seqLength = 0;
-    std::unique_ptr<IBaseCalc> _calcPtr;
-    std::string _err;
+	// 共享状态：派生类钩子读取上下文用
+	std::string _customerCode;
+	std::string _pkgType;
+	std::string _prodDate;
+	std::string _cycleKey;
+	std::string _updateTime; // 更新规则 Y/M/D
+	std::string _startSeq;
+	std::string _udePn;       // 实际命中行的料号，可能是 ALL
+	std::string _seqInitRule; // 初始规则
+	int _base = 0;
+	int _seqLength = 0;
+	std::unique_ptr<IBaseCalc> _calcPtr;
+	std::string _err;
 
 private:
-    /// 周期键（Y=年/M=月/D=天）。Sn/Lot 一致，收归此处。
-    /// Registry 只存输出格式串，由统一 lambda 套用 fromString。
-    static const Registry<std::string, std::string>& cycleKeys()
-    {
-        static const Registry<std::string, std::string> regs{
-            { "Y", "yyyy" },
-            { "M", "yyyyMM" },
-            { "D", "yyyyMMdd" },
-        };
-        return regs;
-    }
+	/// 周期键（Y=年/M=月/D=天）。Sn/Lot 一致，收归此处。
+	/// Registry 只存输出格式串，由统一 lambda 套用 fromString。
+	static const Registry<std::string, std::string>& cycleKeys()
+	{
+		static const Registry<std::string, std::string> regs{
+		    {"Y", "yyyy"},
+		    {"M", "yyyyMM"},
+		    {"D", "yyyyMMdd"},
+		};
+		return regs;
+	}
 
-    bool _validateUpdateTime(const std::shared_ptr<dbng<mysql>>& conn)
-    {
-        _updateTime = queryUpdateRule(conn);
-        if (_updateTime.empty())
-        {
-            _err = _customerCode + " " + name() + "更新规则未维护";
-            return false;
-        }
-        return true;
-    }
+	bool _validateUpdateTime(const std::shared_ptr<dbng<mysql>>& conn)
+	{
+		_updateTime = queryUpdateRule(conn);
+		if (_updateTime.empty())
+		{
+			_err = _customerCode + " " + name() + "更新规则未维护";
+			return false;
+		}
+		return true;
+	}
 
-    bool _validateBase(const std::shared_ptr<dbng<mysql>>& conn)
-    {
-        const SeqBaseInfo info = queryBase(conn);
-        _base = info.base;
-        _seqLength = info.length;
-        if (0 == _base || 0 == _seqLength)
-        {
-            _err = _customerCode + " " + name() + "进制未维护或长度不对";
-            return false;
-        }
-        return true;
-    }
+	bool _validateBase(const std::shared_ptr<dbng<mysql>>& conn)
+	{
+		const SeqBaseInfo info = queryBase(conn);
+		_base = info.base;
+		_seqLength = info.length;
+		if (0 == _base || 0 == _seqLength)
+		{
+			_err = _customerCode + " " + name() + "进制未维护或长度不对";
+			return false;
+		}
+		return true;
+	}
 
-    bool _getStartSequence(const std::shared_ptr<dbng<mysql>>& conn, const std::string& udePn)
-    {
-        const auto* cycleFmt = cycleKeys().find(_updateTime);
-        if (nullptr == cycleFmt)
-        {
-            _err = name() + "更新规则: " + _updateTime + " 未实现," + udePn;
-            return false;
-        }
+	bool _getStartSequence(const std::shared_ptr<dbng<mysql>>& conn, const std::string& udePn)
+	{
+		const auto* cycleFmt = cycleKeys().find(_updateTime);
+		if (nullptr == cycleFmt)
+		{
+			_err = name() + "更新规则: " + _updateTime + " 未实现," + udePn;
+			return false;
+		}
 
-        _cycleKey = Utils::formatDate(_prodDate, (*cycleFmt).c_str());
+		_cycleKey = Utils::formatDate(_prodDate, (*cycleFmt).c_str());
 
-        if (_cycleKey.empty())
-        {
-            _err = "生产日期非法，无法计算" + name() + "周期键:" + _prodDate;
-            return false;
-        }
+		if (_cycleKey.empty())
+		{
+			_err = "生产日期非法，无法计算" + name() + "周期键:" + _prodDate;
+			return false;
+		}
 
-        // querySeq 内部带 FOR UPDATE，行锁同事务内完成
-        const auto ret = querySeq(conn, udePn);
-        _startSeq = ret.seq;
-        _udePn = ret.udePn;   // 可能是 ALL 兜底行，写回时更新同一行
-        _pkgType = ret.pkgType;
-        return true;
-    }
+		// querySeq 内部带 FOR UPDATE，行锁同事务内完成
+		const auto ret = querySeq(conn, udePn);
+		_startSeq = ret.seq;
+		_udePn = ret.udePn; // 可能是 ALL 兜底行，写回时更新同一行
+		_pkgType = ret.pkgType;
+		return true;
+	}
 
-    // 进制计算工厂注册（Sn/Lot 完全一致），进程内静态复用
-    static const Registry<int, std::function<std::unique_ptr<IBaseCalc>()>>& calcMapper()
-    {
-        static const Registry<int, std::function<std::unique_ptr<IBaseCalc>()>> mapper{
-            {36, []() { return std::make_unique<Base36Calc>(); }},
-            {10, []() { return std::make_unique<Base10Calc>(); }},
-        };
-        return mapper;
-    }
+	// 进制计算工厂注册（Sn/Lot 完全一致），进程内静态复用
+	static const Registry<int, std::function<std::unique_ptr<IBaseCalc>()>>& calcMapper()
+	{
+		static const Registry<int, std::function<std::unique_ptr<IBaseCalc>()>> mapper{
+		    {36, []() { return std::make_unique<Base36Calc>(); }},
+		    {10, []() { return std::make_unique<Base10Calc>(); }},
+		};
+		return mapper;
+	}
 };

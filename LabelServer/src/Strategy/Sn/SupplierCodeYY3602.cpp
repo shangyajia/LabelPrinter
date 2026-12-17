@@ -13,7 +13,7 @@ std::string SupplierCodeYY3602::gen(GenLabelData* pGenData)
 	// 批次后缀：整批只读一次并缓存，之后逐张内存递增，末张写回一次
 	if (!pGenData->batchSuffixLoaded)
 	{
-		//最小包装从 0 开始
+		// 最小包装从 0 开始
 		if (pGenData->isMiniPkg)
 		{
 			pGenData->batchSuffix = "00";
@@ -49,8 +49,7 @@ std::string SupplierCodeYY3602::gen(GenLabelData* pGenData)
 		// 写失败抛异常让 TxGuard 回滚：末张后缀没落库就继续，下一批会从旧序号重打导致重复。
 		if (!snSrv->insertSerialNo(pGenData->conn, batchSn))
 		{
-			throw std::runtime_error("写入批次流水号失败: "
-				+ custCode + "," + pGenData->WoId);
+			throw std::runtime_error("写入批次流水号失败: " + custCode + "," + pGenData->WoId);
 		}
 	}
 

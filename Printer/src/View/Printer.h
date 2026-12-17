@@ -124,11 +124,9 @@ private:
 	void _updateAuthorityPrimary();
 	void _updateAuthorityIntermediate();
 
-
 	void _zoomPaper();
 	bool _open(const QString& custID, const QString& pol, const QString& pkgType);
 	void _setPaperSize(double width, double height);
-
 
 private:
 	std::unique_ptr<PrinterPrivate> _printPrivate;

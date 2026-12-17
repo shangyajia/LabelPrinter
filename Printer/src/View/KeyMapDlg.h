@@ -8,7 +8,7 @@ class KeyMapDlg : public QDialog
 	Q_OBJECT
 
 public:
-	KeyMapDlg(QWidget *parent = nullptr);
+	KeyMapDlg(QWidget* parent = nullptr);
 	~KeyMapDlg();
 
 private:

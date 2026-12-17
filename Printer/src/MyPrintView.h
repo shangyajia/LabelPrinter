@@ -3,7 +3,7 @@
 #include <QGraphicsView>
 
 class Printer;
-class MyPrintView :public QGraphicsView
+class MyPrintView : public QGraphicsView
 {
 	Q_OBJECT
 
@@ -43,7 +43,7 @@ protected:
 
 private:
 	Printer* _printer;
-	qint64  _pressMsec; //键盘按下毫秒
+	qint64 _pressMsec;       // 键盘按下毫秒
 	const int SPAN_TIME = 5; // 一个按键按下到释放的时间 小于等于则是扫码，大于则是手动输入
 	QString _scannerContent;
 };

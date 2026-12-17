@@ -12,8 +12,5 @@ public:
 class PkgPnServiceFac
 {
 public:
-	PkgPnServiceFac()
-	{
-		IocContainer::RegisterSimple<PkgPnService>();
-	}
+	PkgPnServiceFac() { IocContainer::RegisterSimple<PkgPnService>(); }
 };

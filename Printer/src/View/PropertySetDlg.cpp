@@ -11,9 +11,7 @@
 #pragma execution_character_set("utf-8")
 
 PropertySetDlg::PropertySetDlg(PrintItem* printItem, QWidget* parent)
-	: QDialog(parent)
-	, _printItem(printItem)
-	, _selectedSubIdx(-1)
+    : QDialog(parent), _printItem(printItem), _selectedSubIdx(-1)
 {
 	ui.setupUi(this);
 
@@ -33,17 +31,19 @@ PropertySetDlg::PropertySetDlg(PrintItem* printItem, QWidget* parent)
 		ui.listWidget_sub->addItem(sub.content);
 		_printItemData.subStr.push_back(sub);
 		_updateContent();
-		});
+	});
 
 	connect(ui.btn_up, &QPushButton::clicked, this, [this]() {
-		if (!_hasSub() || _selectedSubIdx <= 0) return;
+		if (!_hasSub() || _selectedSubIdx <= 0)
+			return;
 
 		const int idx = _selectedSubIdx - 1;
 		_printItemData.subStr.swapItemsAt(_selectedSubIdx, idx);
 
 		QListWidgetItem* a = _subWidget(idx);
 		QListWidgetItem* b = _subWidget(idx + 1);
-		if (nullptr == a || nullptr == b) return;
+		if (nullptr == a || nullptr == b)
+			return;
 
 		const QString text1 = a->text();
 		const QString text2 = b->text();
@@ -52,17 +52,19 @@ PropertySetDlg::PropertySetDlg(PrintItem* printItem, QWidget* parent)
 
 		ui.listWidget_sub->setCurrentRow(idx);
 		_updateContent();
-		});
+	});
 
 	connect(ui.btn_down, &QPushButton::clicked, this, [this]() {
-		if (!_hasSub() || _selectedSubIdx >= ui.listWidget_sub->count() - 1) return;
+		if (!_hasSub() || _selectedSubIdx >= ui.listWidget_sub->count() - 1)
+			return;
 
 		const int idx = _selectedSubIdx + 1;
 		_printItemData.subStr.swapItemsAt(_selectedSubIdx, idx);
 
 		QListWidgetItem* a = _subWidget(idx - 1);
 		QListWidgetItem* b = _subWidget(idx);
-		if (nullptr == a || nullptr == b) return;
+		if (nullptr == a || nullptr == b)
+			return;
 
 		const QString text1 = a->text();
 		const QString text2 = b->text();
@@ -71,11 +73,12 @@ PropertySetDlg::PropertySetDlg(PrintItem* printItem, QWidget* parent)
 
 		ui.listWidget_sub->setCurrentRow(idx);
 		_updateContent();
-		});
+	});
 
 	connect(ui.btn_delSub, &QPushButton::clicked, this, [this]() {
 		// _selectedSubIdx == -1 时 remove(-1) 会越界写堆，必须先拦
-		if (!_hasSub()) return;
+		if (!_hasSub())
+			return;
 
 		const int idx = _selectedSubIdx;
 		_printItemData.subStr.erase(_printItemData.subStr.begin() + idx);
@@ -89,11 +92,12 @@ PropertySetDlg::PropertySetDlg(PrintItem* printItem, QWidget* parent)
 
 		_lockSubPropertyAll();
 		_updateContent();
-		});
+	});
 
 	connect(ui.listWidget_sub, &QListWidget::currentRowChanged, this, [this](int currentRow) {
 		_selectedSubIdx = currentRow;
-		if (!_hasSub()) return;
+		if (!_hasSub())
+			return;
 
 		auto item = _printItemData.subStr[currentRow];
 		ui.textEdit_sub->setText(item.content);
@@ -119,11 +123,13 @@ PropertySetDlg::PropertySetDlg(PrintItem* printItem, QWidget* parent)
 		ui.checkBox_barcodeContent->setChecked(item.contentType & ContentType_Barcode);
 
 		_updateContent();
-		});
+	});
 
 	connect(ui.comboBox_relationalId, &QComboBox::currentTextChanged, this, [this](const QString& txt) {
-		if (!ui.comboBox_relationalId->hasFocus()) return;
-		if (!_hasSub()) return;
+		if (!ui.comboBox_relationalId->hasFocus())
+			return;
+		if (!_hasSub())
+			return;
 
 		int id = txt.toInt();
 		for (const auto& item : _printItem->getPrintItems())
@@ -134,8 +140,10 @@ PropertySetDlg::PropertySetDlg(PrintItem* printItem, QWidget* parent)
 				_printItemData.subStr[_selectedSubIdx].relationalId = id;
 
 				int contentType = 0;
-				if (ui.checkBox_barcodeContent->isChecked()) contentType = contentType | ContentType_Barcode;
-				if (ui.checkBox_displayContent->isChecked()) contentType = contentType | ContentType_Display;
+				if (ui.checkBox_barcodeContent->isChecked())
+					contentType = contentType | ContentType_Barcode;
+				if (ui.checkBox_displayContent->isChecked())
+					contentType = contentType | ContentType_Display;
 
 				_printItemData.subStr[_selectedSubIdx].contentType = contentType;
 				_printItemData.subStr[_selectedSubIdx].dataSource = DataSource();
@@ -148,11 +156,13 @@ PropertySetDlg::PropertySetDlg(PrintItem* printItem, QWidget* parent)
 		}
 		ui.comboBox_dataSource->setEnabled(id == 0);
 		_lockSubProperty(id != 0);
-		});
+	});
 
 	connect(ui.comboBox_dataSource, &QComboBox::currentTextChanged, this, [this](const QString& txt) {
-		if (!ui.comboBox_dataSource->hasFocus()) return;
-		if (!_hasSub()) return;
+		if (!ui.comboBox_dataSource->hasFocus())
+			return;
+		if (!_hasSub())
+			return;
 
 		_printItemData.subStr[_selectedSubIdx].dataSource.sourceCate = txt;
 
@@ -167,45 +177,47 @@ PropertySetDlg::PropertySetDlg(PrintItem* printItem, QWidget* parent)
 				break;
 			}
 		}
-		});
+	});
 
 	connect(ui.checkBox_barcodeContent, &QCheckBox::clicked, this, [this](bool checked) {
-		if (!_hasSub()) return;
+		if (!_hasSub())
+			return;
 
-		_printItemData.subStr[_selectedSubIdx].contentType = checked ?
-			_printItemData.subStr[_selectedSubIdx].contentType | ContentType_Barcode :
-			_printItemData.subStr[_selectedSubIdx].contentType & ~ContentType_Barcode;
+		_printItemData.subStr[_selectedSubIdx].contentType =
+		    checked ? _printItemData.subStr[_selectedSubIdx].contentType | ContentType_Barcode
+		            : _printItemData.subStr[_selectedSubIdx].contentType & ~ContentType_Barcode;
 		_updateContent();
-		});
+	});
 
 	connect(ui.checkBox_displayContent, &QCheckBox::clicked, this, [this](bool checked) {
-		if (!_hasSub()) return;
+		if (!_hasSub())
+			return;
 
-		_printItemData.subStr[_selectedSubIdx].contentType = checked ?
-			_printItemData.subStr[_selectedSubIdx].contentType | ContentType_Display :
-			_printItemData.subStr[_selectedSubIdx].contentType & ~ContentType_Display;
+		_printItemData.subStr[_selectedSubIdx].contentType =
+		    checked ? _printItemData.subStr[_selectedSubIdx].contentType | ContentType_Display
+		            : _printItemData.subStr[_selectedSubIdx].contentType & ~ContentType_Display;
 		_updateContent();
-		});
+	});
 
 	connect(ui.textEdit_sub, &QTextEdit::textChanged, this, [this]() {
-		if (!_hasSub()) return;
+		if (!_hasSub())
+			return;
 
 		auto& item = _printItemData.subStr[_selectedSubIdx];
 		item.content = ui.textEdit_sub->toPlainText().trimmed();
 		_syncSubText(_selectedSubIdx, item.content);
 		_updateContent();
-		});
+	});
 
 	_lockSubPropertyAll();
 }
 
-PropertySetDlg::~PropertySetDlg()
-{
-}
+PropertySetDlg::~PropertySetDlg() {}
 
 QListWidgetItem* PropertySetDlg::_subWidget(int row) const
 {
-	if (row < 0 || row >= ui.listWidget_sub->count()) return nullptr;
+	if (row < 0 || row >= ui.listWidget_sub->count())
+		return nullptr;
 	return ui.listWidget_sub->item(row);
 }
 
@@ -236,7 +248,6 @@ void PropertySetDlg::_createFontWidget()
 	dlg->setCurrentFont(_printItemData.txtDisplay.font);
 	layout->addWidget(dlg);
 
-
 	QCheckBox* boldCheck = new QCheckBox("加粗", w);
 	boldCheck->setChecked(_printItemData.txtDisplay.font.bold());
 	layout->addWidget(boldCheck);
@@ -248,7 +259,7 @@ void PropertySetDlg::_createFontWidget()
 		QSignalBlocker blocker(boldCheck);
 		boldCheck->setChecked(font.bold());
 		_printItemData.txtDisplay.font = font;
-		});
+	});
 
 	connect(boldCheck, &QCheckBox::toggled, this, [this, dlg](bool checked) {
 		QFont font = dlg->currentFont();
@@ -256,7 +267,7 @@ void PropertySetDlg::_createFontWidget()
 		// PMingLiU 等字体没有 Bold 样式，setCurrentFont 会把粗体重置掉。
 		// 粗体只写入打印数据，让 Qt/GDI 在绘制时合成，不回写对话框。
 		_printItemData.txtDisplay.font = font;
-		});
+	});
 }
 
 void PropertySetDlg::_init()
@@ -276,12 +287,10 @@ void PropertySetDlg::_init()
 		}
 	}
 
-	
-
 	QStringList lst = AppData::instance().labelFieldZHMapper.keys();
 	for (const auto& d : lst)
 	{
-		_dataSource.push_back({ d,"",true });
+		_dataSource.push_back({d, "", true});
 		ui.comboBox_dataSource->addItem(d);
 	}
 

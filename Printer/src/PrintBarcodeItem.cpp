@@ -3,21 +3,18 @@
 #include <QDebug>
 #include <cmath>
 
-PrintBarcodeItem::PrintBarcodeItem(ItemCate cate, QGraphicsItem* parent)
-	:PrintImageItem(cate, parent)
-{
-}
+PrintBarcodeItem::PrintBarcodeItem(ItemCate cate, QGraphicsItem* parent) : PrintImageItem(cate, parent) {}
 
 QPixmap PrintBarcodeItem::_generateCode(float height)
 {
 	static const QHash<int, std::pair<int, bool>> _symbologyMap = {
-		{static_cast<int>(ItemCate::Code128), {BARCODE_CODE128, true}},
-		{static_cast<int>(ItemCate::Code39),  {BARCODE_CODE39,  true}},
-		{static_cast<int>(ItemCate::EAN13),   {BARCODE_EANX,    false}},
-		{static_cast<int>(ItemCate::Code93),  {BARCODE_CODE93,  true}},
-		{static_cast<int>(ItemCate::CodaBar), {BARCODE_CODABAR, true}},
-		{static_cast<int>(ItemCate::UPCA),    {BARCODE_UPCA,    false}},
-		{static_cast<int>(ItemCate::UPCE),    {BARCODE_UPCE,    false}},
+	    {static_cast<int>(ItemCate::Code128), {BARCODE_CODE128, true}},
+	    {static_cast<int>(ItemCate::Code39), {BARCODE_CODE39, true}},
+	    {static_cast<int>(ItemCate::EAN13), {BARCODE_EANX, false}},
+	    {static_cast<int>(ItemCate::Code93), {BARCODE_CODE93, true}},
+	    {static_cast<int>(ItemCate::CodaBar), {BARCODE_CODABAR, true}},
+	    {static_cast<int>(ItemCate::UPCA), {BARCODE_UPCA, false}},
+	    {static_cast<int>(ItemCate::UPCE), {BARCODE_UPCE, false}},
 	};
 
 	int codeType = 0;
@@ -52,9 +49,8 @@ QPixmap PrintBarcodeItem::_generateCode(float height)
 	if (base.isNull())
 	{
 		// 内容含码制不支持的字符（Code128 不认汉字/全角符号等）时会走到这里
-		qWarning("条码编码失败：%s（内容=\"%s\"）",
-				 qPrintable(_zint.lastError()),
-				 qPrintable(_printItemDataPtr->content));
+		qWarning("条码编码失败：%s（内容=\"%s\"）", qPrintable(_zint.lastError()),
+		         qPrintable(_printItemDataPtr->content));
 	}
 	return base;
 }
@@ -79,8 +75,7 @@ QSize PrintBarcodeItem::snapDisplaySize(const QPixmap& base, const QRectF& rect)
 	// 加载模板/撤销重做由 _keepStoredGeometry 在 updateContent() 里拦住，不会改写模板里的宽度。
 	// 下限 1 个打印点（300dpi 下 0.085mm），过窄时 printPixmap() 会告警
 	const int savedWidth = qMax(1, qRound(rect.width()));
-	const int dotsPerModule = qMax(1,
-		static_cast<int>(std::floor(savedWidth / pxPerMM * dpi / 25.4 / modules)));
+	const int dotsPerModule = qMax(1, static_cast<int>(std::floor(savedWidth / pxPerMM * dpi / 25.4 / modules)));
 
 	const int widthPx = qMax(1, qRound(dotsPerModule * modules * pxPerMM * 25.4 / dpi));
 
@@ -95,7 +90,7 @@ QPixmap PrintBarcodeItem::printPixmap(double rectW, double rectH, double xRate, 
 	{
 		// 基图为空却还来打印：会退化成把显示位图按原尺寸贴上去，尺寸必然不对
 		qWarning("条码打印缺少基图（内容=\"%s\"），已回退到显示位图，打印尺寸不可靠",
-				 qPrintable(_printItemDataPtr->content));
+		         qPrintable(_printItemDataPtr->content));
 		return PrintImageItem::printPixmap(rectW, rectH, xRate, yRate);
 	}
 
@@ -105,33 +100,32 @@ QPixmap PrintBarcodeItem::printPixmap(double rectW, double rectH, double xRate, 
 	const int modules = _baseModules(base, _zint.encodedWidth());
 
 	const QPixmap normalized = (base.width() == modules)
-		? base
-		: base.scaled(modules, base.height(), Qt::IgnoreAspectRatio, Qt::FastTransformation);
+	                               ? base
+	                               : base.scaled(modules, base.height(), Qt::IgnoreAspectRatio, Qt::FastTransformation);
 
 	const int dotsPerModule = qMax(1, (int)qRound(rectW * xRate / modules));
 	const int heightDots = qMax(1, (int)qRound(rectH * yRate));
 
 	// 批量打印时同一元素的模块数与目标尺寸在整批内不变，位图只需缩放一次
-	if (!_printCache.isNull() && _printCacheKey == base.cacheKey()
-		&& _printCacheDpm == dotsPerModule && _printCacheHeight == heightDots)
+	if (!_printCache.isNull() && _printCacheKey == base.cacheKey() && _printCacheDpm == dotsPerModule &&
+	    _printCacheHeight == heightDots)
 	{
 		return _printCache;
 	}
 
 	// 打印尺寸诊断：设计宽 → 基图 → 模块数 → 每模块打印点。条码打印尺寸异常时看这一行
 	qInfo("条码打印：内容=\"%s\" 基图=%dx%d 模块=%d 元素=%.1fx%.1f设计px "
-		  "xRate=%.4f 每模块=%d点 输出=%dx%d点(宽%.2fmm)",
-		  qPrintable(_printItemDataPtr->content), base.width(), base.height(), modules,
-		  rectW, rectH, xRate, dotsPerModule, modules * dotsPerModule, heightDots,
-		  xRate > 0.0 ? (modules * dotsPerModule) / (xRate * _designPxPerMM()) : 0.0);
+	      "xRate=%.4f 每模块=%d点 输出=%dx%d点(宽%.2fmm)",
+	      qPrintable(_printItemDataPtr->content), base.width(), base.height(), modules, rectW, rectH, xRate,
+	      dotsPerModule, modules * dotsPerModule, heightDots,
+	      xRate > 0.0 ? (modules * dotsPerModule) / (xRate * _designPxPerMM()) : 0.0);
 
 	if (dotsPerModule < 2)
 	{
 		qWarning("条码打印模块宽度仅 %d 个打印点，激光扫码枪可能读不出，建议加宽条码", dotsPerModule);
 	}
 
-	_printCache = normalized.scaled(modules * dotsPerModule, heightDots,
-					   Qt::IgnoreAspectRatio, Qt::FastTransformation);
+	_printCache = normalized.scaled(modules * dotsPerModule, heightDots, Qt::IgnoreAspectRatio, Qt::FastTransformation);
 	_printCacheKey = base.cacheKey();
 	_printCacheDpm = dotsPerModule;
 	_printCacheHeight = heightDots;

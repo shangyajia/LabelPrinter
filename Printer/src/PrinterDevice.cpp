@@ -17,7 +17,7 @@ PrinterDevice::PrinterDevice()
 
 		_printer->setColorMode(QPrinter::GrayScale);
 		_printer->setPageMargins(0, 0, 0, 0, QPrinter::Millimeter);
-		_printer->setFullPage(true);//true 支持在整个页面上绘制；否则将绘制限制在设备的可打印区域
+		_printer->setFullPage(true); // true 支持在整个页面上绘制；否则将绘制限制在设备的可打印区域
 		// 1 英寸 = 25.4 mm。之前写 24.5，等于把整页内容以左上角为原点放大 3.67%，
 		// 40mm 高的标签底部会多出约 1.5mm，叠加标签间隙后正好压到缝隙上。
 		_mmToDot = _printer->resolution() / 25.4;
@@ -30,7 +30,7 @@ PrinterDevice::PrinterDevice()
 
 PrinterDevice::~PrinterDevice()
 {
-	delete _printer;	// delete nullptr 是安全的
+	delete _printer; // delete nullptr 是安全的
 	_printer = nullptr;
 }
 
@@ -41,20 +41,23 @@ bool PrinterDevice::isNull() const
 
 QString PrinterDevice::printerName() const
 {
-	if (_printer == nullptr) return "Not installed Printer";
+	if (_printer == nullptr)
+		return "Not installed Printer";
 
 	return _printer->printerName();
 }
 
-int  PrinterDevice::dpi() const
+int PrinterDevice::dpi() const
 {
-	if (_printer == nullptr) return 0;
+	if (_printer == nullptr)
+		return 0;
 	return _printer->resolution();
 }
 
 bool PrinterDevice::setPaperSize(double w, double h)
 {
-	if (_printer == nullptr) return false;
+	if (_printer == nullptr)
+		return false;
 
 	if (w <= 0.0 || h <= 0.0)
 	{
@@ -83,8 +86,8 @@ PrinterDevice::PrintConfirm PrinterDevice::confirmJob(const QString& docName, in
 	}
 
 	HANDLE hPrinter = nullptr;
-	if (!OpenPrinterW(const_cast<wchar_t*>(reinterpret_cast<const wchar_t*>(printerName().utf16())),
-					  &hPrinter, nullptr))
+	if (!OpenPrinterW(const_cast<wchar_t*>(reinterpret_cast<const wchar_t*>(printerName().utf16())), &hPrinter,
+	                  nullptr))
 	{
 		detail = QString("打不开打印队列，错误码 %1").arg(GetLastError());
 		return PrintConfirm::NoPrinter;
@@ -94,11 +97,13 @@ PrinterDevice::PrintConfirm PrinterDevice::confirmJob(const QString& docName, in
 	const auto findJob = [hPrinter, &docName](JOB_INFO_2W& out) -> bool {
 		DWORD needed = 0, returned = 0;
 		EnumJobsW(hPrinter, 0, 0xFFFFFFFF, 2, nullptr, 0, &needed, &returned);
-		if (0 == needed) return false;
+		if (0 == needed)
+			return false;
 
 		QByteArray buffer(int(needed), 0);
-		if (!EnumJobsW(hPrinter, 0, 0xFFFFFFFF, 2, reinterpret_cast<LPBYTE>(buffer.data()),
-					   needed, &needed, &returned) || 0 == returned)
+		if (!EnumJobsW(hPrinter, 0, 0xFFFFFFFF, 2, reinterpret_cast<LPBYTE>(buffer.data()), needed, &needed,
+		               &returned) ||
+		    0 == returned)
 		{
 			return false;
 		}
@@ -127,12 +132,11 @@ PrinterDevice::PrintConfirm PrinterDevice::confirmJob(const QString& docName, in
 			seenQueued = true;
 			pages = int(job.PagesPrinted > 0 ? job.PagesPrinted : job.TotalPages);
 
-			if (job.Status & (JOB_STATUS_DELETED | JOB_STATUS_ERROR | JOB_STATUS_OFFLINE
-							  | JOB_STATUS_PAPEROUT | JOB_STATUS_USER_INTERVENTION))
+			if (job.Status & (JOB_STATUS_DELETED | JOB_STATUS_ERROR | JOB_STATUS_OFFLINE | JOB_STATUS_PAPEROUT |
+			                  JOB_STATUS_USER_INTERVENTION))
 			{
 				ClosePrinter(hPrinter);
-				detail = QString("打印队列状态 0x%1（卡纸/缺纸/脱机/作业被删除）")
-					.arg(job.Status, 0, 16);
+				detail = QString("打印队列状态 0x%1（卡纸/缺纸/脱机/作业被删除）").arg(job.Status, 0, 16);
 				return PrintConfirm::Failed;
 			}
 

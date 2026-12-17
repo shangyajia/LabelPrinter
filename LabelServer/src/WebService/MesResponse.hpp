@@ -52,9 +52,7 @@ inline QJsonValue stripJsonNull(const QJsonValue& v)
 inline std::string toCompactJsonNoNull(const QJsonValue& v)
 {
 	const QJsonValue cleaned = stripJsonNull(v);
-	QJsonDocument doc = cleaned.isArray()
-		? QJsonDocument(cleaned.toArray())
-		: QJsonDocument(cleaned.toObject());
+	QJsonDocument doc = cleaned.isArray() ? QJsonDocument(cleaned.toArray()) : QJsonDocument(cleaned.toObject());
 
 	return doc.toJson(QJsonDocument::Compact).toStdString();
 }
@@ -62,12 +60,12 @@ inline std::string toCompactJsonNoNull(const QJsonValue& v)
 /// @brief MES 响应解析结果
 struct MesResponse
 {
-	bool		ok = false;		///< 原始 JSON 是否解析成功
-	int			type = 0;		///< MES 返回码，0 表示成功
-	std::string	message;		///< MES 返回信息（业务失败时含原因，如"查無此工單。"）
-	bool		hasData = false;///< Data 节点是否存在且为对象/数组（null 时为 false）
-	QJsonValue	data;			///< Data 节点（仅 hasData 为 true 时有效）
-	std::string	error;			///< JSON 解析失败原因（ok 为 false 时有效）
+	bool ok = false;      ///< 原始 JSON 是否解析成功
+	int type = 0;         ///< MES 返回码，0 表示成功
+	std::string message;  ///< MES 返回信息（业务失败时含原因，如"查無此工單。"）
+	bool hasData = false; ///< Data 节点是否存在且为对象/数组（null 时为 false）
+	QJsonValue data;      ///< Data 节点（仅 hasData 为 true 时有效）
+	std::string error;    ///< JSON 解析失败原因（ok 为 false 时有效）
 };
 
 /// @brief 解析 MES 响应字符串。Data 为 null 不会抛异常，Type/Message 始终可用。
@@ -85,8 +83,8 @@ inline MesResponse parseMesResponse(const QString& resData)
 	QJsonDocument doc = QJsonDocument::fromJson(resData.toUtf8(), &parseErr);
 	if (parseErr.error != QJsonParseError::NoError || !doc.isObject())
 	{
-		ret.error = std::string("JSON 格式错误(offset ") + std::to_string(parseErr.offset)
-			+ "):" + parseErr.errorString().toStdString();
+		ret.error = std::string("JSON 格式错误(offset ") + std::to_string(parseErr.offset) +
+		            "):" + parseErr.errorString().toStdString();
 		return ret;
 	}
 

@@ -1,7 +1,7 @@
 #pragma once
 #include <string_view>
 
-inline constexpr std::string_view CUR0042_9  = "CUR0042-9";
+inline constexpr std::string_view CUR0042_9 = "CUR0042-9";
 inline constexpr std::string_view CUR0042_10 = "CUR0042-10";
 inline constexpr std::string_view CUR0042_11 = "CUR0042-11";
 inline constexpr std::string_view CUR0042_12 = "CUR0042-12";

@@ -1,0 +1,62 @@
+# 项目 C++ 代码格式化风格（TRAE / clangd / VS / clang-format 通用）
+# 与现有代码保持一致：Tab 缩进、Allman 大括号、指针靠左、中文注释保留。
+Language: Cpp
+BasedOnStyle: Microsoft
+
+# 缩进：使用 Tab（对齐宽度按 4 列计算）
+IndentWidth: 4
+TabWidth: 4
+UseTab: ForIndentation
+ContinuationIndentWidth: 4
+
+# 大括号：函数/类/控制语句独占一行（Allman 风格），但 Lambda 的 { 紧跟签名不换行
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterCaseLabel: true
+  AfterClass: true
+  AfterControlStatement: Always
+  AfterEnum: true
+  AfterFunction: true
+  AfterNamespace: true
+  AfterStruct: true
+  AfterUnion: true
+  AfterExternBlock: true
+  BeforeCatch: true
+  BeforeElse: true
+  BeforeWhile: true
+  BeforeLambdaBody: false
+  IndentBraces: false
+  SplitEmptyFunction: true
+  SplitEmptyRecord: true
+  SplitEmptyNamespace: true
+# public/private 与 class 同级（配合 Tab 缩进）
+AccessModifierOffset: -4
+
+# 指针对齐：Type* p / const T& v
+PointerAlignment: Left
+DerivePointerAlignment: false
+ReferenceAlignment: Left
+
+# 列宽与括号内参数打包（减少 Lambda/调用参数被逐行拆开）
+ColumnLimit: 120
+BinPackArguments: true
+BinPackParameters: true
+AlignAfterOpenBracket: Align
+
+# 短语句不合并到一行，保持清晰易读
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortLambdasOnASingleLine: All
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+
+# 命名空间内容不额外缩进
+NamespaceIndentation: None
+
+# 保持原有 include 顺序，不自动重排
+SortIncludes: Never
+IncludeBlocks: Preserve
+
+# 保留中文及 UTF-8 字符
+Standard: Latest

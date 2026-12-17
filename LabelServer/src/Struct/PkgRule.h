@@ -11,8 +11,4 @@ struct PkgRule
 	std::string snCmt;
 };
 
-REFLECTION_WITH_NAME(PkgRule, "pkg_rule",
-	pkgCate,
-	pkgType,
-	snCmt
-)
+REFLECTION_WITH_NAME(PkgRule, "pkg_rule", pkgCate, pkgType, snCmt)

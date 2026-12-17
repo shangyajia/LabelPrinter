@@ -1,6 +1,6 @@
 ﻿#pragma once
-#include "ServiceHeader.h"
-
+#include <map>
+#include <vector>
 #include "Struct/LabelFmt.h"
 
 class LabelService
@@ -8,9 +8,9 @@ class LabelService
 public:
 	bool saveLabelFmt(const LabelFmt& labelFmt);
 
-	std::string loadLabelFmt(const std::string& customerCode, const std::string& pol, const std::string& labelType);
+	QString loadLabelFmt(const QString& customerCode, const QString& pol, const QString& labelType);
 
 	std::vector<LabelCustomerPOL> getAllCustomerPOL();
 
-	void loadCustomerPOL(std::map<std::string, std::vector<std::string> >& ret);
+	void loadCustomerPOL(std::map<QString, std::vector<QString>>& ret);
 };

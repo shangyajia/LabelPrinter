@@ -20,25 +20,16 @@ struct LabelMESTrx
 	std::string rxRaw = "";
 };
 
-REFLECTION_WITH_NAME(LabelMESTrx, "label_mes_trx",
-	woId,
-	customerCode,
-	pol,
-	packageType,
-	rxRaw
-)
+REFLECTION_WITH_NAME(LabelMESTrx, "label_mes_trx", woId, customerCode, pol, packageType, rxRaw)
 
-PricerLabel::PricerLabel(QWidget* parent)
-	: QMainWindow(parent)
+PricerLabel::PricerLabel(QWidget* parent) : QMainWindow(parent)
 {
 	ui.setupUi(this);
 
 	ui.cmb_pkgType->addItems(QStringList() << "大箱" << "小箱" << "卷盤");
 }
 
-PricerLabel::~PricerLabel()
-{
-}
+PricerLabel::~PricerLabel() {}
 
 void PricerLabel::on_btn_ok_clicked()
 {

@@ -8,9 +8,12 @@
 
 class DepGraph;
 
-enum class ItemStatus :int
+enum class ItemStatus : int
 {
-	NUL, Drawing, Moving, Resizing
+	NUL,
+	Drawing,
+	Moving,
+	Resizing
 };
 
 /**
@@ -21,7 +24,7 @@ enum class ItemStatus :int
  *
  * 交互流程：Drawing → Moving/Resizing → NUL
  */
-class PrintItem :public QObject, public QAbstractGraphicsShapeItem
+class PrintItem : public QObject, public QAbstractGraphicsShapeItem
 {
 	Q_OBJECT
 public:
@@ -108,8 +111,8 @@ public:
 	///        就是 0.2mm 级别——首尾字被裁一小截。
 	///        这里先度量打印字体的 ink bounds，把基线起点左移 ink.left()，
 	///        再用 drawText(point, text) 绘制，避开 rect 裁剪。
-	static void drawPrintText(QPainter& painter, const QFont& font,
-		const QRectF& rect, Qt::Alignment alignment, const QString& text);
+	static void drawPrintText(QPainter& painter, const QFont& font, const QRectF& rect, Qt::Alignment alignment,
+	                          const QString& text);
 
 	/// @brief 当前**在场景里**的所有打印元素，按加入场景的先后排序（= 绘制顺序）。
 	///        从场景移除但对象还活着的元素（撤销栈里的）不会出现在结果里。
@@ -118,8 +121,7 @@ public:
 	/// @brief 直接取某个场景里的打印元素（打开模板时场景可能不止一个）。
 	static QList<PrintItem*> printItemsInScene(QGraphicsScene* scene);
 
-static void drawItem2Painter(QPainter& painter, double xRate, double yRate);
-
+	static void drawItem2Painter(QPainter& painter, double xRate, double yRate);
 
 protected:
 	void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget = nullptr) override;
@@ -164,7 +166,7 @@ protected:
 
 	virtual void _paintContent(QPainter* painter) = 0;
 
-	virtual void  getPixmap(QPainter& painter) = 0;
+	virtual void getPixmap(QPainter& painter) = 0;
 
 	virtual void _drawItem2Painter(QPainter& painter, double xRate, double yRate) = 0;
 
@@ -177,29 +179,28 @@ protected:
 	virtual void mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event) override;
 
 private:
-	friend class DepGraph;   // 关联传播需要调用 protected 的 updateContent()
+	friend class DepGraph; // 关联传播需要调用 protected 的 updateContent()
 
 	void _drawCursorRects(QPainter* painter);
-	int  _mousePosInCursorRects(const QPointF& pt);
+	int _mousePosInCursorRects(const QPointF& pt);
 
 protected:
 	PrintItemData* _printItemDataPtr;
 
 protected:
 	QRectF _rect;
-	QPen   _selectedPen;
+	QPen _selectedPen;
 	QBrush _cursorBrush;
-	int    _stretchDir;
-	bool	_isModify = true;
+	int _stretchDir;
+	bool _isModify = true;
 
 protected:
 	ItemStatus _itemStatus;
 	QPointF m_pressedPos;
 
-	QVector<QRectF> _cursorRects;//leftTop 逆时针
+	QVector<QRectF> _cursorRects; // leftTop 逆时针
 
 	const static inline QSizeF _cursorSize = QSizeF(3, 3);
 
 	static inline QList<PrintItem*> _items;
-
 };

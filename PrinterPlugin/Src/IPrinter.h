@@ -4,8 +4,8 @@
 
 struct PrinterParam
 {
-	int pageWidth = 0; //width mm
-	int pageHeight = 0;//height mm
+	int pageWidth = 0;  // width mm
+	int pageHeight = 0; // height mm
 
 	int pageOrientation = 0;
 
@@ -14,8 +14,8 @@ struct PrinterParam
 	float marginRight = 0.0f;
 	float marginBottom = 0.0f;
 
-	//QPageLayout::Portrait		0	The page size is used in its default orientation
-	//QPageLayout::Landscape	1	The page size is rotated through 90 degrees
+	// QPageLayout::Portrait		0	The page size is used in its default orientation
+	// QPageLayout::Landscape	1	The page size is rotated through 90 degrees
 	int layoutOrientation = 0;
 
 	float labelWidth = 10.0f;
@@ -28,13 +28,13 @@ public:
 	IPrinter() = default;
 	virtual ~IPrinter() = default;
 
-	virtual void  print(QImage& image) = 0;
+	virtual void print(QImage& image) = 0;
 
 	virtual void printerSet(QImage& image) = 0;
 
 	virtual void printerPageSet() = 0;
 
-	virtual void  printPreview(QImage& image) = 0;
+	virtual void printPreview(QImage& image) = 0;
 
 	virtual const PrinterParam& getPrinterParams() const = 0;
 

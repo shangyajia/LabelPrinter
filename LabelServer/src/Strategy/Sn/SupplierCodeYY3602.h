@@ -3,9 +3,8 @@
 #include "SnWithSeqBase.h"
 #include "Sequence/Base36/Base36Calc.h"
 
-
 /// (供應商代碼)(年)(36进制6码)(36进制2码每次从1开始)
-class SupplierCodeYY3602 :public SnWithSeqBase
+class SupplierCodeYY3602 : public SnWithSeqBase
 {
 public:
 	SupplierCodeYY3602() = default;

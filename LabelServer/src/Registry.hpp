@@ -15,8 +15,7 @@
 /// 这里后，只有两种明确语义：
 ///   - find()  未命中返回 nullptr，由调用方给出该场景的错误文案；
 ///   - add()   重复键直接抛，配置错误在首次使用时暴露，不再被 std::map 静默吞掉。
-template<typename Key, typename Value>
-class Registry
+template <typename Key, typename Value> class Registry
 {
 public:
 	using Map = std::map<Key, Value>;
@@ -39,10 +38,7 @@ public:
 	}
 
 	/// 覆盖已有键（用于运行期替换，如标签项重绑定）
-	void set(const Key& key, Value value)
-	{
-		_map.insert_or_assign(key, std::move(value));
-	}
+	void set(const Key& key, Value value) { _map.insert_or_assign(key, std::move(value)); }
 
 	const Value* find(const Key& key) const
 	{

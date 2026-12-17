@@ -7,7 +7,7 @@
  *        原实现在 paint() 里调 QGraphicsEllipseItem::setRect()，等于在绘制中改几何
  *        （Qt 明令禁止，会触发 prepareGeometryChange 递归），现已改为直接用数据矩形绘制。
  */
-class PrintEllipseItem :public PrintItem
+class PrintEllipseItem : public PrintItem
 {
 public:
 	explicit PrintEllipseItem(QGraphicsItem* parent = nullptr);
@@ -16,7 +16,7 @@ public:
 public:
 	QRectF boundingRect() const override;
 	void updateContent() override;
-	void setRect(const QRectF& rect)override;
+	void setRect(const QRectF& rect) override;
 
 protected:
 	void _paintContent(QPainter* painter) override;

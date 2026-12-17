@@ -5,8 +5,7 @@
 
 #pragma execution_character_set("utf-8")
 
-WoInputDlg::WoInputDlg(const QString& woID, const QString& pkgType, QWidget* parent)
-	: QDialog(parent)
+WoInputDlg::WoInputDlg(const QString& woID, const QString& pkgType, QWidget* parent) : QDialog(parent)
 {
 	ui.setupUi(this);
 
@@ -15,7 +14,7 @@ WoInputDlg::WoInputDlg(const QString& woID, const QString& pkgType, QWidget* par
 	ui.comboBox_pkgType->addItems(AppData::instance().pkgTypeMapper.keys());
 
 	ui.lineEdit_wo->setText(woID);
-	ui.comboBox_pkgType->setCurrentText(pkgType);	
+	ui.comboBox_pkgType->setCurrentText(pkgType);
 	// QDateEdit 不能真正为空（QDateTimeEdit 始终持有有效日期，setDate(QDate()) 会被忽略）。
 	// 用 minimumDate 当"未填写"哨兵，配合 specialValueText 让它显示为空白
 	ui.dateEdit_prod->setMinimumDate(QDate(2000, 1, 1));
@@ -29,16 +28,14 @@ WoInputDlg::WoInputDlg(const QString& woID, const QString& pkgType, QWidget* par
 	_prodCalendar->installEventFilter(this);
 }
 
-WoInputDlg::~WoInputDlg()
-{
-}
+WoInputDlg::~WoInputDlg() {}
 
 bool WoInputDlg::eventFilter(QObject* watched, QEvent* event)
 {
 	// 只在日期仍为空（停在哨兵值）时翻到当月：用户已选过日期就按他选的显示。
 	// 用 setCurrentPage 只改变显示的月份，不触发选中日期信号，编辑框保持空白。
-	if (watched == _prodCalendar && event->type() == QEvent::Show
-		&& ui.dateEdit_prod->date() == ui.dateEdit_prod->minimumDate())
+	if (watched == _prodCalendar && event->type() == QEvent::Show &&
+	    ui.dateEdit_prod->date() == ui.dateEdit_prod->minimumDate())
 	{
 		const QDate today = QDate::currentDate();
 		_prodCalendar->setCurrentPage(today.year(), today.month());
@@ -55,12 +52,12 @@ void WoInputDlg::on_btn_ok_clicked()
 		QMessageBox::warning(this, "提示", "工单号不能为空");
 		ui.lineEdit_wo->setFocus();
 		return;
-	}	
+	}
 
 	// 停在哨兵值上就是没填，传空字符串给后端，不要传 2000-01-01
 	prodDate = (ui.dateEdit_prod->date() == ui.dateEdit_prod->minimumDate())
-		? QString()
-		: ui.dateEdit_prod->date().toString("yyyy-MM-dd");
+	               ? QString()
+	               : ui.dateEdit_prod->date().toString("yyyy-MM-dd");
 
 	if (prodDate.isEmpty())
 	{
@@ -78,12 +75,9 @@ void WoInputDlg::on_btn_ok_clicked()
 		return;
 	}
 
-
-
 	woId = wo;
 	pkgTypeZH = ui.comboBox_pkgType->currentText();
 	batchQty = qty;
-	inputPn = ui.lineEdit_inputPn->text().trimmed();
 
 	accept();
 }

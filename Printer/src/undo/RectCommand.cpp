@@ -3,9 +3,7 @@
 #include "../PrintItem.h"
 
 RectCommand::RectCommand(QGraphicsScene* scene, const QVector<RectCommandItem_t>& items, QUndoCommand* parent)
-	:QUndoCommand(parent)
-	, _scene(scene)
-	, _items(items)
+    : QUndoCommand(parent), _scene(scene), _items(items)
 {
 }
 

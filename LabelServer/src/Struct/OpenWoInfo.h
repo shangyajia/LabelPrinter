@@ -16,16 +16,4 @@ struct OpenWoInfo
 	std::string ShipDate;
 };
 
-
-REFLECTION(OpenWoInfo,
-	OriLineId,
-	LineId,
-	UdePn,
-	WoId,
-	WoQty,
-	CustomerPo,
-	CustomerId,
-	ShipDate
-)
-
-
+REFLECTION(OpenWoInfo, OriLineId, LineId, UdePn, WoId, WoQty, CustomerPo, CustomerId, ShipDate)

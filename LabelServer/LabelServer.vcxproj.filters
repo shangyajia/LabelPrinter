@@ -203,8 +203,20 @@
     <ClCompile Include="src\Strategy\Lot\LotSeqMini.cpp">
       <Filter>Strategy\Lot</Filter>
     </ClCompile>
-    <ClCompile Include="src\Strategy\UdePn\UdePn.cpp">
-      <Filter>Strategy\UdePn</Filter>
+    <ClCompile Include="src\Service\LabelPwdService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\LabelFieldService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\PkgTypeService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\LabelPrintRecordService.cpp">
+      <Filter>Service</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Service\LabelFmtService.cpp">
+      <Filter>Service</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -523,8 +535,50 @@
     <ClInclude Include="src\Strategy\Lot\LotSeqMini.h">
       <Filter>Strategy\Lot</Filter>
     </ClInclude>
-    <ClInclude Include="src\Strategy\UdePn\UdePn.h">
-      <Filter>Strategy\UdePn</Filter>
+    <ClInclude Include="src\Struct\LabelPwd.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\LabelPwdService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Controller\LabelPwdController.hpp">
+      <Filter>Controller</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\LabelField.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\LabelFmt.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\LabelFieldService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Controller\LabelFieldController.hpp">
+      <Filter>Controller</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\PkgType.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\PkgTypeService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Controller\PkgTypeController.hpp">
+      <Filter>Controller</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Struct\LabelPrintRecord.h">
+      <Filter>Struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\LabelPrintRecordService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Controller\LabelPrintRecordController.hpp">
+      <Filter>Controller</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Service\LabelFmtService.h">
+      <Filter>Service</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Controller\LabelFmtController.hpp">
+      <Filter>Controller</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -6,8 +6,8 @@
 #include <QJsonArray>
 #include <QMenu>
 #include <QClipboard>
+#include <QFile>
 
-#include "WebService.hpp"
 #include "AppData/AppData.h"
 #include "Config/Config.h"
 #include "AppEvent/AppEvent.hpp"
@@ -15,8 +15,7 @@
 
 #pragma execution_character_set("utf-8")
 
-PrintLogDlg::PrintLogDlg(QWidget* parent)
-	: QDialog(parent)
+PrintLogDlg::PrintLogDlg(QWidget* parent) : QDialog(parent)
 {
 	ui.setupUi(this);
 
@@ -24,9 +23,7 @@ PrintLogDlg::PrintLogDlg(QWidget* parent)
 	_init();
 }
 
-PrintLogDlg::~PrintLogDlg()
-{
-}
+PrintLogDlg::~PrintLogDlg() {}
 
 void PrintLogDlg::_initStyle()
 {
@@ -57,7 +54,7 @@ void PrintLogDlg::_init()
 		// 通过位置找到鼠标下的单元格
 		QModelIndex index = ui.tableView->indexAt(pos);
 		if (!index.isValid())
-			return;   // 点在空白区域，不弹菜单
+			return; // 点在空白区域，不弹菜单
 
 		QMenu menu(this);
 		QAction* copyAction = menu.addAction("复制");
@@ -66,12 +63,11 @@ void PrintLogDlg::_init()
 		connect(copyAction, &QAction::triggered, this, [this, index]() {
 			QString text = index.data(Qt::DisplayRole).toString();
 			QApplication::clipboard()->setText(text);
-			});
+		});
 
 		// 在鼠标位置弹出菜单（注意用 viewport 转换坐标）
 		menu.exec(ui.tableView->viewport()->mapToGlobal(pos));
-		
-		});
+	});
 }
 
 void PrintLogDlg::on_btn_query_clicked()
@@ -85,16 +81,16 @@ void PrintLogDlg::on_btn_query_clicked()
 
 	LabelPrintRecordService srv;
 
-	const auto& vec = srv.getPrintRecord(std::string(woId.toUtf8()));
+	const auto& vec = srv.getPrintRecord(woId);
 
 	QJsonArray jsonArr;
 	for (size_t i = 0, length = vec.size(); i < length; i++)
 	{
-		QString rxRaw = QString(vec[i].label.c_str());
+		QString rxRaw = vec[i].label;
 		QJsonDocument doc = QJsonDocument::fromJson(rxRaw.toUtf8());
 		QJsonObject obj = doc.object();
 		obj["Id"] = QString::number(vec[i].id);
-		obj["TrxGuid"] = QString(vec[i].trxGuid.c_str());
+		obj["TrxGuid"] = vec[i].trxGuid;
 		jsonArr.append(obj);
 	}
 
@@ -126,17 +122,16 @@ void PrintLogDlg::on_btn_print_clicked()
 	LabelPrintRecordService srv;
 	const LabelPrintRecord record = srv.getPrintRecordId(id.toInt());
 
-	// 库里存的是 UTF-8，直接 c_str() 构造 QString 会按 Latin-1 解，中文变乱码
-	QString custID = QString::fromStdString(record.customerCode);
-	QString pol = QString::fromStdString(record.pol);
-	QString pkgType = QString::fromStdString(record.labelType);
+	QString custID = record.customerCode;
+	QString pol = record.pol;
+	QString pkgType = record.labelType;
 
 	// 英文包型 -> 中文包型：反查一次即可
 	const QString pkgTypeZH = AppData::instance().pkgTypeMapper.key(pkgType);
 
 	if (AppData::instance().customerId.isEmpty())
 	{
-		emit AppEvent::instance()->openFile(custID, pol, pkgTypeZH);
+		emit AppEvent::instance() -> openFile(custID, pol, pkgTypeZH);
 	}
 	else
 	{
@@ -145,12 +140,15 @@ void PrintLogDlg::on_btn_print_clicked()
 
 		if (AppData::instance().customerId != custID || AppData::instance().pol != pol || pkgTypeEN != pkgType)
 		{
-			if (QMessageBox::Yes != QMessageBox::question(this, "提示", QString("即将打开 %1 %2 %3,是否执行?").arg(custID).arg(pol).arg(pkgTypeZH)))  return;
+			if (QMessageBox::Yes !=
+			    QMessageBox::question(this, "提示",
+			                          QString("即将打开 %1 %2 %3,是否执行?").arg(custID).arg(pol).arg(pkgTypeZH)))
+				return;
 
-			emit AppEvent::instance()->openFile(custID, pol, pkgTypeZH);
+			emit AppEvent::instance() -> openFile(custID, pol, pkgTypeZH);
 		}
 	}
 
-	//QString trxGuid = _model->getTrxGuid(row);
-	emit AppEvent::instance()->printSignal(id.toInt());
+	// QString trxGuid = _model->getTrxGuid(row);
+	emit AppEvent::instance() -> printSignal(id.toInt());
 }

@@ -7,7 +7,6 @@
 #include "42/Cust42Base.h"
 #include "42/CustomerProfile.h"
 
-
 std::shared_ptr<ILabelGen> LabelGenFac::CreateLabelGen(const std::string& customerId)
 {
 	// 只做两件事：按客户 ID 查配置、用配置装配唯一的 42 体系实现。
@@ -26,6 +25,5 @@ std::shared_ptr<ILabelGen> LabelGenFac::CreateLabelGen(const std::string& custom
 	static Registry<std::string, std::shared_ptr<ILabelGen>> cache;
 
 	std::lock_guard<std::mutex> lock(mtx);
-	return cache.getOrCreate(customerId,
-		[&]() { return std::make_shared<Cust42Base>(customerId, *profile); });
+	return cache.getOrCreate(customerId, [&]() { return std::make_shared<Cust42Base>(customerId, *profile); });
 }

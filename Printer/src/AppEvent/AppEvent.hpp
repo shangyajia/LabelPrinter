@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include <QObject>
 
-class AppEvent :public QObject
+class AppEvent : public QObject
 {
 	Q_OBJECT
 

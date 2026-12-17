@@ -3,9 +3,7 @@
 #include "../PrintItem.h"
 
 RotateCommand::RotateCommand(QGraphicsScene* scene, const QVector<RotateCommandItem_t>& items, QUndoCommand* parent)
-	:QUndoCommand(parent)
-	, _scene(scene)
-	, _items(items)
+    : QUndoCommand(parent), _scene(scene), _items(items)
 {
 }
 

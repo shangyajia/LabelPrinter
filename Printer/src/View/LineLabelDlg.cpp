@@ -5,17 +5,14 @@
 #include "AppInit/AppInit.h"
 #include "Service/PkgTypeService.h"
 
-LineLabelDlg::LineLabelDlg(QWidget* parent)
-	: QDialog(parent)
+LineLabelDlg::LineLabelDlg(QWidget* parent) : QDialog(parent)
 {
 	ui.setupUi(this);
 
 	_init();
 }
 
-LineLabelDlg::~LineLabelDlg()
-{
-}
+LineLabelDlg::~LineLabelDlg() {}
 
 void LineLabelDlg::_init()
 {
@@ -27,7 +24,7 @@ void LineLabelDlg::_init()
 	const auto& vec = srv.getPkgType();
 	for (const auto& p : vec)
 	{
-		_cmb->addItem(QString(p.pkgTypeZH.c_str()));
+		_cmb->addItem(p.pkgTypeZH);
 	}
 	_cmb->addItem("");
 
@@ -48,7 +45,7 @@ void LineLabelDlg::_init()
 	ui.tableWidget->setHorizontalHeaderLabels(QStringList() << "线别" << "包装类型" << "料号");
 	ui.tableWidget->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeMode::ResizeToContents);
 	ui.tableWidget->horizontalHeader()->setSectionsClickable(false);
-	//ui.tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeMode::Stretch);
+	// ui.tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeMode::Stretch);
 	ui.tableWidget->horizontalHeader()->setStretchLastSection(true);
 	ui.tableWidget->setAlternatingRowColors(true);
 	ui.tableWidget->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeMode::Stretch);
@@ -78,7 +75,8 @@ void LineLabelDlg::_init()
 	connect(ui.tableWidget, &QTableWidget::doubleClicked, this, [&](const QModelIndex& index) {
 		int col = index.column();
 		int row = index.row();
-		if (1 != col) return;
+		if (1 != col)
+			return;
 
 		_cmb->setCurrentText(index.data().toString());
 
@@ -88,19 +86,20 @@ void LineLabelDlg::_init()
 		_cmb->show();
 
 		_editRow = row;
-		});
+	});
 
 	connect(_cmb, &QComboBox::currentTextChanged, this, [&](const QString& txt) {
-		if (_editRow == -1) return;
+		if (_editRow == -1)
+			return;
 		ui.tableWidget->item(_editRow, 1)->setText(txt);
 		_editRow = -1;
 		_cmb->hide();
-		});
+	});
 
 	connect(ui.tableWidget, &QTableView::pressed, this, [&](const QModelIndex& index) {
 		_cmb->hide();
 		_editRow = -1;
-		});
+	});
 
 	connect(ui.btn_save, &QPushButton::clicked, this, &LineLabelDlg::btn_save_clicked);
 }
@@ -117,9 +116,11 @@ void LineLabelDlg::btn_save_clicked()
 		lineId = ui.tableWidget->item(r, 0)->text();
 		pkgType = ui.tableWidget->item(r, 1)->text();
 		pn = ui.tableWidget->item(r, 2)->text();
-		if (lineId.isEmpty() || pkgType.isEmpty() || pn.isEmpty()) continue;
+		if (lineId.isEmpty() || pkgType.isEmpty() || pn.isEmpty())
+			continue;
 
-		AppData::instance().lineLabels.push_back({ std::string(lineId.toUtf8()),std::string(pn.toUtf8()),std::string(pkgType.toUtf8()) });
+		AppData::instance().lineLabels.push_back(
+		    {std::string(lineId.toUtf8()), std::string(pn.toUtf8()), std::string(pkgType.toUtf8())});
 	}
 
 	AppInit init;

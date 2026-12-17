@@ -14,8 +14,7 @@ using namespace ormpp;
 /// @tparam R 返回类型（query_s 的模板参数）
 /// @param fn  拿到有效连接后执行的查询 lambda，返回 vector<R>
 /// @return 连接不可用时返回空 vector；否则返回 lambda 结果
-template<typename R>
-std::vector<R> fetchOrEmpty(std::function<std::vector<R>(std::shared_ptr<dbng<mysql>>)> fn)
+template <typename R> std::vector<R> fetchOrEmpty(std::function<std::vector<R>(std::shared_ptr<dbng<mysql>>)> fn)
 {
 	auto conn = connection_pool<dbng<mysql>>::instance().get();
 	if (nullptr == conn)

@@ -4,10 +4,7 @@
 #include <QFileInfo>
 #include <QDebug>
 
-PrintPictureItem::PrintPictureItem(QGraphicsItem* parent)
-	: PrintItem(ItemCate::IMG, parent)
-{
-}
+PrintPictureItem::PrintPictureItem(QGraphicsItem* parent) : PrintItem(ItemCate::IMG, parent) {}
 
 void PrintPictureItem::_paintContent(QPainter* painter)
 {
@@ -16,7 +13,8 @@ void PrintPictureItem::_paintContent(QPainter* painter)
 
 void PrintPictureItem::_paint(QPainter* painter)
 {
-	if (_pixmap.isNull()) return;
+	if (_pixmap.isNull())
+		return;
 	QRect rect = _printItemDataPtr->boundingRect.toRect();
 	painter->drawPixmap(rect, _pixmap);
 }
@@ -24,9 +22,8 @@ void PrintPictureItem::_paint(QPainter* painter)
 QRectF PrintPictureItem::boundingRect() const
 {
 	// 和其他元素一致：外扩 _cursorSize/2 给选中手柄留位置，否则手柄被裁掉
-	return _printItemDataPtr->boundingRect.adjusted(
-		-_cursorSize.width() / 2, -_cursorSize.height() / 2,
-		_cursorSize.width() / 2, _cursorSize.height() / 2);
+	return _printItemDataPtr->boundingRect.adjusted(-_cursorSize.width() / 2, -_cursorSize.height() / 2,
+	                                                _cursorSize.width() / 2, _cursorSize.height() / 2);
 }
 
 void PrintPictureItem::updateContent()
@@ -61,16 +58,17 @@ void PrintPictureItem::getPixmap(QPainter& painter)
 	painter.restore();
 }
 
-void  PrintPictureItem::_drawItem2Painter(QPainter& painter, double xRate, double yRate)
+void PrintPictureItem::_drawItem2Painter(QPainter& painter, double xRate, double yRate)
 {
-	if (_pixmap.isNull()) return;
+	if (_pixmap.isNull())
+		return;
 
 	// boundingRect 已是设计像素，直接乘 rate 换打印点，无需先除 zoom
 	const QRectF rect = _printItemDataPtr->boundingRect;
 
 	painter.save();
 	rotatePainter(&painter);
-	painter.drawPixmap(QRectF(rect.left() * xRate, rect.top() * yRate,
-		rect.width() * xRate, rect.height() * yRate).toRect(), _pixmap);
+	painter.drawPixmap(
+	    QRectF(rect.left() * xRate, rect.top() * yRate, rect.width() * xRate, rect.height() * yRate).toRect(), _pixmap);
 	painter.restore();
 }

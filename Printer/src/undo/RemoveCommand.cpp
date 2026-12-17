@@ -3,10 +3,8 @@
 #include "../PrintItem.h"
 
 RemoveCommand::RemoveCommand(QGraphicsScene* scene, PrintItem* item, QUndoCommand* parent)
-	:QUndoCommand(parent)
-	, _scene(scene)
-	, _printItem(item)
-	, _itemInScene(nullptr != item && nullptr != scene && item->scene() == scene)
+    : QUndoCommand(parent), _scene(scene), _printItem(item),
+      _itemInScene(nullptr != item && nullptr != scene && item->scene() == scene)
 {
 }
 
@@ -22,7 +20,8 @@ RemoveCommand::~RemoveCommand()
 
 void RemoveCommand::undo()
 {
-	if (nullptr == _scene || nullptr == _printItem) return;
+	if (nullptr == _scene || nullptr == _printItem)
+		return;
 
 	// 幂等：已经在场景里就不再 addItem（重复添加会触发 Qt 警告且打乱 Z 序）
 	if (_printItem->scene() != _scene)
@@ -36,7 +35,8 @@ void RemoveCommand::undo()
 
 void RemoveCommand::redo()
 {
-	if (nullptr == _scene || nullptr == _printItem) return;
+	if (nullptr == _scene || nullptr == _printItem)
+		return;
 
 	if (_printItem->scene() == _scene)
 	{

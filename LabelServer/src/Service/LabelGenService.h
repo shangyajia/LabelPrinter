@@ -19,14 +19,17 @@ public:
 	/// <param name="pkgType"></param>
 	/// <param name="batchQty"></param>
 	/// <param name="errMsg"></param>
-	/// <param name="labelJson">出参：标签数组的紧凑 JSON 字符串（与存库内容一致，可直接用于响应，避免二次序列化）</param>
-	/// <returns> JSON</returns>
-	bool genLabel(const std::string& userId, const std::string& woId, const std::string& pkgType, int batchQty, const std::string& prodDate, const std::string& inputPn, std::string& errMsg, std::string& labelJson);
+	/// <param name="labelJson">出参：标签数组的紧凑 JSON
+	/// 字符串（与存库内容一致，可直接用于响应，避免二次序列化）</param> <returns> JSON</returns>
+	bool genLabel(const std::string& userId, const std::string& woId, const std::string& pkgType, int batchQty,
+	              const std::string& prodDate, std::string& errMsg, std::string& labelJson);
 
 private:
 	QStringList _getPkgRule(const std::string& custId, const QStringList& mesPkgTypes, std::string& snCmt);
 
-	bool _checkPkgType(const std::shared_ptr<ormpp::dbng<ormpp::mysql>>& conn, const std::string& custId, const std::string& udePn, const QStringList& pkgRules, QString& curPkgType, QString& nextPkgType, QString& lastUserId);
+	bool _checkPkgType(const std::shared_ptr<ormpp::dbng<ormpp::mysql>>& conn, const std::string& custId,
+	                   const std::string& udePn, const QStringList& pkgRules, QString& curPkgType, QString& nextPkgType,
+	                   QString& lastUserId);
 
 	bool _saveGenedLabel(const std::shared_ptr<ormpp::dbng<ormpp::mysql>>& conn, const GeneratedLabel& genLabel);
 };
@@ -34,8 +37,5 @@ private:
 class LabelGenServiceFac
 {
 public:
-	LabelGenServiceFac()
-	{
-		IocContainer::RegisterSimple<LabelGenService>();
-	}
+	LabelGenServiceFac() { IocContainer::RegisterSimple<LabelGenService>(); }
 };

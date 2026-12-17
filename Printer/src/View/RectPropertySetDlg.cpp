@@ -1,7 +1,6 @@
 ﻿#include "RectPropertySetDlg.h"
 
-RectPropertySetDlg::RectPropertySetDlg(PrintItem* printItem, QWidget* parent)
-	: QDialog(parent)
+RectPropertySetDlg::RectPropertySetDlg(PrintItem* printItem, QWidget* parent) : QDialog(parent)
 {
 	ui.setupUi(this);
 
@@ -18,9 +17,7 @@ RectPropertySetDlg::RectPropertySetDlg(PrintItem* printItem, QWidget* parent)
 	}
 }
 
-RectPropertySetDlg::~RectPropertySetDlg()
-{
-}
+RectPropertySetDlg::~RectPropertySetDlg() {}
 
 void RectPropertySetDlg::on_btn_ok_clicked()
 {

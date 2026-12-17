@@ -8,9 +8,7 @@ PkgRuleServiceFac pkgRuleServiceFac;
 
 std::vector<PkgRule> PkgRuleService::getPkgRule(const std::string& custId)
 {
-	return fetchOrEmpty<PkgRule>(
-		[&](std::shared_ptr<dbng<mysql>> conn) {
-			return conn->query_s<PkgRule>(
-				"customerCode = ? ORDER BY pkgCate", custId);
-		});
+	return fetchOrEmpty<PkgRule>([&](std::shared_ptr<dbng<mysql>> conn) {
+		return conn->query_s<PkgRule>("customerCode = ? ORDER BY pkgCate", custId);
+	});
 }

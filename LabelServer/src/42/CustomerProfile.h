@@ -2,7 +2,6 @@
 
 #include <functional>
 #include <memory>
-#include <string>
 #include <string_view>
 #include <vector>
 
@@ -18,7 +17,7 @@ struct PkgStrategies
 {
 	PkgType pkg{};
 	std::function<std::unique_ptr<ILot>()> makeLot; // 空 = LotYYYYMMDD
-	std::function<std::unique_ptr<ISn>()>  makeSn;  // 空 = SupplierCodeYYMM36
+	std::function<std::unique_ptr<ISn>()> makeSn;   // 空 = SupplierCodeYYMM36
 };
 
 /// @brief 一个客户的配置：按包装方式逐条列出，一条 = 一个包装方式。

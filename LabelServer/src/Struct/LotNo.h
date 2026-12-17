@@ -14,16 +14,6 @@ struct LotNo
 	std::string cycleKey;
 	std::string userId = "SYS";
 	std::string updateAt;
-
 };
 
-REFLECTION_WITH_NAME(LotNo, "lot_no",
-	customerCode,
-	udePn,
-	pkgType,
-	lot,
-	cycleRule,
-	cycleKey,
-	userId,
-	updateAt
-)
+REFLECTION_WITH_NAME(LotNo, "lot_no", customerCode, udePn, pkgType, lot, cycleRule, cycleKey, userId, updateAt)

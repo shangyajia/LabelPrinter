@@ -14,7 +14,7 @@
  * setFlags()/prepareGeometryChange() 可能作用在 B 上，几何缓存与选中状态都不可靠，
  * 父对象析构时还可能被重复释放。
  */
-class PrintImageItem :public PrintItem
+class PrintImageItem : public PrintItem
 {
 public:
 	PrintImageItem(ItemCate cate, QGraphicsItem* parent = nullptr);
@@ -60,8 +60,8 @@ private:
 	void _contentAndTextRects(const QRectF& rect, QRectF& contentRect, QRectF& textRect) const;
 
 protected:
-	bool _bPaintTxt; //自绘文字
-	int  _textHeight;//文字高度
+	bool _bPaintTxt; // 自绘文字
+	int _textHeight; // 文字高度
 	Zint::QZint _zint;
 	QPixmap _basePixmap;    // 1 模块 = 1 像素的基图，打印时由 printPixmap 重新整数倍放大
 	QPixmap _displayPixmap; // 按显示尺寸缩放后的位图（1 模块 = 1 场景像素）

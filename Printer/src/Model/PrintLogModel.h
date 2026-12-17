@@ -4,7 +4,7 @@
 #include <QAbstractItemModel>
 #include <QJsonArray.h>
 
-class PrintLogModel :public QAbstractItemModel
+class PrintLogModel : public QAbstractItemModel
 {
 	Q_OBJECT
 
@@ -13,11 +13,11 @@ public:
 
 	~PrintLogModel();
 
-	void setHeaderList(const QStringList&); //设置标题
+	void setHeaderList(const QStringList&); // 设置标题
 
-	void setData(const QJsonArray& jsonArr); //设置数据
+	void setData(const QJsonArray& jsonArr); // 设置数据
 
-	Qt::ItemFlags flags(const QModelIndex& index) const override; //设置可编辑
+	Qt::ItemFlags flags(const QModelIndex& index) const override; // 设置可编辑
 
 	QModelIndex index(int row, int column, const QModelIndex& parent = QModelIndex()) const override;
 

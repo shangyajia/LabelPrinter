@@ -8,7 +8,7 @@ public:
 	static QStringList serialPortList()
 	{
 		QStringList serialPortList;
-		foreach(const QSerialPortInfo & portInfo, QSerialPortInfo::availablePorts())
+		foreach (const QSerialPortInfo& portInfo, QSerialPortInfo::availablePorts())
 		{
 			serialPortList.append(portInfo.portName());
 		}
@@ -48,17 +48,15 @@ public:
 	{
 		bool bOK = false;
 		int nBaudRate = baudRate.toInt(&bOK);
-		if (!bOK) return  static_cast<QSerialPort::BaudRate>(-1);
-		
+		if (!bOK)
+			return static_cast<QSerialPort::BaudRate>(-1);
+
 		return static_cast<QSerialPort::BaudRate>(nBaudRate);
 	}
 
-	static QStringList DataBitsList()
-	{
-		return QStringList() << "5" << "6" << "7" << "8";
-	}
+	static QStringList DataBitsList() { return QStringList() << "5" << "6" << "7" << "8"; }
 
-	static QString DataBits2Str(QSerialPort::DataBits	dataBits)
+	static QString DataBits2Str(QSerialPort::DataBits dataBits)
 	{
 		switch (dataBits)
 		{
@@ -69,7 +67,7 @@ public:
 		case QSerialPort::Data7:
 			return "7";
 		case QSerialPort::Data8:
-			return "8";		
+			return "8";
 		default:
 			break;
 		}
@@ -80,17 +78,15 @@ public:
 	{
 		bool bOK = false;
 		int nDataBits = dataBits.toInt(&bOK);
-		if (!bOK) return static_cast<QSerialPort::DataBits>(-1);
+		if (!bOK)
+			return static_cast<QSerialPort::DataBits>(-1);
 
 		return static_cast<QSerialPort::DataBits>(nDataBits);
 	}
 
-	static QStringList ParityList()
-	{
-		return QStringList() << "None" << "Even" << "Odd" << "Space" << "Mark";
-	}
+	static QStringList ParityList() { return QStringList() << "None" << "Even" << "Odd" << "Space" << "Mark"; }
 
-	static QString Parity2Str(QSerialPort::Parity	parity)
+	static QString Parity2Str(QSerialPort::Parity parity)
 	{
 		switch (parity)
 		{
@@ -103,33 +99,33 @@ public:
 		case QSerialPort::SpaceParity:
 			return "Space";
 		case QSerialPort::MarkParity:
-			return "Mark";		
+			return "Mark";
 		default:
 			break;
 		}
 		return "Unknown";
 	}
 
-
-
-
 	static QSerialPort::Parity Str2Parity(const QString& parity)
 	{
-		
-		if ("None" == parity) return QSerialPort::NoParity;
-		if ("Even" == parity) return QSerialPort::EvenParity;
-		if ("Odd" == parity) return QSerialPort::OddParity;
-		if ("Space" == parity) return QSerialPort::SpaceParity;
-		if ("Mark" == parity) return QSerialPort::MarkParity;
-		return static_cast<QSerialPort::Parity>(-1);;
+
+		if ("None" == parity)
+			return QSerialPort::NoParity;
+		if ("Even" == parity)
+			return QSerialPort::EvenParity;
+		if ("Odd" == parity)
+			return QSerialPort::OddParity;
+		if ("Space" == parity)
+			return QSerialPort::SpaceParity;
+		if ("Mark" == parity)
+			return QSerialPort::MarkParity;
+		return static_cast<QSerialPort::Parity>(-1);
+		;
 	}
 
-	static QStringList StopBitsList()
-	{
-		return QStringList() << "1" << "1.5" << "2";
-	}
+	static QStringList StopBitsList() { return QStringList() << "1" << "1.5" << "2"; }
 
-	static QString StopBits2Str(QSerialPort::StopBits	stopBits)
+	static QString StopBits2Str(QSerialPort::StopBits stopBits)
 	{
 		switch (stopBits)
 		{
@@ -138,7 +134,7 @@ public:
 		case QSerialPort::OneAndHalfStop:
 			return "1.5";
 		case QSerialPort::TwoStop:
-			return "2";		
+			return "2";
 		default:
 			break;
 		}
@@ -148,10 +144,12 @@ public:
 	static QSerialPort::StopBits Str2StopBits(const QString& stopBits)
 	{
 
-		if ("1" == stopBits) return QSerialPort::OneStop;
-		if ("1.5" == stopBits) return QSerialPort::OneAndHalfStop;
-		if ("2" == stopBits) return QSerialPort::TwoStop;		
+		if ("1" == stopBits)
+			return QSerialPort::OneStop;
+		if ("1.5" == stopBits)
+			return QSerialPort::OneAndHalfStop;
+		if ("2" == stopBits)
+			return QSerialPort::TwoStop;
 		return static_cast<QSerialPort::StopBits>(-1);
 	}
-
 };

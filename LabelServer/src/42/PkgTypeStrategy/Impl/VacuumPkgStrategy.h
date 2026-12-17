@@ -5,7 +5,6 @@
 #include "Service/PkgPnService.h"
 #include "../IPkgTypeStrategy.h"
 
-
 /// 真空包装：Pn 命中 pkg_pn 配置表。
 class VacuumPkgStrategy : public IPkgTypeStrategy
 {
@@ -16,8 +15,8 @@ public:
 		const auto& pkgPns = srv->getPkgPn(toStr(PkgType::VacuumPack));
 		for (const auto& pkg : mesPkgs)
 		{
-			if (std::find(ctx.parsedPn.begin(), ctx.parsedPn.end(), pkg.Pn) == ctx.parsedPn.end()
-				&& std::find(pkgPns.begin(), pkgPns.end(), pkg.Pn) != pkgPns.end())
+			if (std::find(ctx.parsedPn.begin(), ctx.parsedPn.end(), pkg.Pn) == ctx.parsedPn.end() &&
+			    std::find(pkgPns.begin(), pkgPns.end(), pkg.Pn) != pkgPns.end())
 			{
 				PackageType t = pkg;
 				t.pkgType = toStr(PkgType::VacuumPack);
@@ -28,4 +27,3 @@ public:
 		}
 	}
 };
-

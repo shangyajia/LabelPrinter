@@ -12,9 +12,22 @@
 
 #pragma execution_character_set("utf-8")
 
-enum class ItemCate :int
+enum class ItemCate : int
 {
-	NUL, QR, TXT, IMG, LINE, CIRCLE, RECT, Code128, Code39, EAN13, Code93, CodaBar, UPCA, UPCE
+	NUL,
+	QR,
+	TXT,
+	IMG,
+	LINE,
+	CIRCLE,
+	RECT,
+	Code128,
+	Code39,
+	EAN13,
+	Code93,
+	CodaBar,
+	UPCA,
+	UPCE
 };
 
 struct ItemCateConvert
@@ -27,32 +40,23 @@ struct ItemCateConvert
 
 	static ItemCate getItemCateByStr(QString str)
 	{
-		if (ItemCateMap.find(str) == ItemCateMap.end()) return ItemCate::NUL;
+		if (ItemCateMap.find(str) == ItemCateMap.end())
+			return ItemCate::NUL;
 		return ItemCateMap.at(str);
 	}
 
-	static QStringList getItemCateBarCodeList()
-	{
-		return QStringList::fromVector(ItemCateStr.mid(3));
-	}
+	static QStringList getItemCateBarCodeList() { return QStringList::fromVector(ItemCateStr.mid(3)); }
+
 private:
-	const static inline QVector<QString> ItemCateStr = { "NUL","QR","TXT","IMG","LINE","CIRCLE","RECT","Code128","Code39" ,"EAN13" ,"Code93","CodaBar","UPCA" ,"UPCE" };
-	const static inline std::map<QString, ItemCate> ItemCateMap =
-	{
-		{"NUL",ItemCate::NUL},
-		{"QR",ItemCate::QR},
-		{"TXT",ItemCate::TXT},
-		{"IMG",ItemCate::IMG},
-		{"LINE",ItemCate::LINE},
-		{"CIRCLE",ItemCate::CIRCLE},
-		{"RECT",ItemCate::RECT},
-		{"Code128",ItemCate::Code128},
-		{"Code39",ItemCate::Code39},
-		{"EAN13",ItemCate::EAN13},
-		{"Code93",ItemCate::Code93},
-		{"CodaBar",ItemCate::CodaBar},
-		{"UPCA",ItemCate::UPCA},
-		{"UPCE",ItemCate::UPCE},
+	const static inline QVector<QString> ItemCateStr = {"NUL",    "QR",      "TXT",     "IMG",    "LINE",
+	                                                    "CIRCLE", "RECT",    "Code128", "Code39", "EAN13",
+	                                                    "Code93", "CodaBar", "UPCA",    "UPCE"};
+	const static inline std::map<QString, ItemCate> ItemCateMap = {
+	    {"NUL", ItemCate::NUL},     {"QR", ItemCate::QR},           {"TXT", ItemCate::TXT},
+	    {"IMG", ItemCate::IMG},     {"LINE", ItemCate::LINE},       {"CIRCLE", ItemCate::CIRCLE},
+	    {"RECT", ItemCate::RECT},   {"Code128", ItemCate::Code128}, {"Code39", ItemCate::Code39},
+	    {"EAN13", ItemCate::EAN13}, {"Code93", ItemCate::Code93},   {"CodaBar", ItemCate::CodaBar},
+	    {"UPCA", ItemCate::UPCA},   {"UPCE", ItemCate::UPCE},
 	};
 };
 
@@ -61,7 +65,7 @@ struct PaperSize
 	double width = 0.0;
 	double height = 0.0;
 
-	friend  QJsonObject& operator<<(QJsonObject& output, const PaperSize& dataInfo)
+	friend QJsonObject& operator<<(QJsonObject& output, const PaperSize& dataInfo)
 	{
 		output.insert("PaperWidth", dataInfo.width);
 		output.insert("PaperHeight", dataInfo.height);
@@ -76,20 +80,17 @@ struct PaperSize
 		return input;
 	}
 
-	bool isEmpty() const
-	{
-		return qFuzzyCompare(width, 0.0) || qFuzzyCompare(height, 0.0);
-	}
+	bool isEmpty() const { return qFuzzyCompare(width, 0.0) || qFuzzyCompare(height, 0.0); }
 };
 
-#define ContentType_Barcode  0x01
-#define ContentType_Display  0x02
+#define ContentType_Barcode 0x01
+#define ContentType_Display 0x02
 
 struct DataSource
 {
-	QString sourceCate = "固定";	//数据源分类
-	QString dataFmt;			//数据格式
-	bool	readOnly = true;	//只读
+	QString sourceCate = "固定"; // 数据源分类
+	QString dataFmt;             // 数据格式
+	bool readOnly = true;        // 只读
 };
 
 struct SubStr
@@ -99,7 +100,7 @@ struct SubStr
 	int contentType = ContentType_Barcode | ContentType_Display;
 	DataSource dataSource;
 
-	friend  QJsonObject& operator<<(QJsonObject& output, const SubStr& dataInfo)
+	friend QJsonObject& operator<<(QJsonObject& output, const SubStr& dataInfo)
 	{
 		output.insert("Content", dataInfo.content);
 		output.insert("RelationalId", dataInfo.relationalId);
@@ -148,13 +149,13 @@ struct SubStr
 		// value() 而不是 operator[]：未知字段名不应该往全局映射表里插一个默认项（键会无界增长）
 		const auto field = AppData::instance().labelFieldZHMapper.value(dataSource.sourceCate);
 
-		if (field.fieldEN.empty())
+		if (field.fieldEN.isEmpty())
 		{
 			err = QString("未知的数据源字段：%1").arg(dataSource.sourceCate);
 			return;
 		}
 
-		const QString fieldEN = QString::fromUtf8(field.fieldEN.c_str());
+		const QString fieldEN = field.fieldEN;
 		if (!json.contains(fieldEN))
 		{
 			err = QString("%1 无法更新").arg(fieldEN);
@@ -165,28 +166,34 @@ struct SubStr
 	}
 };
 
-enum class TextPos:int
+enum class TextPos : int
 {
-	NUL, Top, Bottom
+	NUL,
+	Top,
+	Bottom
 };
 
-enum class QRSecurityLevel :int
+enum class QRSecurityLevel : int
 {
-	L = 1, M, Q, H
+	L = 1,
+	M,
+	Q,
+	H
 };
 
-enum class QRInputMode :int
+enum class QRInputMode : int
 {
-	Data = 0, Unicode, GS1
+	Data = 0,
+	Unicode,
+	GS1
 };
-
 
 enum class Authority
 {
 	NUL,
-	Primary,		//初级
-	Intermediate,	//中级
-	Senior,		//高级
+	Primary,      // 初级
+	Intermediate, // 中级
+	Senior,       // 高级
 };
 
 struct TxtDispaly
@@ -196,9 +203,9 @@ struct TxtDispaly
 	Qt::Alignment alignment = Qt::AlignCenter;
 	TextPos txtPos = TextPos::Bottom;
 	double vOffsetMM = 0.0;
-	int    vOffsetPixel = 0;
+	int vOffsetPixel = 0;
 
-	friend  QJsonObject& operator<<(QJsonObject& output, const TxtDispaly& dataInfo)
+	friend QJsonObject& operator<<(QJsonObject& output, const TxtDispaly& dataInfo)
 	{
 		output.insert("TxtDisplayContent", dataInfo.content);
 		output.insert("TxtDisplayFont", dataInfo.font.toString());
@@ -221,10 +228,10 @@ struct TxtDispaly
 			dataInfo.font.fromString(fontStr);
 		}
 
-		dataInfo.alignment = static_cast<Qt::Alignment>(
-			input.value("TxtDisplayAlignment").toInt(static_cast<int>(dataInfo.alignment)));
-		dataInfo.txtPos = static_cast<TextPos>(
-			input.value("TxtDisplayTxtPos").toInt(static_cast<int>(dataInfo.txtPos)));
+		dataInfo.alignment =
+		    static_cast<Qt::Alignment>(input.value("TxtDisplayAlignment").toInt(static_cast<int>(dataInfo.alignment)));
+		dataInfo.txtPos =
+		    static_cast<TextPos>(input.value("TxtDisplayTxtPos").toInt(static_cast<int>(dataInfo.txtPos)));
 		dataInfo.vOffsetMM = input.value("TxtDisplayVOffsetMM").toDouble(dataInfo.vOffsetMM);
 		dataInfo.vOffsetPixel = input.value("TxtDisplayVOffsetPixel").toInt(dataInfo.vOffsetPixel);
 		return input;
@@ -237,10 +244,10 @@ struct PrintItemData
 	// ver 1：旧版坐标把当时的视图缩放烙进了几何，无法反推，只能按原样加载
 	int ver = 2;
 	ItemCate itemCate = ItemCate::NUL;
-	int    id = 0;
-	QRectF  boundingRect;
+	int id = 0;
+	QRectF boundingRect;
 	QString content;
-	QVector<SubStr> subStr; //子串
+	QVector<SubStr> subStr; // 子串
 	TxtDispaly txtDisplay;
 	qreal rotationAngle = 0.0;
 	QRSecurityLevel qrSecurityLevel = QRSecurityLevel::H;
@@ -273,7 +280,7 @@ struct PrintItemData
 		return content;
 	}
 
-	void updateSubStrDataFrmSource(const QJsonObject& json,QString& err)
+	void updateSubStrDataFrmSource(const QJsonObject& json, QString& err)
 	{
 		for (auto& sub : subStr)
 		{
@@ -281,7 +288,7 @@ struct PrintItemData
 		}
 	}
 
-friend  QJsonObject& operator<<(QJsonObject& output, const PrintItemData& dataInfo)
+	friend QJsonObject& operator<<(QJsonObject& output, const PrintItemData& dataInfo)
 	{
 		output.insert("Ver", dataInfo.ver);
 		output.insert("RotationAngle", dataInfo.rotationAngle);
@@ -329,7 +336,7 @@ friend  QJsonObject& operator<<(QJsonObject& output, const PrintItemData& dataIn
 		if (1 != dataInfo.ver && 2 != dataInfo.ver)
 		{
 			qWarning("PrintItemData: 不支持的模板版本 %d（仅支持 1/2），元素将被跳过", dataInfo.ver);
-			dataInfo.itemCate = ItemCate::NUL;	// 让上层按"未知元素"跳过，而不是当成合法元素
+			dataInfo.itemCate = ItemCate::NUL; // 让上层按"未知元素"跳过，而不是当成合法元素
 			return input;
 		}
 
@@ -352,11 +359,12 @@ friend  QJsonObject& operator<<(QJsonObject& output, const PrintItemData& dataIn
 				dataInfo.txtDisplay.font.fromString(fontStr);
 			}
 			dataInfo.txtDisplay.alignment = static_cast<Qt::Alignment>(
-				PrintItemJson.value("Alignment").toInt(static_cast<int>(dataInfo.txtDisplay.alignment)));
-			dataInfo.txtDisplay.txtPos = static_cast<TextPos>(
-				PrintItemJson.value("TxtPos").toInt(static_cast<int>(dataInfo.txtDisplay.txtPos)));
+			    PrintItemJson.value("Alignment").toInt(static_cast<int>(dataInfo.txtDisplay.alignment)));
+			dataInfo.txtDisplay.txtPos =
+			    static_cast<TextPos>(PrintItemJson.value("TxtPos").toInt(static_cast<int>(dataInfo.txtDisplay.txtPos)));
 			dataInfo.txtDisplay.vOffsetMM = PrintItemJson.value("VOffsetMM").toDouble(dataInfo.txtDisplay.vOffsetMM);
-			dataInfo.txtDisplay.vOffsetPixel = PrintItemJson.value("VOffsetPixel").toInt(dataInfo.txtDisplay.vOffsetPixel);
+			dataInfo.txtDisplay.vOffsetPixel =
+			    PrintItemJson.value("VOffsetPixel").toInt(dataInfo.txtDisplay.vOffsetPixel);
 
 			// 解析前先清空，否则对同一个对象二次解析会把这个元素的子串翻倍
 			dataInfo.subStr.clear();
@@ -371,10 +379,10 @@ friend  QJsonObject& operator<<(QJsonObject& output, const PrintItemData& dataIn
 				dataInfo.subStr.append(sub);
 			}
 
-			dataInfo.qrInputMode = static_cast<QRInputMode>(
-				input.value("QRInputMode").toInt(static_cast<int>(dataInfo.qrInputMode)));
+			dataInfo.qrInputMode =
+			    static_cast<QRInputMode>(input.value("QRInputMode").toInt(static_cast<int>(dataInfo.qrInputMode)));
 			dataInfo.qrSecurityLevel = static_cast<QRSecurityLevel>(
-				input.value("QRSecurityLevel").toInt(static_cast<int>(dataInfo.qrSecurityLevel)));
+			    input.value("QRSecurityLevel").toInt(static_cast<int>(dataInfo.qrSecurityLevel)));
 
 			// ver 1/2 的解析相同（ver 1 的旧坐标无法反推掉当年的 zoom，按原样加载），
 			// 载入后统一按当前版本对待，保存时 operator<< 写出 ver=2
@@ -384,4 +392,3 @@ friend  QJsonObject& operator<<(QJsonObject& output, const PrintItemData& dataIn
 		return input;
 	}
 };
-

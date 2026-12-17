@@ -2,7 +2,7 @@
 
 #include "PrintImageItem.h"
 
-class PrintBarcodeItem :public PrintImageItem
+class PrintBarcodeItem : public PrintImageItem
 {
 public:
 	PrintBarcodeItem(ItemCate cate, QGraphicsItem* parent = nullptr);
